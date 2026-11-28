@@ -13,8 +13,8 @@ nasadí do Supabase Cloud. V dashboarde sa schéma ručne nemení.
 3. **Jedna migrácia beží v jednej transakcii** – nepíš `begin`/`commit`. Ak zlyhá, nezmení nič.
 4. **Nová tabuľka** má `enable row level security` v tej istej migrácii (stráži `db:check`
    aj pgTAP `00_rls_enabled`), politiky pre select/insert/update/delete a pgTAP test.
-5. **Spätná kompatibilita.** Migrácia sa nasadzuje pred novou verziou aplikácie, takže bežiaca
-   (stará) aplikácia musí s novou schémou fungovať ďalej. Deštruktívne zmeny rob v dvoch krokoch
+5. **Spätná kompatibilita.** Migrácia sa nasadzuje zhruba súčasne s novou verziou aplikácie,
+   takže stará aj nová aplikácia musia fungovať so starou aj novou schémou. Deštruktívne zmeny rob v dvoch krokoch
    (expand → contract):
    - premenovanie stĺpca: pridaj nový stĺpec → aplikácia zapisuje do oboch / číta nový →
      ďalšou migráciou zmaž starý,
@@ -47,14 +47,21 @@ presuň obsah) a pushni znova.
 
 ## Nasadenie do Supabase Cloud
 
-Migrácie nasadzuj **vždy iba jedným spôsobom**, inak hrozí dvojité spustenie. Poradie:
-najprv migrácia, potom merge/nasadenie aplikácie, ktorá ju potrebuje.
+**Yorky používa spôsob A – Supabase GitHub integráciu.** Merge PR do `main` = migrácia sa
+nasadí do produkčného Supabase projektu (overené 28. 11. 2026: história migrácií v databáze sa
+zhoduje so súbormi v `main`). Spôsoby B–D sú iba záložné, keď integrácia nefunguje – nikdy ich
+nepoužívaj súbežne s ňou, inak hrozí dvojité spustenie.
 
-### A) Supabase GitHub integrácia (ak je zapnutá)
+Aplikácia (Vercel) a migrácia sa po merge nasadzujú zhruba naraz, preto platí pravidlo 5
+o spätnej kompatibilite: stará aj nová verzia aplikácie musia fungovať so starou aj novou schémou.
 
-Supabase → Project Settings → Integrations → GitHub. Pri zapnutej integrácii Supabase po
-merge do `main` sám aplikuje nové súbory z `supabase/migrations/`. Nič ďalšie netreba – po
-nasadení skontroluj históriu (príkaz nižšie).
+### A) Supabase GitHub integrácia (používame)
+
+Supabase → Project Settings → Integrations → GitHub. Supabase po merge do `main` sám aplikuje
+nové súbory z `supabase/migrations/`. Nič ďalšie netreba – po nasadení skontroluj históriu
+(`npm run db:status` alebo v SQL Editore
+`select version from supabase_migrations.schema_migrations order by version;`).
+Ak sa migrácia neaplikuje, chybu nájdeš v Supabase → Project Settings → Integrations → GitHub.
 
 ### B) Workflow „DB migrate“ (GitHub Actions)
 

@@ -4,8 +4,9 @@ name: DB migrate
 # Spúšťa sa iba ručne (Actions → DB migrate → Run workflow) a predvolene len ako dry-run.
 # Postup a nastavenie tajomstiev: docs/databaza-migracie.md.
 #
-# Pozor: ak je Supabase projekt prepojený s GitHubom (integrácia aplikuje migrácie z main
-# sama), tento workflow nepoužívaj – migrácie by mal nasadzovať vždy iba jeden mechanizmus.
+# ZÁLOŽNÝ spôsob: Yorky nasadzuje migrácie cez Supabase GitHub integráciu (po merge do main).
+# Tento workflow spúšťaj iba vtedy, keď integrácia nefunguje alebo je vypnutá – migrácie má
+# nasadzovať vždy iba jeden mechanizmus.
 on:
   workflow_dispatch:
     inputs:

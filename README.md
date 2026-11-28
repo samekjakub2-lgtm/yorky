@@ -36,8 +36,8 @@ VAPID kľúče pre Web Push vygeneruješ napr. cez `npx web-push generate-vapid-
 ## Nasadenie
 
 - **Vercel** – aplikácia. Premenné prostredia podľa `.env.example`; tajné bez prefixu `NEXT_PUBLIC_`.
-- **Supabase** – migrácie podľa [docs/databaza-migracie.md](./docs/databaza-migracie.md) (`npm run db:push`,
-  workflow *DB migrate* alebo `npm run db:bundle` pre SQL Editor) a Edge Functions:
+- **Supabase** – migrácie sa po merge do `main` nasadia samé cez Supabase GitHub integráciu
+  (záložné spôsoby v [docs/databaza-migracie.md](./docs/databaza-migracie.md)); Edge Functions:
 
 ```bash
 npx supabase functions deploy delete-account
