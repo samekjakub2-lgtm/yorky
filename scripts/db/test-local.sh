@@ -35,3 +35,20 @@ done
 "${PSQL[@]}" -d yorky_test -c "create extension if not exists pgtap with schema extensions"
 
 pg_prove -h /tmp -p "$PORT" -U postgres -d yorky_test --ext .sql "$ROOT"/supabase/tests/*.test.sql
+
+# Balík pre SQL Editor (npm run db:bundle) sa musí dať aplikovať na čistú DB
+# a druhé spustenie musí skončiť chybou bez akejkoľvek zmeny.
+echo "→ db:bundle --all na čistej databáze"
+"${PSQL[@]}" -c "create database yorky_bundle"
+"${PSQL[@]}" -c "alter database yorky_bundle set search_path = \"\$user\", public, extensions"
+"${PSQL[@]}" -d yorky_bundle -f "$ROOT/scripts/db/supabase-shim.sql"
+BUNDLE="$DATA/bundle.sql"
+node "$ROOT/scripts/db/bundle-migrations.mjs" --all --out "$BUNDLE"
+"${PSQL[@]}" -d yorky_bundle -f "$BUNDLE"
+if "${PSQL[@]}" -d yorky_bundle -f "$BUNDLE" >/dev/null 2>&1; then
+  echo "✗ druhé spustenie balíka neskončilo chybou"; exit 1
+fi
+EXPECTED="$(ls "$ROOT"/supabase/migrations/*.sql | wc -l)"
+APPLIED="$("${PSQL[@]}" -d yorky_bundle -tAc "select count(*) from supabase_migrations.schema_migrations")"
+[ "$APPLIED" = "$EXPECTED" ] || { echo "✗ história migrácií: $APPLIED, očakávané $EXPECTED"; exit 1; }
+echo "✓ balík migrácií je aplikovateľný a opakované spustenie je bezpečné"
