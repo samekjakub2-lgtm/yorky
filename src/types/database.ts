@@ -456,7 +456,7 @@ export type Database = {
     };
     Functions: {
       claim_push_outbox: {
-        Args: never;
+        Args: Record<PropertyKey, never>;
         Returns: {
           auth: string;
           endpoint: string;
