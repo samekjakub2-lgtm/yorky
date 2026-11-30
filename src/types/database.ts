@@ -368,29 +368,41 @@ export type Database = {
       };
       reports: {
         Row: {
+          admin_note: string | null;
           created_at: string;
           details: string | null;
           id: string;
           reason: Database['public']['Enums']['report_reason'];
           reported_id: string;
           reporter_id: string;
+          resolved_at: string | null;
+          resolved_by: string | null;
+          status: Database['public']['Enums']['report_status'];
         };
         ComputedFields: never;
         Insert: {
+          admin_note?: string | null;
           created_at?: string;
           details?: string | null;
           id?: string;
           reason: Database['public']['Enums']['report_reason'];
           reported_id: string;
           reporter_id: string;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          status?: Database['public']['Enums']['report_status'];
         };
         Update: {
+          admin_note?: string | null;
           created_at?: string;
           details?: string | null;
           id?: string;
           reason?: Database['public']['Enums']['report_reason'];
           reported_id?: string;
           reporter_id?: string;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          status?: Database['public']['Enums']['report_status'];
         };
         Relationships: [
           {
@@ -510,6 +522,150 @@ export type Database = {
         };
         Returns: undefined;
       };
+      admin_ban_user: {
+        Args: { p_reason: string; p_report_id?: string; p_user_id: string };
+        Returns: undefined;
+      };
+      admin_begin_wipe: {
+        Args: { p_reason: string; p_report_id?: string; p_user_id: string };
+        Returns: undefined;
+      };
+      admin_dashboard_stats: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          active_24h: number;
+          banned_users: number;
+          new_24h: number;
+          new_7d: number;
+          open_reports: number;
+          open_underage_reports: number;
+          premium_active: number;
+          total_users: number;
+        }[];
+      };
+      admin_delete_photo: {
+        Args: { p_photo_id: string; p_reason: string; p_report_id?: string };
+        Returns: string;
+      };
+      admin_get_report: {
+        Args: { p_report_id: string };
+        Returns: {
+          admin_note: string;
+          created_at: string;
+          details: string;
+          id: string;
+          reason: Database['public']['Enums']['report_reason'];
+          reported_id: string;
+          reported_total_reports: number;
+          reporter_id: string;
+          reporter_name: string;
+          resolved_at: string;
+          resolved_by_name: string;
+          status: Database['public']['Enums']['report_status'];
+        }[];
+      };
+      admin_get_user: {
+        Args: { p_user_id: string };
+        Returns: {
+          age: number;
+          ban_reason: string;
+          banned_at: string;
+          bio: string;
+          display_name: string;
+          email: string;
+          email_masked: string;
+          height_cm: number;
+          hide_distance: boolean;
+          hide_online: boolean;
+          id: string;
+          is_banned: boolean;
+          is_incognito: boolean;
+          locale: string;
+          looking_for: string[];
+          orientation: string;
+          penis_length_cm: number;
+          photo_count: number;
+          premium_source: string;
+          premium_until: string;
+          registered_at: string;
+          reports_open: number;
+          reports_received: number;
+          role: string;
+          weight_kg: number;
+        }[];
+      };
+      admin_grant_premium: {
+        Args: { p_reason: string; p_until: string; p_user_id: string };
+        Returns: undefined;
+      };
+      admin_list_audit: {
+        Args: { p_limit?: number; p_offset?: number };
+        Returns: {
+          action: string;
+          admin_id: string;
+          admin_name: string;
+          created_at: string;
+          id: number;
+          metadata: Json;
+          reason: string;
+          report_id: string;
+          target_name: string;
+          target_user_id: string;
+        }[];
+      };
+      admin_list_reports: {
+        Args: {
+          p_limit?: number;
+          p_offset?: number;
+          p_status?: Database['public']['Enums']['report_status'];
+        };
+        Returns: {
+          admin_note: string;
+          created_at: string;
+          details: string;
+          id: string;
+          reason: Database['public']['Enums']['report_reason'];
+          reported_age: number;
+          reported_id: string;
+          reported_is_banned: boolean;
+          reported_name: string;
+          reported_total_reports: number;
+          reporter_id: string;
+          resolved_at: string;
+          status: Database['public']['Enums']['report_status'];
+        }[];
+      };
+      admin_list_user_photos: {
+        Args: { p_user_id: string };
+        Returns: {
+          created_at: string;
+          id: string;
+          position: number;
+          storage_path: string;
+        }[];
+      };
+      admin_revoke_premium: { Args: { p_reason: string; p_user_id: string }; Returns: undefined };
+      admin_search_users: {
+        Args: { p_query: string };
+        Returns: {
+          age: number;
+          created_at: string;
+          display_name: string;
+          email_masked: string;
+          id: string;
+          is_banned: boolean;
+          is_premium: boolean;
+        }[];
+      };
+      admin_set_report_status: {
+        Args: {
+          p_note?: string;
+          p_report_id: string;
+          p_status: Database['public']['Enums']['report_status'];
+        };
+        Returns: undefined;
+      };
+      admin_unban_user: { Args: { p_reason: string; p_user_id: string }; Returns: undefined };
       begin_data_export: { Args: Record<PropertyKey, never>; Returns: undefined };
       claim_push_outbox: {
         Args: Record<PropertyKey, never>;
@@ -562,6 +718,7 @@ export type Database = {
           weight_kg: number;
         }[];
       };
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       like_profile: { Args: { p_user_id: string }; Returns: string };
       list_conversations: {
         Args: { p_conversation_id?: string };
@@ -603,6 +760,13 @@ export type Database = {
           is_banned: boolean;
         }[];
       };
+      my_staff_role: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          mfa_verified: boolean;
+          role: string;
+        }[];
+      };
       nearby_profiles: {
         Args: {
           p_age_max?: number;
@@ -637,6 +801,7 @@ export type Database = {
     Enums: {
       report_reason:
         'fake_profile' | 'harassment' | 'spam' | 'underage' | 'inappropriate_content' | 'other';
+      report_status: 'open' | 'in_review' | 'resolved' | 'dismissed';
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -759,6 +924,7 @@ export const Constants = {
         'inappropriate_content',
         'other',
       ],
+      report_status: ['open', 'in_review', 'resolved', 'dismissed'],
     },
   },
 } as const;
