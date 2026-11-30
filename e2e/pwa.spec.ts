@@ -1,6 +1,15 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('bez prihlásenia', () => {
+  test('úvodná stránka ukáže slogan a vedie na registráciu', async ({ page }) => {
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Kde pasív vždy nájde');
+    await page.getByRole('link', { name: 'Vytvoriť účet' }).click();
+    await expect(page).toHaveURL(/\/sign-in\?mode=register$/);
+    await expect(page.getByRole('button', { name: 'Poslať kód' })).toBeVisible();
+  });
+
   test('chránená stránka presmeruje na prihlásenie', async ({ page }) => {
     await page.goto('/discover');
     await expect(page).toHaveURL(/\/sign-in$/);

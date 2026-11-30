@@ -5,6 +5,8 @@ import { publicEnv } from '@/lib/env';
 
 const CALLBACK_PATH = '/auth/callback';
 const PUBLIC_PATHS = ['/sign-in', CALLBACK_PATH];
+/** Úvodná stránka je verejná; prihláseného presmeruje do aplikácie sama (`src/app/page.tsx`). */
+const LANDING_PATH = '/';
 
 /** Obnoví Supabase session v cookies a chráni rozhranie aplikácie. */
 export async function proxy(request: NextRequest) {
@@ -43,7 +45,7 @@ export async function proxy(request: NextRequest) {
   const isSignedIn = !!data?.claims.sub;
   const isPublic = PUBLIC_PATHS.some((p) => pathname.startsWith(p));
 
-  if (!isSignedIn && !isPublic) {
+  if (!isSignedIn && !isPublic && pathname !== LANDING_PATH) {
     return NextResponse.redirect(new URL('/sign-in', request.url));
   }
   if (isSignedIn && isPublic) {
