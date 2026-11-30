@@ -192,27 +192,30 @@ export type Database = {
       };
       messages: {
         Row: {
-          body: string;
+          body: string | null;
           conversation_id: string;
           created_at: string;
           id: string;
+          photo_path: string | null;
           read_at: string | null;
           sender_id: string;
         };
         ComputedFields: never;
         Insert: {
-          body: string;
+          body?: string | null;
           conversation_id: string;
           created_at?: string;
           id?: string;
+          photo_path?: string | null;
           read_at?: string | null;
           sender_id: string;
         };
         Update: {
-          body?: string;
+          body?: string | null;
           conversation_id?: string;
           created_at?: string;
           id?: string;
+          photo_path?: string | null;
           read_at?: string | null;
           sender_id?: string;
         };
@@ -525,6 +528,7 @@ export type Database = {
           last_message_at: string;
           last_message_body: string;
           last_message_from_me: boolean;
+          last_message_is_photo: boolean;
           unread_count: number;
           user_id: string;
         }[];

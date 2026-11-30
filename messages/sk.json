@@ -64,7 +64,32 @@
       "loadFailed": "Správy sa nepodarilo načítať."
     },
     "emptyBody": "Napíš niekomu z okolia alebo svojmu matchu. Chat je otvorený aj bez matchu.",
-    "browse": "Pozrieť okolie"
+    "browse": "Pozrieť okolie",
+    "typing": "Píše…",
+    "loadOlder": "Načítať staršie správy",
+    "loadingOlder": "Načítavam staršie správy…",
+    "newMessages": "Nové správy ↓",
+    "photo": {
+      "attach": "Pridať fotku",
+      "preview": "Fotka",
+      "alt": "Fotka v chate",
+      "reveal": "Zobraziť fotku",
+      "open": "Zobraziť fotku na celú obrazovku",
+      "close": "Zavrieť fotku",
+      "previewTitle": "Odoslať túto fotku?",
+      "privacyHint": "Údaje o polohe a ďalšie metadáta sme z fotky odstránili. Druhá strana ju uvidí najprv rozmazanú.",
+      "send": "Odoslať fotku",
+      "sending": "Odosielam…",
+      "cancel": "Zrušiť",
+      "errors": {
+        "notImage": "Tento súbor nie je obrázok.",
+        "unsupported": "Tento formát fotky sa nedá odoslať. Skús JPEG alebo PNG.",
+        "tooLarge": "Fotka je príliš veľká (max. {max} MB).",
+        "rateLimited": "Poslal si veľa fotiek. Skús to o chvíľu.",
+        "failed": "Fotku sa nepodarilo odoslať. Skús to znova.",
+        "loadFailed": "Fotku sa nepodarilo načítať."
+      }
+    }
   },
   "common": {
     "appName": "Yorky",

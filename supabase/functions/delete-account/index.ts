@@ -1,5 +1,5 @@
-// Úplné zmazanie účtu: Stripe zákazník (zruší predplatné), fotky v Storage
-// a auth.users (zvyšok – profil, poloha, správy, push odbery… – zmaže ON DELETE CASCADE).
+// Úplné zmazanie účtu: Stripe zákazník (zruší predplatné), chatové a profilové
+// fotky v Storage a auth.users (zvyšok – profil, poloha, správy, push odbery… – zmaže ON DELETE CASCADE).
 //
 // Secrets: STRIPE_SECRET_KEY (voliteľné – bez neho sa krok Stripe preskočí).
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -7,6 +7,22 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { createAdminClient, json } from '../_shared/supabase-admin.ts';
 
 const BUCKET = 'profile-photos';
+const CHAT_BUCKET = 'chat-photos';
+
+type AdminClient = ReturnType<typeof createAdminClient>;
+
+/** Zmaže všetky súbory v priečinku (po dávkach po 100). false = chyba. */
+async function emptyFolder(admin: AdminClient, bucket: string, folder: string): Promise<boolean> {
+  for (;;) {
+    const { data: files, error } = await admin.storage.from(bucket).list(folder, { limit: 100 });
+    if (error) return false;
+    if (!files || files.length === 0) return true;
+    const { error: removeError } = await admin.storage
+      .from(bucket)
+      .remove(files.map((f) => `${folder}/${f.name}`));
+    if (removeError) return false;
+  }
+}
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
@@ -38,21 +54,30 @@ Deno.serve(async (req) => {
       { method: 'DELETE', headers: { Authorization: `Bearer ${stripeKey}` } },
     );
     // 404 = zákazník už neexistuje, môžeme pokračovať.
-    if (!response.ok && response.status !== 404) return json({ error: 'stripe_delete_failed' }, 502);
+    if (!response.ok && response.status !== 404)
+      return json({ error: 'stripe_delete_failed' }, 502);
   }
 
-  // 2) Fotky v Storage (po dávkach).
-  for (;;) {
-    const { data: files, error } = await admin.storage.from(BUCKET).list(userId, { limit: 100 });
-    if (error) return json({ error: 'storage_list_failed' }, 500);
-    if (!files || files.length === 0) break;
-    const { error: removeError } = await admin.storage
-      .from(BUCKET)
-      .remove(files.map((f) => `${userId}/${f.name}`));
-    if (removeError) return json({ error: 'storage_remove_failed' }, 500);
+  // 2) Chatové fotky – zmazaním účtu zmiznú jeho konverzácie (kaskáda) aj so správami
+  //    druhej strany, preto mažeme fotky OBOCH účastníkov každej jeho konverzácie.
+  const { data: conversations, error: convError } = await admin
+    .from('conversations')
+    .select('id, user_a, user_b')
+    .or(`user_a.eq.${userId},user_b.eq.${userId}`);
+  if (convError) return json({ error: 'conversations_lookup_failed' }, 500);
+  for (const c of conversations ?? []) {
+    for (const participant of [c.user_a, c.user_b]) {
+      const ok = await emptyFolder(admin, CHAT_BUCKET, `${c.id}/${participant}`);
+      if (!ok) return json({ error: 'chat_storage_remove_failed' }, 500);
+    }
   }
 
-  // 3) Používateľ – kaskádovo zmaže profil, polohu, správy, blokácie, nároky, push odbery.
+  // 3) Profilové fotky v Storage.
+  if (!(await emptyFolder(admin, BUCKET, userId))) {
+    return json({ error: 'storage_remove_failed' }, 500);
+  }
+
+  // 4) Používateľ – kaskádovo zmaže profil, polohu, správy, blokácie, nároky, push odbery.
   const { error: deleteError } = await admin.auth.admin.deleteUser(userId);
   if (deleteError) return json({ error: 'delete_failed' }, 500);
 
