@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { BrandMark } from '@/components/brand-mark';
 import { CityIllustration } from '@/components/illustrations';
 import { SignInForm } from '@/features/auth/sign-in-form';
+import { LegalLinks } from '@/features/legal/legal-links';
 
 export default async function SignInPage({
   searchParams,
@@ -27,7 +28,10 @@ export default async function SignInPage({
           </p>
         )}
         <SignInForm startWithRegistration={mode === 'register'} />
-        <p className="text-muted mt-auto text-xs">{t('ageNotice')}</p>
+        <div className="text-muted mt-auto flex flex-col gap-1">
+          <p className="text-xs">{t('ageNotice')}</p>
+          <LegalLinks />
+        </div>
       </div>
     </main>
   );

@@ -5,6 +5,8 @@ import { redirect } from 'next/navigation';
 import { getLocale } from 'next-intl/server';
 import { z } from 'zod';
 
+import { recordMyConsents } from '@/features/legal/actions';
+import { ConsentInputSchema } from '@/features/legal/schemas';
 import { ProfileAttributesSchema } from '@/features/profile/attributes';
 import {
   CreateProfileSchema,
@@ -25,16 +27,27 @@ const ProfileUpdateSchema = ProfileDetailsSchema.extend({
   locale: z.enum(['sk', 'cs']),
 }).partial();
 
-/** Onboarding: vytvorí profil (meno, dátum narodenia). Vek 18+ overí aj DB trigger. */
+const OnboardingSchema = CreateProfileSchema.extend({ consents: ConsentInputSchema });
+
+/**
+ * Onboarding: najprv zapíše súhlasy (vek 18+, VOP, zásady, čl. 9 GDPR), potom vytvorí
+ * profil (meno, dátum narodenia). Vek 18+ aj existenciu súhlasov overí aj DB trigger.
+ */
 export async function createMyProfile(input: unknown): Promise<ActionResult> {
-  const parsed = CreateProfileSchema.safeParse(input);
+  const parsed = OnboardingSchema.safeParse(input);
   if (!parsed.success) return fail('invalid_input');
   const userId = await getUserId();
   if (!userId) return fail('not_authenticated');
 
+  const consents = await recordMyConsents(parsed.data.consents);
+  if (!consents.ok) return consents;
+
   const supabase = await createClient();
   const locale = await getLocale();
-  const { error } = await supabase.from('profiles').insert({ id: userId, ...parsed.data, locale });
+  const { display_name, birth_date } = parsed.data;
+  const { error } = await supabase
+    .from('profiles')
+    .insert({ id: userId, display_name, birth_date, locale });
   // 23505 = profil už existuje (napr. dvojklik) – pokračuj ďalej.
   if (error && error.code !== '23505') return fail(fromDbError(error));
   redirect('/profile');

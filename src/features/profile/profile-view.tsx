@@ -7,6 +7,7 @@ import { useState, useTransition } from 'react';
 import { Button } from '@/components/button';
 import { PageHeader } from '@/components/page-header';
 import { signOut } from '@/features/auth/actions';
+import { PrivacySection } from '@/features/legal/privacy-section';
 import { usePremium } from '@/features/premium/use-premium';
 import { deleteMyAccount, updateMyProfile } from '@/features/profile/actions';
 import { profileKeys, useMyProfile } from '@/features/profile/api';
@@ -125,6 +126,8 @@ export function ProfileView() {
           <PushToggle />
         </section>
       ) : null}
+
+      <PrivacySection />
 
       <section className="mt-8 flex flex-col gap-3">
         <form action={signOut}>

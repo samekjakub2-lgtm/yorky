@@ -13,6 +13,7 @@ import {
   useSendOtp,
   useVerifyOtp,
 } from '@/features/auth/api';
+import { legalRichValues } from '@/features/legal/rich-text';
 
 /**
  * Bežne e-mail + heslo. Kód z e-mailu iba pri registrácii a pri zabudnutom hesle –
@@ -22,6 +23,7 @@ type Step = 'password' | 'codeEmail' | 'codeVerify';
 
 export function SignInForm({ startWithRegistration = false }: { startWithRegistration?: boolean }) {
   const t = useTranslations('auth');
+  const tConsents = useTranslations('legal.consents');
   const router = useRouter();
   const [step, setStep] = useState<Step>(startWithRegistration ? 'codeEmail' : 'password');
   const [email, setEmail] = useState('');
@@ -143,6 +145,9 @@ export function SignInForm({ startWithRegistration = false }: { startWithRegistr
       <form onSubmit={onSendCode} className="flex flex-col gap-4" noValidate>
         <p className="text-sm opacity-80">{t('codeIntro')}</p>
         {emailField}
+        <p className="text-muted text-xs">
+          {tConsents.rich('registerNotice', legalRichValues({ newTab: true }))}
+        </p>
         {error ? (
           <p role="alert" className="text-sm text-red-600">
             {error}

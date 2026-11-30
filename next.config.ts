@@ -2,6 +2,14 @@ import { withSerwist } from '@serwist/turbopack';
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 
+import { missingOperatorFields } from './src/config/legal';
+
+// Právne stránky ukazujú zástupné texty, kým nie sú doplnené údaje prevádzkovateľa.
+const missingOperator = missingOperatorFields();
+if (missingOperator.length > 0) {
+  console.warn(`⚠ src/config/legal.ts: doplň údaje prevádzkovateľa (${missingOperator.join(', ')})`);
+}
+
 // Bezpečnostné hlavičky (CLAUDE.md – Ďalšie pravidlá súkromia a bezpečnosti).
 const securityHeaders = [
   { key: 'Referrer-Policy', value: 'no-referrer' },

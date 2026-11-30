@@ -190,6 +190,7 @@ Schéma je iba v `supabase/migrations/` (poradie podľa časovej pečiatky v ná
 | `public.subscriptions` | prehľad predplatných zo Stripe (produkt, expirácia, obnova) – len na zobrazenie | vlastník | iba Stripe webhook (service_role) |
 | `public.push_subscriptions` | Web Push odbery (endpoint + kľúče, nič iné) | vlastník | RPC `save_push_subscription` (prevezme endpoint zariadenia); delete vlastník |
 | `private.push_outbox` | fronta upozornení (iba príjemca + typ) – plnia triggery na `messages`/`likes` | nikto z klientov | triggery; vyberá Edge Function `send-push` cez `claim_push_outbox` (service_role) |
+| `public.user_consents` | append-only audit súhlasov (`age_18`, `terms`, `privacy`, `sensitive_data` – čl. 9 GDPR) s verziou dokumentu, bez IP | vlastník | iba RPC `accept_legal_consents` (oba súhlasy povinné); bez súhlasov `age_18` + `sensitive_data` nevznikne profil |
 | `public.stripe_customers` | `user_id → customer_id` | nikto z klientov | iba service_role (webhook, `delete-account`) |
 
 Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
@@ -217,6 +218,12 @@ Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
   a commitne workflow `DB types`, CI na PR kontroluje, že sedia). `src/types/database.ts` needituj ručne.
 - DB testy: `npm run test:db` (Docker) alebo `npm run test:db:local`; CI ich spúšťa na každom PR.
 
+## Právne a GDPR
+- Údaje prevádzkovateľa, kontakty, sprostredkovatelia a verzie dokumentov (`TERMS_VERSION`, `PRIVACY_VERSION`) iba v `src/config/legal.ts`.
+- Verejné stránky `/podmienky`, `/sukromie`, `/kontakt` (texty v `messages/*` – `legalTerms`, `legalPrivacy`, `legalContact`) musia zodpovedať reálnej architektúre – pri zmene sprostredkovateľa, úložiska či funkcie s osobnými údajmi uprav aj zásady.
+- Zvýšenie verzie dokumentu vyžiada od všetkých nový súhlas (layout `(app)` → `/suhlas`).
+- Export dát: `GET /api/me/export` (ZIP, 1× za 24 h cez `begin_data_export`, iba relácia používateľa) – novú tabuľku s osobnými údajmi pridaj aj do `src/features/legal/export.ts`.
+
 ## Ďalšie pravidlá súkromia a bezpečnosti
 - Fotky v **privátnom** Storage buckete, prístup iba cez podpísané URL s krátkou platnosťou.
 - Service worker cachuje iba statické súbory aplikácie – **nikdy** odpovede API, stránky s osobnými údajmi ani podpísané URL fotiek.
@@ -232,5 +239,6 @@ Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
 ## Rozpracované (ďalšie kroky)
 
 - Stripe: Checkout + Customer Portal, Route Handler `api/stripe/webhook` (podpis, stav zo Stripe API → `entitlements`, `subscriptions`, `stripe_customers`).
-- Fotky: upload v profile a zobrazenie cez podpísané URL; obrazovka premium; export dát (GDPR).
+- Fotky: upload v profile a zobrazenie cez podpísané URL; obrazovka premium.
+- Doplniť údaje prevádzkovateľa v `src/config/legal.ts` (build varuje, kým sú tam `[DOPLNIŤ: …]`); pred Stripe checkoutom pridať súhlas so začatím plnenia (strata práva na odstúpenie).
 - CSP hlavička (s nonce) a ikony podľa dizajnu.

@@ -33,7 +33,15 @@ export default defineConfig([
           mode: 'jsx-only',
           // Prekladové funkcie z next-intl: t, tCommon, tProfile…
           callees: {
-            exclude: ['i18n(ext)?', 't', 't[A-Z]\\w*', 'require', 'addEventListener', 'startsWith'],
+            exclude: [
+              'i18n(ext)?',
+              't',
+              't[A-Z]\\w*',
+              't(\\w*)?\\.rich',
+              'require',
+              'addEventListener',
+              'startsWith',
+            ],
           },
           'jsx-attributes': {
             include: ['^(title|placeholder|alt|aria-label|aria-description|label|error)$'],

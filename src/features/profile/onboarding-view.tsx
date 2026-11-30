@@ -5,17 +5,26 @@ import { type FormEvent, useState, useTransition } from 'react';
 
 import { Button } from '@/components/button';
 import { TextField } from '@/components/text-field';
+import {
+  ConsentFields,
+  type ConsentState,
+  EMPTY_CONSENTS,
+  isConsentComplete,
+} from '@/features/legal/consent-fields';
 import { createMyProfile } from '@/features/profile/actions';
 import { CreateProfileSchema, isAdult, latestAdultBirthDate } from '@/features/profile/schemas';
 import type { ActionError } from '@/lib/action-result';
 
-type FormError = 'name' | 'tooYoung' | 'birthDate' | ActionError;
+type FormError = 'name' | 'tooYoung' | 'birthDate' | 'consents' | ActionError;
+const FIELD_ERRORS: FormError[] = ['name', 'tooYoung', 'birthDate', 'consents'];
 
 export function OnboardingView() {
   const t = useTranslations('onboarding');
   const tCommon = useTranslations('common');
+  const tConsents = useTranslations('legal.consents');
   const [name, setName] = useState('');
   const [birthDate, setBirthDate] = useState('');
+  const [consents, setConsents] = useState<ConsentState>(EMPTY_CONSENTS);
   const [error, setError] = useState<FormError | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -28,10 +37,14 @@ export function OnboardingView() {
       else setError(birthDate && !isAdult(birthDate) ? 'tooYoung' : 'birthDate');
       return;
     }
+    if (!isConsentComplete(consents)) {
+      setError('consents');
+      return;
+    }
     setError(null);
     startTransition(async () => {
       // Pri úspechu Server Action presmeruje na /profile.
-      const result = await createMyProfile(parsed.data);
+      const result = await createMyProfile({ ...parsed.data, consents });
       if (!result.ok) setError(result.error === 'invalid_input' ? 'tooYoung' : result.error);
     });
   };
@@ -39,7 +52,7 @@ export function OnboardingView() {
   const formError =
     error === 'rate_limited'
       ? tCommon('errors.rateLimited')
-      : error && !['name', 'tooYoung', 'birthDate'].includes(error)
+      : error && !FIELD_ERRORS.includes(error)
         ? tCommon('errors.generic')
         : undefined;
 
@@ -74,6 +87,14 @@ export function OnboardingView() {
         }
       />
       <p className="text-muted -mt-2 text-xs">{t('birthDateHint')}</p>
+      <ConsentFields
+        value={consents}
+        onChange={(next) => {
+          setConsents(next);
+          if (error === 'consents') setError(null);
+        }}
+        error={error === 'consents' ? tConsents('required') : undefined}
+      />
       <Button type="submit" loading={pending}>
         {t('submit')}
       </Button>
