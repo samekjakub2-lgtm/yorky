@@ -9,8 +9,9 @@ create schema auth;
 create schema storage;
 grant usage on schema public, extensions, auth, storage to anon, authenticated, service_role;
 
--- Supabase predvolene dáva tieto granty na objekty v public (RLS je preto nevyhnutné).
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+-- Supabase Cloud (projekt Yorky) má vypnuté „auto expose new tables“: nové tabuľky
+-- v public NEDOSTANÚ žiadne práva. Migrácie ich preto musia udeliť explicitne –
+-- shim to tu napodobňuje, aby lokálne testy zachytili chýbajúci GRANT.
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 
