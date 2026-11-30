@@ -1,0 +1,93 @@
+import type { InfiniteData } from '@tanstack/react-query';
+import { z } from 'zod';
+
+/** Počet správ na jednu stránku (prvé načítanie aj každé dočítanie starších). */
+export const MESSAGES_PAGE_SIZE = 50;
+
+/** Stĺpce správy, ktoré klient číta (RLS: iba účastníci konverzácie bez bloku). */
+export const MESSAGE_COLUMNS = 'id, sender_id, body, photo_path, created_at, read_at';
+
+export const ChatMessageSchema = z.object({
+  id: z.uuid(),
+  sender_id: z.uuid(),
+  body: z.string().nullable(),
+  photo_path: z.string().nullable(),
+  created_at: z.string(),
+  read_at: z.string().nullable(),
+});
+export type ChatMessage = z.infer<typeof ChatMessageSchema>;
+
+/** Kurzor = najstaršia načítaná správa; (created_at, id) je jednoznačné aj pri zhode času. */
+export type MessageCursor = Pick<ChatMessage, 'created_at' | 'id'>;
+
+/** Jedna stránka správ – zoradené od najnovšej. */
+export type MessagePage = { messages: ChatMessage[]; nextCursor: MessageCursor | null };
+export type MessagesData = InfiniteData<MessagePage, MessageCursor | null>;
+
+/**
+ * Filter PostgREST `or` pre správy staršie ako kurzor:
+ * created_at < c.created_at OR (created_at = c.created_at AND id < c.id).
+ * Hodnoty sú v úvodzovkách (čas obsahuje `:` a `+`).
+ */
+export function olderThanFilter(cursor: MessageCursor): string {
+  const at = `"${cursor.created_at}"`;
+  return `created_at.lt.${at},and(created_at.eq.${at},id.lt.${cursor.id})`;
+}
+
+/**
+ * Zo zoznamu načítaného s limitom `pageSize + 1` (od najnovšej) zostaví stránku.
+ * Nadbytočná správa iba prezradí, či existujú ešte staršie.
+ */
+export function toMessagePage(rows: ChatMessage[], pageSize = MESSAGES_PAGE_SIZE): MessagePage {
+  const hasMore = rows.length > pageSize;
+  const messages = hasMore ? rows.slice(0, pageSize) : rows;
+  const oldest = messages.at(-1);
+  return {
+    messages,
+    nextCursor: hasMore && oldest ? { created_at: oldest.created_at, id: oldest.id } : null,
+  };
+}
+
+/** Novšia skôr: podľa created_at, pri zhode podľa id (rovnako ako dotaz na server). */
+function isNewer(a: MessageCursor, b: MessageCursor): boolean {
+  const at = Date.parse(a.created_at);
+  const bt = Date.parse(b.created_at);
+  return at === bt ? a.id > b.id : at > bt;
+}
+
+/**
+ * Vloží novú správu (z Realtime alebo z odpovede po odoslaní) do cache, alebo
+ * prepíše existujúcu (napr. zmena read_at). Bez opätovného sťahovania všetkých stránok.
+ */
+export function upsertMessage(
+  data: MessagesData | undefined,
+  message: ChatMessage,
+): MessagesData | undefined {
+  if (!data || data.pages.length === 0) return data;
+
+  const exists = data.pages.some((page) => page.messages.some((m) => m.id === message.id));
+  if (exists) {
+    return {
+      ...data,
+      pages: data.pages.map((page) => ({
+        ...page,
+        messages: page.messages.map((m) => (m.id === message.id ? message : m)),
+      })),
+    };
+  }
+
+  const [first, ...rest] = data.pages;
+  if (!first) return data;
+  const index = first.messages.findIndex((m) => isNewer(message, m));
+  const messages =
+    index === -1
+      ? [...first.messages, message]
+      : [...first.messages.slice(0, index), message, ...first.messages.slice(index)];
+  return { ...data, pages: [{ ...first, messages }, ...rest] };
+}
+
+/** Všetky načítané správy chronologicky (najstaršia hore) – poradie pre UI. */
+export function chronological(data: { pages: MessagePage[] } | undefined): ChatMessage[] {
+  if (!data) return [];
+  return data.pages.flatMap((page) => page.messages).reverse();
+}

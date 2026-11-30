@@ -183,7 +183,7 @@ Schéma je iba v `supabase/migrations/` (poradie podľa časovej pečiatky v ná
 | `public.likes` | like `liker_id → likee_id` | odoslané vlastník; prijaté iba s prémiom | iba RPC `like_profile`; unlike = `DELETE` vlastného |
 | `public.matches` | vzájomný like (`user_a < user_b`) | účastníci bez bloku | iba server (`like_profile`, triggery pri unlike/bloku) |
 | `public.conversations` | 1:1 konverzácia (`user_a < user_b`), chat je otvorený aj bez matchu | účastníci bez bloku; zoznam s menom druhej strany cez RPC `list_conversations` | iba RPC `start_conversation` |
-| `public.messages` | správy v konverzácii | účastníci konverzácie bez bloku | odosielateľ v mene seba; príjemca mení iba `read_at` |
+| `public.messages` | správy v konverzácii – text alebo fotka (`photo_path` v privátnom buckete `chat-photos`, cesta `<conversation_id>/<sender_id>/<uuid>.jpg`) | účastníci konverzácie bez bloku (stránkovanie po 50 cez kurzor `(created_at, id)`); súbory fotiek iba účastníci cez Storage politiku | odosielateľ v mene seba (fotka: max. 30/hod, súbor musí existovať); príjemca mení iba `read_at` |
 | `public.blocks` | blok `blocker_id → blocked_id` | iba blokujúci | blokujúci (insert/delete) |
 | `public.reports` | nahlásenie používateľa | iba nahlasujúci | nahlasujúci (insert); riešenie cez service_role |
 | `public.entitlements` | **zdroj pravdy o prémiu** (`is_premium`, `expires_at`) | vlastník | iba Stripe webhook (service_role) |
@@ -223,11 +223,14 @@ Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
 - Bezpečnostné hlavičky: CSP, `Referrer-Policy: no-referrer`, `Permissions-Policy` (geolokácia iba pre vlastnú doménu).
 - Zmazanie účtu skutočne maže dáta (vrátane Storage) a zruší predplatné v Stripe; nie iba soft-delete.
 - Stripe webhook overuje podpis; stav predplatného berie zo Stripe API, nie z tela udalosti.
+- „Píše…“ = Realtime Broadcast na **súkromnom** kanáli `conversation:<id>` (RLS na `realtime.messages`:
+  iba účastníci bez bloku; posielať nesmie, kto má `hide_online` alebo inkognito). Payload iba `{ typing }`, nič sa neukladá.
+- Fotky v chate: prijaté sú rozmazané, kým ich používateľ neodkryje (iba v pamäti); `delete-account` maže fotky
+  oboch strán v každej konverzácii mazaného používateľa (konverzácie zmiznú kaskádou).
 - Web Push na iOS funguje iba v PWA pridanej na plochu (iOS 16.4+) – UI to musí vysvetliť.
 
 ## Rozpracované (ďalšie kroky)
 
 - Stripe: Checkout + Customer Portal, Route Handler `api/stripe/webhook` (podpis, stav zo Stripe API → `entitlements`, `subscriptions`, `stripe_customers`).
-- Chat: odosielanie fotiek, stránkovanie starších správ (teraz posledných 50).
 - Fotky: upload v profile a zobrazenie cez podpísané URL; obrazovka premium; export dát (GDPR).
 - CSP hlavička (s nonce) a ikony podľa dizajnu.

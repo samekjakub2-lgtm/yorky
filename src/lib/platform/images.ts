@@ -5,7 +5,13 @@ const MAX_DIMENSION = 1600;
  * (vrátane GPS). Nikdy nenahrávaj pôvodný súbor zo zariadenia.
  */
 export async function stripMetadataAndResize(file: Blob): Promise<Blob> {
-  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  } catch {
+    // Formát, ktorý prehliadač nevie dekódovať (napr. HEIC mimo Safari).
+    throw new Error('decode_failed');
+  }
   const scale = Math.min(1, MAX_DIMENSION / Math.max(bitmap.width, bitmap.height));
   const width = Math.round(bitmap.width * scale);
   const height = Math.round(bitmap.height * scale);

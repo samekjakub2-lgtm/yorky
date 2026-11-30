@@ -1,9 +1,32 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
-import { markConversationRead, sendMessage, startConversation } from '@/features/chat/actions';
+import {
+  markConversationRead,
+  sendMessage,
+  sendPhotoMessage,
+  startConversation,
+} from '@/features/chat/actions';
+import {
+  type ChatMessage,
+  ChatMessageSchema,
+  MESSAGE_COLUMNS,
+  type MessageCursor,
+  type MessagePage,
+  type MessagesData,
+  MESSAGES_PAGE_SIZE,
+  olderThanFilter,
+  toMessagePage,
+  upsertMessage,
+} from '@/features/chat/messages-cache';
+import {
+  CHAT_PHOTO_URL_STALE_MS,
+  CHAT_PHOTO_URL_TTL_SECONDS,
+  CHAT_PHOTOS_BUCKET,
+  chatPhotoPath,
+} from '@/features/chat/photo-path';
 import { createClient } from '@/lib/supabase/client';
 
 export const chatKeys = {
@@ -11,6 +34,7 @@ export const chatKeys = {
   conversations: ['chat', 'conversations'] as const,
   conversation: (conversationId: string) => ['chat', 'conversation', conversationId] as const,
   messages: (conversationId: string) => ['chat', 'messages', conversationId] as const,
+  photoUrl: (path: string) => ['chat', 'photo-url', path] as const,
 };
 
 /** Moje konverzácie (meno druhej strany, náhľad, neprečítané) – cez RPC, nie priamy SELECT profilov. */
@@ -84,12 +108,19 @@ export function useConversation(conversationId: string) {
   });
 }
 
+/**
+ * Správy konverzácie po stránkach (cursor-based): najprv posledných 50, `fetchNextPage`
+ * dočíta ďalších 50 starších. Realtime nové správy a zmeny read_at vkladá rovno do cache,
+ * takže sa nesťahujú znova všetky načítané stránky.
+ */
 export function useMessages(conversationId: string) {
   const queryClient = useQueryClient();
+  const queryKey = chatKeys.messages(conversationId);
 
   // Realtime – RLS na messages zaručí, že prídu iba správy z mojich konverzácií.
   // INSERT = nová správa, UPDATE = druhá strana si správy prečítala (read_at).
   useEffect(() => {
+    const key = chatKeys.messages(conversationId);
     const supabase = createClient();
     const channel = supabase
       .channel(`messages:${conversationId}`)
@@ -101,7 +132,14 @@ export function useMessages(conversationId: string) {
           table: 'messages',
           filter: `conversation_id=eq.${conversationId}`,
         },
-        () => queryClient.invalidateQueries({ queryKey: chatKeys.messages(conversationId) }),
+        (payload) => {
+          const parsed = ChatMessageSchema.safeParse(payload.new);
+          if (!parsed.success) {
+            void queryClient.invalidateQueries({ queryKey: key });
+            return;
+          }
+          queryClient.setQueryData<MessagesData>(key, (data) => upsertMessage(data, parsed.data));
+        },
       )
       .subscribe();
     return () => {
@@ -109,30 +147,97 @@ export function useMessages(conversationId: string) {
     };
   }, [conversationId, queryClient]);
 
-  return useQuery({
-    queryKey: chatKeys.messages(conversationId),
-    queryFn: async () => {
-      const { data, error } = await createClient()
+  return useInfiniteQuery({
+    queryKey,
+    initialPageParam: null as MessageCursor | null,
+    getNextPageParam: (lastPage: MessagePage) => lastPage.nextCursor,
+    queryFn: async ({ pageParam }): Promise<MessagePage> => {
+      let query = createClient()
         .from('messages')
-        .select('id, sender_id, body, created_at, read_at')
-        .eq('conversation_id', conversationId)
+        .select(MESSAGE_COLUMNS)
+        .eq('conversation_id', conversationId);
+      if (pageParam) query = query.or(olderThanFilter(pageParam));
+      const { data, error } = await query
         .order('created_at', { ascending: false })
-        .limit(50);
+        .order('id', { ascending: false })
+        .limit(MESSAGES_PAGE_SIZE + 1);
       if (error) throw error;
-      // Server vracia najnovšie; v UI ich zobrazujeme chronologicky.
-      return data.reverse();
+      return toMessagePage(data);
     },
   });
 }
 
-export function useSendMessage(conversationId: string) {
+/** Po odoslaní vloží uloženú správu do cache (Realtime ju potom už iba prepíše). */
+function useAppendSentMessage(conversationId: string) {
   const queryClient = useQueryClient();
+  return (message: ChatMessage) => {
+    queryClient.setQueryData<MessagesData>(chatKeys.messages(conversationId), (data) =>
+      upsertMessage(data, message),
+    );
+    void queryClient.invalidateQueries({ queryKey: chatKeys.conversations });
+  };
+}
+
+export function useSendMessage(conversationId: string) {
+  const append = useAppendSentMessage(conversationId);
   return useMutation({
     mutationFn: async (body: string) => {
       const result = await sendMessage({ conversationId, body });
       if (!result.ok) throw new Error(result.error);
+      return result.data;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: chatKeys.all }),
+    onSuccess: append,
+  });
+}
+
+export type SendPhotoError = 'rateLimited' | 'failed';
+
+/**
+ * Odošle už prekódovanú fotku (bez EXIF): upload do privátneho bucketu, potom správa.
+ * Ak sa správu nepodarí uložiť, nahraný súbor sa hneď zmaže.
+ */
+export function useSendPhoto(conversationId: string, userId: string) {
+  const append = useAppendSentMessage(conversationId);
+  return useMutation<ChatMessage, Error & { code?: SendPhotoError }, Blob>({
+    mutationFn: async (clean: Blob) => {
+      const supabase = createClient();
+      const path = chatPhotoPath(conversationId, userId, crypto.randomUUID());
+      const { error: uploadError } = await supabase.storage
+        .from(CHAT_PHOTOS_BUCKET)
+        .upload(path, clean, { contentType: 'image/jpeg', upsert: false });
+      if (uploadError) throw sendPhotoError('failed');
+
+      const result = await sendPhotoMessage({ conversationId, photoPath: path });
+      if (!result.ok) {
+        await supabase.storage.from(CHAT_PHOTOS_BUCKET).remove([path]);
+        throw sendPhotoError(result.error === 'rate_limited' ? 'rateLimited' : 'failed');
+      }
+      return result.data;
+    },
+    onSuccess: append,
+  });
+}
+
+function sendPhotoError(code: SendPhotoError): Error & { code: SendPhotoError } {
+  return Object.assign(new Error(code), { code });
+}
+
+/**
+ * Podpísané URL jednej fotky v chate (krátka platnosť, iba v pamäti – nikdy v localStorage
+ * ani v cache service workera).
+ */
+export function useChatPhotoUrl(path: string) {
+  return useQuery({
+    queryKey: chatKeys.photoUrl(path),
+    staleTime: CHAT_PHOTO_URL_STALE_MS,
+    gcTime: CHAT_PHOTO_URL_STALE_MS,
+    queryFn: async () => {
+      const { data, error } = await createClient()
+        .storage.from(CHAT_PHOTOS_BUCKET)
+        .createSignedUrl(path, CHAT_PHOTO_URL_TTL_SECONDS);
+      if (error) throw error;
+      return data.signedUrl;
+    },
   });
 }
 

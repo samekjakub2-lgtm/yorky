@@ -3,6 +3,8 @@
 import { z } from 'zod';
 
 import { type ActionResult, fail, fromDbError, ok, UuidSchema } from '@/lib/action-result';
+import { type ChatMessage, MESSAGE_COLUMNS } from '@/features/chat/messages-cache';
+import { isChatPhotoPathFor } from '@/features/chat/photo-path';
 import { createClient, getUserId } from '@/lib/supabase/server';
 
 const MessageSchema = z.object({
@@ -10,19 +12,50 @@ const MessageSchema = z.object({
   body: z.string().trim().min(1).max(2000),
 });
 
-export async function sendMessage(input: unknown): Promise<ActionResult> {
+const PhotoMessageSchema = z.object({
+  conversationId: z.uuid(),
+  photoPath: z.string().max(200),
+});
+
+/** Odošle textovú správu a vráti uložený riadok (klient ho vloží do cache). */
+export async function sendMessage(input: unknown): Promise<ActionResult<ChatMessage>> {
   const parsed = MessageSchema.safeParse(input);
   if (!parsed.success) return fail('invalid_input');
   const userId = await getUserId();
   if (!userId) return fail('not_authenticated');
 
   const supabase = await createClient();
-  const { error } = await supabase.from('messages').insert({
-    conversation_id: parsed.data.conversationId,
-    sender_id: userId,
-    body: parsed.data.body,
-  });
-  return error ? fail(fromDbError(error)) : ok(undefined);
+  const { data, error } = await supabase
+    .from('messages')
+    .insert({
+      conversation_id: parsed.data.conversationId,
+      sender_id: userId,
+      body: parsed.data.body,
+    })
+    .select(MESSAGE_COLUMNS)
+    .single();
+  return error || !data ? fail(fromDbError(error)) : ok(data);
+}
+
+/**
+ * Odošle fotku, ktorú klient už nahral (bez EXIF) do bucketu chat-photos.
+ * Cestu overuje aj DB (konverzácia + odosielateľ, súbor musí existovať, rate limit).
+ */
+export async function sendPhotoMessage(input: unknown): Promise<ActionResult<ChatMessage>> {
+  const parsed = PhotoMessageSchema.safeParse(input);
+  if (!parsed.success) return fail('invalid_input');
+  const userId = await getUserId();
+  if (!userId) return fail('not_authenticated');
+  const { conversationId, photoPath } = parsed.data;
+  if (!isChatPhotoPathFor(photoPath, conversationId, userId)) return fail('invalid_input');
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('messages')
+    .insert({ conversation_id: conversationId, sender_id: userId, photo_path: photoPath })
+    .select(MESSAGE_COLUMNS)
+    .single();
+  return error || !data ? fail(fromDbError(error)) : ok(data);
 }
 
 /** Začne (alebo vráti existujúcu) konverzáciu. */
