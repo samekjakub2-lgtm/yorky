@@ -4,6 +4,8 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/button';
+import { EmptyState } from '@/components/empty-state';
+import { PrivacyMapIllustration, QuietStreetIllustration } from '@/components/illustrations';
 import { PageHeader } from '@/components/page-header';
 import { useNearbyProfiles, useSyncLocation } from '@/features/discovery/api';
 import { ProfileTile } from '@/features/discovery/profile-tile';
@@ -47,7 +49,10 @@ export function DiscoverView() {
   if (permission !== 'granted') {
     return (
       <section className="flex min-h-[70dvh] flex-col justify-center gap-4">
-        <h1 className="text-2xl font-bold">{t('location.permissionTitle')}</h1>
+        <PrivacyMapIllustration className="mb-2 w-full" />
+        <h1 className="text-2xl leading-tight font-extrabold tracking-tight">
+          {t('location.permissionTitle')}
+        </h1>
         <p className="text-muted">
           {permission === 'denied' ? t('location.denied') : t('location.permissionBody')}
         </p>
@@ -62,14 +67,23 @@ export function DiscoverView() {
 
   return (
     <>
-      <PageHeader title={t('title')} />
+      <PageHeader title={t('title')}>
+        {nearby.isPending ? null : (
+          <span className="bg-accent-soft text-accent rounded-full px-3 py-1 text-xs font-bold">
+            {t('peopleNearby', { count: people.length })}
+          </span>
+        )}
+      </PageHeader>
       {nearby.isPending ? (
         <p className="text-muted">{t('loading')}</p>
       ) : (
         <>
-          <p className="text-muted mb-3 text-sm">{t('peopleNearby', { count: people.length })}</p>
           {people.length === 0 ? (
-            <p className="text-muted">{t('empty')}</p>
+            <EmptyState
+              illustration={<QuietStreetIllustration />}
+              title={t('empty')}
+              body={t('emptyBody')}
+            />
           ) : (
             <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
               {people.map((person) => (

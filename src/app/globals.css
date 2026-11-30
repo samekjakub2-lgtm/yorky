@@ -2,20 +2,25 @@
 
 /* Mobile-first: základné štýly sú pre telefón, sm:/md: iba rozširujú. */
 :root {
-  --background: #ffffff;
-  --foreground: #111118;
-  --muted: #6b6b76;
-  --surface: #f2f2f5;
-  --accent: #e0446c;
+  --background: #fffaf8;
+  --foreground: #1a1220;
+  --muted: #6f6274;
+  --surface: #f5ebef;
+  --accent: #ff4f81;
+  --accent-2: #ff8a5c;
+  --accent-soft: #ffe4ec;
+  --night: #1a1220;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0b0b10;
-    --foreground: #f4f4f6;
-    --muted: #a0a0ab;
-    --surface: #1c1c24;
-    --accent: #ff5e87;
+    --background: #120d16;
+    --foreground: #f6eef3;
+    --muted: #b3a6b6;
+    --surface: #241a2a;
+    --accent: #ff5e8a;
+    --accent-2: #ff9468;
+    --accent-soft: #3a1a2e;
   }
 }
 
@@ -25,7 +30,11 @@
   --color-muted: var(--muted);
   --color-surface: var(--surface);
   --color-accent: var(--accent);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --color-accent-2: var(--accent-2);
+  --color-accent-soft: var(--accent-soft);
+  --color-night: var(--night);
+  --font-sans:
+    var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --spacing-safe-top: env(safe-area-inset-top);
   --spacing-safe-bottom: env(safe-area-inset-bottom);
 }
@@ -40,4 +49,9 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   overscroll-behavior-y: none;
+}
+
+/* Značkový prechod (ružová → koralová) pre hlavné tlačidlá a logo; tmavší, aby biely text mal kontrast. */
+@utility bg-brand {
+  background-image: linear-gradient(110deg, #e62e66, #f0603f);
 }

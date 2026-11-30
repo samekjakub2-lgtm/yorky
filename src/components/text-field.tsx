@@ -7,7 +7,7 @@ export function TextField({ label, error, className = '', ...rest }: TextFieldPr
   const errorId = `${id}-error`;
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-muted text-sm">
+      <label htmlFor={id} className="text-muted text-sm font-medium">
         {label}
       </label>
       <input

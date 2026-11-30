@@ -34,7 +34,9 @@
     "errors": {
       "sendFailed": "Správu sa nepodarilo odoslať. Skús to znova.",
       "loadFailed": "Správy sa nepodarilo načítať."
-    }
+    },
+    "emptyBody": "Napíš niekomu z okolia alebo svojmu matchu. Chat je otvorený aj bez matchu.",
+    "browse": "Pozrieť okolie"
   },
   "common": {
     "appName": "Yorky",
@@ -74,13 +76,16 @@
     },
     "peopleNearby": "{count, plural, one {# človek v okolí} few {# ľudia v okolí} other {# ľudí v okolí}}",
     "loading": "Načítavam…",
-    "photoAlt": "Fotka používateľa {name}"
+    "photoAlt": "Fotka používateľa {name}",
+    "emptyBody": "Skús to neskôr, ľudia v okolí sa menia počas dňa."
   },
   "likes": {
     "title": "Lajky",
     "matches": {
       "title": "Matche",
-      "empty": "Zatiaľ nemáš žiadny match. Keď sa lajknete navzájom, objaví sa tu."
+      "empty": "Zatiaľ nemáš žiadny match. Keď sa lajknete navzájom, objaví sa tu.",
+      "emptyTitle": "Zatiaľ žiadny match",
+      "browse": "Pozrieť okolie"
     },
     "incoming": {
       "title": "Lajkli ťa",

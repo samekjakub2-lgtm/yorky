@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
+import { BrandMark } from '@/components/brand-mark';
 import { Button } from '@/components/button';
 import { signOut } from '@/features/auth/actions';
 import { OnboardingView } from '@/features/profile/onboarding-view';
@@ -22,7 +23,8 @@ export default async function OnboardingPage() {
   const tProfile = await getTranslations('profile');
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 px-6 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
+      <BrandMark />
+      <h1 className="text-3xl leading-tight font-extrabold tracking-tight">{t('title')}</h1>
       <p className="text-muted">{t('subtitle')}</p>
       <OnboardingView />
       <form action={signOut}>

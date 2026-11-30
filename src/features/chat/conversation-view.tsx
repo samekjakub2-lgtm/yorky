@@ -75,7 +75,11 @@ export function ConversationView({ conversationId }: { conversationId: string })
         </Link>
         {conversation.data ? (
           <>
-            <Avatar name={conversation.data.display_name} size="sm" />
+            <Avatar
+              name={conversation.data.display_name}
+              seed={conversation.data.user_id}
+              size="sm"
+            />
             <h1 className="truncate text-lg font-semibold">{conversation.data.display_name}</h1>
           </>
         ) : null}
@@ -103,7 +107,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
               <div key={m.id} className={`flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
                 <p
                   className={`max-w-[80%] rounded-2xl px-3 py-2 break-words whitespace-pre-wrap ${
-                    mine ? 'bg-accent text-white' : 'bg-surface'
+                    mine ? 'bg-brand text-white' : 'bg-surface'
                   }`}>
                   {m.body}
                 </p>
@@ -144,7 +148,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
             type="submit"
             disabled={!draft.trim() || send.isPending || !conversation.data}
             aria-busy={send.isPending}
-            className="bg-foreground text-background min-h-11 rounded-2xl px-4 text-sm font-semibold disabled:opacity-50">
+            className="bg-brand min-h-11 rounded-2xl px-4 text-sm font-semibold text-white disabled:opacity-50">
             {t('send')}
           </button>
         </div>
