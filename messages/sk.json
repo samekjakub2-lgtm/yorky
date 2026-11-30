@@ -355,7 +355,7 @@
       "deleteInstead": "Nesúhlasím – chcem zmazať účet"
     },
     "privacySection": {
-      "title": "Súkromie a právne",
+      "title": "Ochrana údajov",
       "consentsTitle": "Moje súhlasy",
       "kinds": {
         "age_18": "Vek 18+",
@@ -548,7 +548,7 @@
         "items": {
           "p1": "Údaje o sexuálnej orientácii patria medzi osobitnú kategóriu osobných údajov. Ako ich osobitné údaje berieme orientáciu, pozíciu a „čo hľadám“ v profile a aj samotnú skutočnosť, že máš účet v zoznamke pre gay, bi a queer mužov.",
           "p2": "<b>Tieto údaje spracúvame výlučne na základe tvojho výslovného súhlasu</b> (čl. 9 ods. 2 písm. a GDPR), ktorý udeľuješ samostatným, vopred nezaškrtnutým políčkom pri vytváraní profilu, a iba na účel fungovania zoznamky. Nikdy ich nepoužívame na reklamu a nezdieľame ich s nikým okrem sprostredkovateľov uvedených v časti 5.",
-          "p3": "Súhlas môžeš kedykoľvek odvolať v Profile → Súkromie a právne. Bez týchto údajov Yorky nemôže fungovať, preto odvolanie súhlasu znamená zmazanie účtu so všetkými údajmi. Odvolanie nemá vplyv na zákonnosť spracúvania pred ním."
+          "p3": "Súhlas môžeš kedykoľvek odvolať v Profile → Ochrana údajov. Bez týchto údajov Yorky nemôže fungovať, preto odvolanie súhlasu znamená zmazanie účtu so všetkými údajmi. Odvolanie nemá vplyv na zákonnosť spracúvania pred ním."
         }
       },
       "protection": {
@@ -631,7 +631,7 @@
         "title": "Podpora, Prémium a osobné údaje",
         "items": {
           "p1": "Otázky, reklamácie, odstúpenie od zmluvy a žiadosti podľa GDPR: <mail>{supportEmail}</mail>. Odpovedáme po slovensky a česky, spravidla do 3 pracovných dní.",
-          "p2": "Predplatné zrušíš sám v Profile, účet zmažeš a dáta stiahneš v Profile → Súkromie a právne."
+          "p2": "Predplatné zrušíš sám v Profile, účet zmažeš a dáta stiahneš v Profile → Ochrana údajov."
         }
       },
       "report": {
