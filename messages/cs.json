@@ -259,6 +259,11 @@
       "underage": "Nezletilá osoba",
       "inappropriate_content": "Nevhodný obsah",
       "other": "Jiné"
+    },
+    "suspended": {
+      "title": "Účet je pozastaven",
+      "body": "Tvůj účet byl pozastaven pro porušení Podmínek používání. Tvůj profil nikdo nevidí a nemůžeš posílat zprávy ani lajky.",
+      "contact": "Pokud si myslíš, že jde o omyl, nebo chceš export či smazání svých údajů, napiš nám na {email}."
     }
   },
   "meta": {

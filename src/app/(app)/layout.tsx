@@ -6,12 +6,16 @@ import { UserIdProvider } from '@/features/auth/user-context';
 import { hasMyCurrentConsents } from '@/features/legal/queries';
 import { ActivityHeartbeat } from '@/features/presence/use-activity-heartbeat';
 import { hasMyProfile } from '@/features/profile/queries';
+import { isMyAccountBanned } from '@/features/safety/queries';
+import { SUSPENDED_PATH } from '@/lib/route-access';
 import { getAuthUser } from '@/lib/supabase/server';
 
 /** Chránená časť aplikácie. Používateľa overuje server (getClaims), nie klient. */
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const user = await getAuthUser();
   if (!user) redirect('/sign-in');
+  // Zabanovaný účet: databáza mu už nič nedovolí, ukážeme mu prečo.
+  if (await isMyAccountBanned()) redirect(SUSPENDED_PATH);
   // Po registrácii kódom si používateľ najprv nastaví heslo.
   if (!user.passwordSet) redirect('/set-password');
   // Bez profilu (prvé prihlásenie) najprv onboarding.

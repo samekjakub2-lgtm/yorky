@@ -30,6 +30,30 @@ test.describe('bez prihlásenia', () => {
     await expect(page).toHaveURL(/\/sign-in$/);
   });
 
+  test('admin panel sa nedá odlíšiť od neexistujúcej adresy', async ({ request }) => {
+    const unknown = await request.get('/neexistuje-123', { maxRedirects: 0 });
+    expect(unknown.status()).toBe(404);
+    for (const path of [
+      '/admin',
+      '/admin/reports',
+      '/admin/users/00000000-0000-0000-0000-000000000000',
+    ]) {
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status(), path).toBe(404);
+      expect(response.headers()['x-robots-tag'], path).toBe('noindex, nofollow');
+      expect(response.headers()['location'], path).toBeUndefined();
+    }
+  });
+
+  test('robots.txt nespomína admin a právne stránky nemajú noindex hlavičku', async ({
+    request,
+  }) => {
+    const robots = await request.get('/robots.txt');
+    expect(await robots.text()).not.toContain('admin');
+    const terms = await request.get('/podmienky');
+    expect(terms.headers()['x-robots-tag']).toBeUndefined();
+  });
+
   test('prihlásenie heslom, kód iba pre registráciu a zabudnuté heslo', async ({ page }) => {
     await page.goto('/sign-in');
     await expect(page.getByLabel('Heslo')).toBeVisible();
