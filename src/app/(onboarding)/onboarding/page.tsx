@@ -7,7 +7,7 @@ import { Button } from '@/components/button';
 import { signOut } from '@/features/auth/actions';
 import { OnboardingView } from '@/features/profile/onboarding-view';
 import { hasMyProfile } from '@/features/profile/queries';
-import { getUserId } from '@/lib/supabase/server';
+import { getAuthUser } from '@/lib/supabase/server';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('onboarding');
@@ -16,7 +16,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Prvé prihlásenie: vytvorenie profilu. Kto už profil má, ide rovno do aplikácie. */
 export default async function OnboardingPage() {
-  if (!(await getUserId())) redirect('/sign-in');
+  const user = await getAuthUser();
+  if (!user) redirect('/sign-in');
+  if (!user.passwordSet) redirect('/set-password');
   if (await hasMyProfile()) redirect('/discover');
 
   const t = await getTranslations('onboarding');

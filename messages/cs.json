@@ -1,21 +1,49 @@
 {
   "auth": {
     "title": "Vítej v Yorky",
-    "subtitle": "Přihlas se e-mailem. Pošleme ti přihlašovací odkaz.",
+    "subtitle": "Přihlas se e-mailem a heslem.",
     "emailLabel": "E-mail",
     "emailPlaceholder": "jmeno@priklad.cz",
-    "sendCode": "Poslat přihlašovací odkaz",
-    "codeLabel": "Kód z e-mailu (pokud ho e-mail obsahuje)",
-    "verify": "Přihlásit se",
+    "passwordLabel": "Heslo",
+    "signIn": "Přihlásit se",
+    "register": "Vytvořit účet",
+    "forgotPassword": "Zapomněl jsem heslo",
+    "codeIntro": "K ověření e-mailu ti pošleme jednorázový kód. Pak si nastavíš heslo a kód už nebudeš potřebovat.",
+    "sendCode": "Poslat kód",
+    "backToPassword": "Zpět na přihlášení heslem",
+    "codeLabel": "Kód z e-mailu",
+    "verify": "Ověřit kód",
     "changeEmail": "Změnit e-mail",
-    "checkEmail": "Poslali jsme ti e-mail. Klikni v něm na odkaz „Sign in“ – v tomto stejném prohlížeči. Pokud e-mail obsahuje kód, můžeš ho zadat sem.",
+    "checkEmail": "Poslali jsme ti e-mail s kódem. Zadej ho sem, nebo klikni na odkaz v e-mailu ve stejném prohlížeči.",
     "ageNotice": "Aplikace je určena pouze pro osoby starší 18 let.",
     "errors": {
       "invalidEmail": "Zadej platný e-mail.",
+      "invalidCredentials": "Nesprávný e-mail nebo heslo. Pokud ještě nemáš heslo, vytvoř si účet nebo použij „Zapomněl jsem heslo“.",
+      "tooManyAttempts": "Příliš mnoho pokusů. Zkus to znovu za chvíli.",
+      "signInFailed": "Přihlášení se nepodařilo. Zkus to znovu.",
       "invalidCode": "Kód není platný nebo vypršel.",
       "invalidLink": "Přihlašovací odkaz nefungoval nebo vypršel. Pošli si nový a otevři ho ve stejném prohlížeči, kde jsi zadal e-mail.",
       "tooManyEmails": "Poslali jsme příliš mnoho e-mailů. Zkus to znovu za hodinu.",
       "sendFailed": "E-mail se nepodařilo odeslat. Zkus to znovu."
+    }
+  },
+  "setPassword": {
+    "title": "Nastav si heslo",
+    "subtitle": "E-mail je ověřený. S heslem se odteď budeš přihlašovat bez kódu.",
+    "titleChange": "Nové heslo",
+    "subtitleChange": "Pokud jsi zapomněl heslo, nastav si nové. Jinak můžeš pokračovat se současným.",
+    "passwordLabel": "Heslo",
+    "confirmLabel": "Heslo znovu",
+    "hint": "Alespoň 8 znaků. Použij heslo, které nemáš nikde jinde.",
+    "save": "Uložit heslo",
+    "keepCurrent": "Ponechat současné heslo",
+    "errors": {
+      "tooShort": "Heslo musí mít alespoň 8 znaků (nejvýše 72).",
+      "mismatch": "Hesla se neshodují.",
+      "weak": "Heslo je příliš slabé. Zvol delší nebo méně běžné heslo.",
+      "samePassword": "Nové heslo musí být jiné než současné.",
+      "signInAgain": "Z bezpečnostních důvodů se odhlas a přihlas znovu kódem z e-mailu.",
+      "failed": "Heslo se nepodařilo uložit. Zkus to znovu."
     }
   },
   "chat": {

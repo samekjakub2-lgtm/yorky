@@ -6,29 +6,80 @@ import { type FormEvent, useState } from 'react';
 
 import { Button } from '@/components/button';
 import { TextField } from '@/components/text-field';
-import { EmailSchema, useSendOtp, useVerifyOtp } from '@/features/auth/api';
+import {
+  authErrorCode,
+  EmailSchema,
+  usePasswordSignIn,
+  useSendOtp,
+  useVerifyOtp,
+} from '@/features/auth/api';
+
+/**
+ * Bežne e-mail + heslo. Kód z e-mailu iba pri registrácii a pri zabudnutom hesle –
+ * po jeho overení si používateľ nastaví heslo (/set-password).
+ */
+type Step = 'password' | 'codeEmail' | 'codeVerify';
 
 export function SignInForm() {
   const t = useTranslations('auth');
   const router = useRouter();
+  const [step, setStep] = useState<Step>('password');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
-  const [codeSent, setCodeSent] = useState(false);
   const [error, setError] = useState<string>();
+  const passwordSignIn = usePasswordSignIn();
   const sendOtp = useSendOtp();
   const verifyOtp = useVerifyOtp();
 
+  const goTo = (next: Step) => {
+    setError(undefined);
+    setStep(next);
+  };
+
+  const emailIsValid = () => {
+    if (EmailSchema.safeParse(email.trim().toLowerCase()).success) return true;
+    setError(t('errors.invalidEmail'));
+    return false;
+  };
+
+  const onPasswordSignIn = (event: FormEvent) => {
+    event.preventDefault();
+    if (!emailIsValid()) return;
+    setError(undefined);
+    passwordSignIn.mutate(
+      { email, password },
+      {
+        onSuccess: () => {
+          router.replace('/discover');
+          router.refresh();
+        },
+        onError: (err) => {
+          const code = authErrorCode(err);
+          setError(
+            code === 'rate_limited'
+              ? t('errors.tooManyAttempts')
+              : code === 'invalid_credentials'
+                ? t('errors.invalidCredentials')
+                : t('errors.signInFailed'),
+          );
+        },
+      },
+    );
+  };
+
   const onSendCode = (event: FormEvent) => {
     event.preventDefault();
-    if (!EmailSchema.safeParse(email.trim()).success) {
-      setError(t('errors.invalidEmail'));
-      return;
-    }
+    if (!emailIsValid()) return;
     setError(undefined);
     sendOtp.mutate(email, {
-      onSuccess: () => setCodeSent(true),
+      onSuccess: () => goTo('codeVerify'),
       onError: (err) =>
-        setError(isRateLimited(err) ? t('errors.tooManyEmails') : t('errors.sendFailed')),
+        setError(
+          authErrorCode(err) === 'rate_limited'
+            ? t('errors.tooManyEmails')
+            : t('errors.sendFailed'),
+        ),
     });
   };
 
@@ -37,28 +88,71 @@ export function SignInForm() {
     verifyOtp.mutate(
       { email, token: code },
       {
-        onSuccess: () => router.replace('/discover'),
+        onSuccess: () => {
+          router.replace('/set-password');
+          router.refresh();
+        },
         onError: () => setError(t('errors.invalidCode')),
       },
     );
   };
 
-  if (!codeSent) {
+  const emailField = (
+    <TextField
+      label={t('emailLabel')}
+      placeholder={t('emailPlaceholder')}
+      type="email"
+      inputMode="email"
+      autoComplete="email"
+      autoCapitalize="none"
+      value={email}
+      onChange={(e) => setEmail(e.target.value)}
+    />
+  );
+
+  if (step === 'password') {
     return (
-      <form onSubmit={onSendCode} className="flex flex-col gap-4" noValidate>
+      <form onSubmit={onPasswordSignIn} className="flex flex-col gap-4" noValidate>
+        {emailField}
         <TextField
-          label={t('emailLabel')}
-          placeholder={t('emailPlaceholder')}
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          autoCapitalize="none"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          label={t('passwordLabel')}
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
           error={error}
         />
+        <Button type="submit" loading={passwordSignIn.isPending}>
+          {t('signIn')}
+        </Button>
+        <Button variant="secondary" onClick={() => goTo('codeEmail')}>
+          {t('register')}
+        </Button>
+        <button
+          type="button"
+          className="text-muted min-h-11 text-sm underline underline-offset-4"
+          onClick={() => goTo('codeEmail')}>
+          {t('forgotPassword')}
+        </button>
+      </form>
+    );
+  }
+
+  if (step === 'codeEmail') {
+    return (
+      <form onSubmit={onSendCode} className="flex flex-col gap-4" noValidate>
+        <p className="text-sm opacity-80">{t('codeIntro')}</p>
+        {emailField}
+        {error ? (
+          <p role="alert" className="text-sm text-red-600">
+            {error}
+          </p>
+        ) : null}
         <Button type="submit" loading={sendOtp.isPending}>
           {t('sendCode')}
+        </Button>
+        <Button variant="secondary" onClick={() => goTo('password')}>
+          {t('backToPassword')}
         </Button>
       </form>
     );
@@ -79,14 +173,9 @@ export function SignInForm() {
       <Button type="submit" loading={verifyOtp.isPending}>
         {t('verify')}
       </Button>
-      <Button variant="secondary" onClick={() => setCodeSent(false)}>
+      <Button variant="secondary" onClick={() => goTo('codeEmail')}>
         {t('changeEmail')}
       </Button>
     </form>
   );
-}
-
-/** Supabase vracia 429 (`over_email_send_rate_limit`), keď sa pošle priveľa e-mailov. */
-function isRateLimited(err: unknown): boolean {
-  return typeof err === 'object' && err !== null && 'status' in err && err.status === 429;
 }
