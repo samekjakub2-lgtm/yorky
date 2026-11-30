@@ -1,18 +1,19 @@
 {
   "auth": {
     "title": "Vítej v Yorky",
-    "subtitle": "Přihlas se e-mailem. Pošleme ti jednorázový kód.",
+    "subtitle": "Přihlas se e-mailem. Pošleme ti přihlašovací odkaz.",
     "emailLabel": "E-mail",
     "emailPlaceholder": "jmeno@priklad.cz",
-    "sendCode": "Poslat kód",
-    "codeLabel": "Kód z e-mailu",
+    "sendCode": "Poslat přihlašovací odkaz",
+    "codeLabel": "Kód z e-mailu (pokud ho e-mail obsahuje)",
     "verify": "Přihlásit se",
     "changeEmail": "Změnit e-mail",
-    "checkEmail": "Poslali jsme ti e-mail. Zadej kód z něj nebo klikni na odkaz v něm – v tomto stejném prohlížeči.",
+    "checkEmail": "Poslali jsme ti e-mail. Klikni v něm na odkaz „Sign in“ – v tomto stejném prohlížeči. Pokud e-mail obsahuje kód, můžeš ho zadat sem.",
     "ageNotice": "Aplikace je určena pouze pro osoby starší 18 let.",
     "errors": {
       "invalidEmail": "Zadej platný e-mail.",
-      "invalidCode": "Kód není platný nebo vypršel."
+      "invalidCode": "Kód není platný nebo vypršel.",
+      "invalidLink": "Přihlašovací odkaz nefungoval nebo vypršel. Pošli si nový a otevři ho ve stejném prohlížeči, kde jsi zadal e-mail."
     }
   },
   "chat": {
