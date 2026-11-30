@@ -105,7 +105,19 @@
     "peopleNearby": "{count, plural, one {# človek v okolí} few {# ľudia v okolí} other {# ľudí v okolí}}",
     "loading": "Načítavam…",
     "photoAlt": "Fotka používateľa {name}",
-    "emptyBody": "Skús to neskôr, ľudia v okolí sa menia počas dňa."
+    "emptyBody": "Skús to neskôr, ľudia v okolí sa menia počas dňa.",
+    "openProfile": "Otvoriť profil používateľa {name}",
+    "profile": {
+      "back": "Späť na okolie",
+      "notFound": "Tento profil už nie je dostupný.",
+      "about": "O mne",
+      "height": "{cm} cm",
+      "message": "Napísať správu",
+      "match": "Je to match! Ty a {name} ste sa lajkli navzájom.",
+      "blockConfirm": "Naozaj zablokovať používateľa {name}? Navzájom sa prestanete vidieť v okolí aj v správach.",
+      "reportTitle": "Prečo chceš profil nahlásiť?",
+      "reported": "Ďakujeme, nahlásenie sme prijali."
+    }
   },
   "likes": {
     "title": "Lajky",

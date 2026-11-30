@@ -1,6 +1,7 @@
 'use client';
 
 import { Heart, MapPin } from 'lucide-react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { seededGradient } from '@/components/gradient-seed';
@@ -48,6 +49,12 @@ export function ProfileTile({
         aria-hidden
         className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-black/65 to-transparent"
       />
+      {/* Celá dlaždica otvára detail profilu; tlačidlo srdca leží nad odkazom (z-10). */}
+      <Link
+        href={`/discover/${userId}`}
+        aria-label={t('openProfile', { name: displayName })}
+        className="absolute inset-0"
+      />
       <button
         type="button"
         onClick={() => void like.toggle(userId).catch(() => undefined)}
@@ -63,10 +70,10 @@ export function ProfileTile({
           />
         </span>
       </button>
-      <p className="relative truncate text-sm font-bold">
+      <p className="pointer-events-none relative truncate text-sm font-bold">
         {tCommon('nameAge', { name: displayName, age })}
       </p>
-      <p className="relative flex items-center gap-0.5 text-xs text-white/85">
+      <p className="pointer-events-none relative flex items-center gap-0.5 text-xs text-white/85">
         <MapPin aria-hidden className="size-3 shrink-0" />
         <span className="truncate">{formatDistanceBucket(t, distanceBucketKm)}</span>
       </p>
