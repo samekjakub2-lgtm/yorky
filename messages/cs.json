@@ -81,7 +81,8 @@
       "likes": "Lajky",
       "chat": "Zprávy",
       "profile": "Profil",
-      "label": "Hlavní navigace"
+      "label": "Hlavní navigace",
+      "badge": "{count, plural, one {# nová} few {# nové} other {# nových}}"
     },
     "signedOut": "Odhlášen",
     "nameAge": "{name}, {age}"
@@ -203,10 +204,15 @@
     "newMessageBody": "Máš novou zprávu.",
     "newMatchTitle": "Yorky",
     "newMatchBody": "Máš nový match.",
+    "newLikeTitle": "Yorky",
+    "newLikeBody": "Někdo ti dal like.",
     "iosHint": "Na iPhonu fungují upozornění jen po přidání Yorky na plochu (Sdílet → Přidat na plochu).",
     "enable": "Zapnout upozornění",
-    "enabled": "Upozornění jsou zapnutá.",
-    "error": "Upozornění se nepodařilo zapnout."
+    "enabled": "Upozornění jsou zapnutá na tomto zařízení.",
+    "error": "Upozornění se nepodařilo zapnout.",
+    "hint": "Dáme ti vědět o nové zprávě, lajku a matchi. V upozornění nikdy není jméno ani text zprávy.",
+    "disable": "Vypnout upozornění",
+    "denied": "Upozornění máš zablokovaná v nastavení prohlížeče. Povol je tam pro Yorky a zkus to znovu."
   },
   "onboarding": {
     "title": "Vytvoř si profil",

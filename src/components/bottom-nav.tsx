@@ -16,8 +16,13 @@ const ITEMS: readonly {
   { href: '/profile', key: 'profile', Icon: UserRound },
 ];
 
+type BottomNavProps = {
+  /** Počty na odznakoch kariet (napr. neprečítané správy); 0 = bez odznaku. */
+  badges?: Partial<Record<(typeof ITEMS)[number]['key'], number>>;
+};
+
 /** Spodná navigácia – ovládanie palcom, rešpektuje safe-area (CLAUDE.md, pravidlo 5). */
-export function BottomNav() {
+export function BottomNav({ badges = {} }: BottomNavProps) {
   const t = useTranslations('common.tabs');
   const pathname = usePathname();
 
@@ -28,6 +33,7 @@ export function BottomNav() {
       <ul className="mx-auto flex max-w-md">
         {ITEMS.map(({ href, key, Icon }) => {
           const active = pathname.startsWith(href);
+          const badge = badges[key] ?? 0;
           return (
             <li key={href} className="flex-1">
               <Link
@@ -36,8 +42,18 @@ export function BottomNav() {
                 className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-semibold ${
                   active ? 'text-accent' : 'text-muted'
                 }`}>
-                <Icon aria-hidden className="size-6" strokeWidth={active ? 2.4 : 2} />
+                <span className="relative">
+                  <Icon aria-hidden className="size-6" strokeWidth={active ? 2.4 : 2} />
+                  {badge > 0 ? (
+                    <span
+                      aria-hidden
+                      className="bg-accent absolute -top-1.5 -right-2.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] leading-none font-bold text-white">
+                      {badge > 99 ? '99+' : badge}
+                    </span>
+                  ) : null}
+                </span>
                 {t(key)}
+                {badge > 0 ? <span className="sr-only">{t('badge', { count: badge })}</span> : null}
               </Link>
             </li>
           );

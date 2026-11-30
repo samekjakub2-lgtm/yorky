@@ -37,3 +37,22 @@ export async function subscribeToPush(vapidPublicKey: string): Promise<PushSubsc
     }));
   return subscription.toJSON();
 }
+
+/** Existujúci odber tohto zariadenia (bez pýtania povolenia); null, ak žiadny nie je. */
+export async function getPushSubscription(): Promise<PushSubscriptionJSON | null> {
+  if (!isPushSupported() || Notification.permission !== 'granted') return null;
+  const registration = await navigator.serviceWorker.ready;
+  const subscription = await registration.pushManager.getSubscription();
+  return subscription ? subscription.toJSON() : null;
+}
+
+/** Zruší odber v prehliadači. Vráti endpoint zrušeného odberu (na zmazanie na serveri). */
+export async function unsubscribeFromPush(): Promise<string | null> {
+  if (!isPushSupported()) return null;
+  const registration = await navigator.serviceWorker.ready;
+  const subscription = await registration.pushManager.getSubscription();
+  if (!subscription) return null;
+  const { endpoint } = subscription;
+  await subscription.unsubscribe();
+  return endpoint;
+}

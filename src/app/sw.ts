@@ -40,14 +40,14 @@ serwist.addEventListeners();
 // Text skladáme tu z prekladov; nikdy neobsahuje text správy, meno ani fotku.
 // -----------------------------------------------------------------------------
 
-type PushType = 'message' | 'match';
+type PushType = 'message' | 'like' | 'match';
 
-const TARGETS: Record<PushType, string> = { message: '/chat', match: '/likes' };
+const TARGETS: Record<PushType, string> = { message: '/chat', like: '/likes', match: '/likes' };
 
 function parsePushType(data: PushMessageData | null): PushType {
   try {
     const type: unknown = data?.json()?.type;
-    return type === 'match' ? 'match' : 'message';
+    return type === 'match' || type === 'like' ? type : 'message';
   } catch {
     return 'message';
   }
@@ -55,9 +55,14 @@ function parsePushType(data: PushMessageData | null): PushType {
 
 function pushTexts(type: PushType) {
   const push = self.navigator.language.toLowerCase().startsWith('cs') ? cs.push : sk.push;
-  return type === 'match'
-    ? { title: push.newMatchTitle, body: push.newMatchBody }
-    : { title: push.newMessageTitle, body: push.newMessageBody };
+  switch (type) {
+    case 'match':
+      return { title: push.newMatchTitle, body: push.newMatchBody };
+    case 'like':
+      return { title: push.newLikeTitle, body: push.newLikeBody };
+    default:
+      return { title: push.newMessageTitle, body: push.newMessageBody };
+  }
 }
 
 self.addEventListener('push', (event) => {

@@ -188,7 +188,8 @@ Schéma je iba v `supabase/migrations/` (poradie podľa časovej pečiatky v ná
 | `public.reports` | nahlásenie používateľa | iba nahlasujúci | nahlasujúci (insert); riešenie cez service_role |
 | `public.entitlements` | **zdroj pravdy o prémiu** (`is_premium`, `expires_at`) | vlastník | iba Stripe webhook (service_role) |
 | `public.subscriptions` | prehľad predplatných zo Stripe (produkt, expirácia, obnova) – len na zobrazenie | vlastník | iba Stripe webhook (service_role) |
-| `public.push_subscriptions` | Web Push odbery (endpoint + kľúče, nič iné) | vlastník | vlastník (insert/delete), bez update |
+| `public.push_subscriptions` | Web Push odbery (endpoint + kľúče, nič iné) | vlastník | RPC `save_push_subscription` (prevezme endpoint zariadenia); delete vlastník |
+| `private.push_outbox` | fronta upozornení (iba príjemca + typ) – plnia triggery na `messages`/`likes` | nikto z klientov | triggery; vyberá Edge Function `send-push` cez `claim_push_outbox` (service_role) |
 | `public.stripe_customers` | `user_id → customer_id` | nikto z klientov | iba service_role (webhook, `delete-account`) |
 
 Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
@@ -225,7 +226,6 @@ Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
 ## Rozpracované (ďalšie kroky)
 
 - Stripe: Checkout + Customer Portal, Route Handler `api/stripe/webhook` (podpis, stav zo Stripe API → `entitlements`, `subscriptions`, `stripe_customers`).
-- Edge Function `send-push` (VAPID, payload iba `{ "type": … }`), spúšťaná DB webhookom na `messages`/`matches`.
 - Chat: odosielanie fotiek, stránkovanie starších správ (teraz posledných 50).
 - Fotky: upload v profile a zobrazenie cez podpísané URL; obrazovka premium; export dát (GDPR).
 - CSP hlavička (s nonce) a ikony podľa dizajnu.

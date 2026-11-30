@@ -41,6 +41,35 @@ export function useConversations() {
   });
 }
 
+/** Počet neprečítaných správ spolu – odznak na karte Správy v spodnej navigácii. */
+export function useUnreadTotal() {
+  const queryClient = useQueryClient();
+
+  // Vlastný kanál (zoznam konverzácií má svoj) – zdieľajú iba cache dotazu.
+  useEffect(() => {
+    const supabase = createClient();
+    const channel = supabase
+      .channel('unread-badge')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, () =>
+        queryClient.invalidateQueries({ queryKey: chatKeys.conversations }),
+      )
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
+
+  const { data } = useQuery({
+    queryKey: chatKeys.conversations,
+    queryFn: async () => {
+      const { data, error } = await createClient().rpc('list_conversations');
+      if (error) throw error;
+      return data;
+    },
+  });
+  return data?.reduce((sum, c) => sum + c.unread_count, 0) ?? 0;
+}
+
 /** Hlavička jednej konverzácie; null, ak neexistuje, nie som účastník alebo je blokovaná. */
 export function useConversation(conversationId: string) {
   return useQuery({

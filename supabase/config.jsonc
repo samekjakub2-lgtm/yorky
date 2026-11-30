@@ -499,6 +499,8 @@
 
   // Edge Functions (Stripe webhook beží ako Next.js Route Handler na Verceli).
   "functions": {
-    "delete-account": { "verify_jwt": true }
+    "delete-account": { "verify_jwt": true },
+    // Volá ju databáza (pg_net) bez tokenu; nič neprijíma, frontu si berie sama cez service_role.
+    "send-push": { "verify_jwt": false }
   }
 }

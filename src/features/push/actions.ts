@@ -5,15 +5,20 @@ import { z } from 'zod';
 import { type ActionResult, fail, fromDbError, ok } from '@/lib/action-result';
 import { createClient, getUserId } from '@/lib/supabase/server';
 
+const EndpointSchema = z.url().startsWith('https://').max(1000);
+
 const PushSubscriptionSchema = z.object({
-  endpoint: z.url().startsWith('https://').max(1000),
+  endpoint: EndpointSchema,
   keys: z.object({
     p256dh: z.string().min(1).max(200),
     auth: z.string().min(1).max(100),
   }),
 });
 
-/** Uloží Web Push odber prihláseného používateľa (iba technické údaje odberu). */
+/**
+ * Uloží Web Push odber prihláseného používateľa (iba technické údaje odberu).
+ * Ak na tom istom zariadení predtým bol prihlásený iný účet, odber prevezme tento.
+ */
 export async function savePushSubscription(input: unknown): Promise<ActionResult> {
   const parsed = PushSubscriptionSchema.safeParse(input);
   if (!parsed.success) return fail('invalid_input');
@@ -21,13 +26,26 @@ export async function savePushSubscription(input: unknown): Promise<ActionResult
   if (!userId) return fail('not_authenticated');
 
   const supabase = await createClient();
-  // Rovnaký endpoint (napr. po odhlásení iného účtu na tom istom zariadení) sa nahradí.
-  await supabase.from('push_subscriptions').delete().eq('endpoint', parsed.data.endpoint);
-  const { error } = await supabase.from('push_subscriptions').insert({
-    user_id: userId,
-    endpoint: parsed.data.endpoint,
-    p256dh: parsed.data.keys.p256dh,
-    auth: parsed.data.keys.auth,
+  const { error } = await supabase.rpc('save_push_subscription', {
+    p_endpoint: parsed.data.endpoint,
+    p_p256dh: parsed.data.keys.p256dh,
+    p_auth: parsed.data.keys.auth,
   });
+  return error ? fail(fromDbError(error)) : ok(undefined);
+}
+
+/** Zmaže odber tohto zariadenia – upozornenia sem prestanú chodiť. */
+export async function deletePushSubscription(endpoint: unknown): Promise<ActionResult> {
+  const parsed = EndpointSchema.safeParse(endpoint);
+  if (!parsed.success) return fail('invalid_input');
+  const userId = await getUserId();
+  if (!userId) return fail('not_authenticated');
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from('push_subscriptions')
+    .delete()
+    .eq('endpoint', parsed.data)
+    .eq('user_id', userId);
   return error ? fail(fromDbError(error)) : ok(undefined);
 }
