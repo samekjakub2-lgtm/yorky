@@ -17,7 +17,7 @@ export default async function LegalLayout({ children }: { children: ReactNode })
           <BrandMark className="size-10" />
         </Link>
         <Link
-          href={signedIn ? '/profile' : '/'}
+          href={signedIn ? '/profile/sukromie' : '/'}
           className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
           {signedIn ? t('backApp') : t('backHome')}
         </Link>
