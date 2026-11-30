@@ -1,9 +1,12 @@
 'use client';
 
+import { ChevronLeft } from 'lucide-react';
+import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 
 import { Button } from '@/components/button';
+import { PageHeader } from '@/components/page-header';
 import { REQUIRED_CONSENTS, type ConsentKind } from '@/config/legal';
 import { ExportError, useDataExport, useMyConsents } from '@/features/legal/api';
 import { LegalLinks } from '@/features/legal/legal-links';
@@ -11,8 +14,11 @@ import { deleteMyAccount } from '@/features/profile/actions';
 
 const KINDS = Object.keys(REQUIRED_CONSENTS) as ConsentKind[];
 
-/** Profil → Súkromie a právne: súhlasy, export dát, odvolanie súhlasu (čl. 9), odkazy. */
-export function PrivacySection() {
+/**
+ * Samostatná obrazovka Profil → Súkromie a právne (/profile/sukromie):
+ * súhlasy, export dát, odvolanie súhlasu (čl. 9), odkazy na právne stránky.
+ */
+export function PrivacyView() {
   const t = useTranslations('legal.privacySection');
   const tProfile = useTranslations('profile');
   const format = useFormatter();
@@ -40,13 +46,18 @@ export function PrivacySection() {
     });
 
   return (
-    <section aria-labelledby="privacy-title" className="mt-8 flex flex-col gap-4">
-      <h2 id="privacy-title" className="text-lg font-semibold">
-        {t('title')}
-      </h2>
+    <div className="mb-8 flex flex-col gap-6">
+      <PageHeader title={t('title')}>
+        <Link
+          href="/profile"
+          aria-label={t('back')}
+          className="bg-surface flex size-11 shrink-0 items-center justify-center rounded-full">
+          <ChevronLeft aria-hidden className="size-6" />
+        </Link>
+      </PageHeader>
 
       <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-semibold">{t('consentsTitle')}</h3>
+        <h2 className="text-sm font-semibold">{t('consentsTitle')}</h2>
         <dl className="flex flex-col gap-1 text-sm">
           {KINDS.map((kind) => {
             const consent = latest(kind);
@@ -111,6 +122,6 @@ export function PrivacySection() {
       )}
 
       <LegalLinks className="text-muted" />
-    </section>
+    </div>
   );
 }

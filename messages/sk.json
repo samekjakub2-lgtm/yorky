@@ -372,7 +372,9 @@
       "exportFailed": "Export sa nepodaril. Skús to znova neskôr.",
       "withdraw": "Odvolať súhlas s citlivými údajmi",
       "withdrawConfirm": "Bez súhlasu so spracúvaním údajov o orientácii a preferenciách Yorky fungovať nemôže. Odvolanie súhlasu preto natrvalo zmaže tvoj účet, fotky, správy aj predplatné. Ak chceš, najprv si stiahni svoje dáta.",
-      "withdrawConfirmButton": "Odvolať súhlas a zmazať účet"
+      "withdrawConfirmButton": "Odvolať súhlas a zmazať účet",
+      "back": "Späť na profil",
+      "linkHint": "Súhlasy, export dát, podmienky a kontakt"
     },
     "export": {
       "fileName": "yorky-moje-data",

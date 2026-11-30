@@ -1,13 +1,14 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
+import { ChevronRight, ShieldCheck } from 'lucide-react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 
 import { Button } from '@/components/button';
 import { PageHeader } from '@/components/page-header';
 import { signOut } from '@/features/auth/actions';
-import { PrivacySection } from '@/features/legal/privacy-section';
 import { usePremium } from '@/features/premium/use-premium';
 import { deleteMyAccount, updateMyProfile } from '@/features/profile/actions';
 import { profileKeys, useMyProfile } from '@/features/profile/api';
@@ -45,6 +46,7 @@ function Toggle({
 
 export function ProfileView() {
   const t = useTranslations('profile');
+  const tPrivacy = useTranslations('legal.privacySection');
   const queryClient = useQueryClient();
   const profile = useMyProfile();
   const premium = usePremium();
@@ -127,7 +129,16 @@ export function ProfileView() {
         </section>
       ) : null}
 
-      <PrivacySection />
+      <Link
+        href="/profile/sukromie"
+        className="bg-surface mt-8 flex min-h-14 items-center gap-3 rounded-2xl px-4 py-3">
+        <ShieldCheck aria-hidden className="text-accent size-6 shrink-0" />
+        <span className="flex flex-1 flex-col">
+          <span className="font-semibold">{tPrivacy('title')}</span>
+          <span className="text-muted text-xs">{tPrivacy('linkHint')}</span>
+        </span>
+        <ChevronRight aria-hidden className="text-muted size-5 shrink-0" />
+      </Link>
 
       <section className="mt-8 flex flex-col gap-3">
         <form action={signOut}>
