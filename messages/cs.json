@@ -13,7 +13,9 @@
     "errors": {
       "invalidEmail": "Zadej platný e-mail.",
       "invalidCode": "Kód není platný nebo vypršel.",
-      "invalidLink": "Přihlašovací odkaz nefungoval nebo vypršel. Pošli si nový a otevři ho ve stejném prohlížeči, kde jsi zadal e-mail."
+      "invalidLink": "Přihlašovací odkaz nefungoval nebo vypršel. Pošli si nový a otevři ho ve stejném prohlížeči, kde jsi zadal e-mail.",
+      "tooManyEmails": "Poslali jsme příliš mnoho e-mailů. Zkus to znovu za hodinu.",
+      "sendFailed": "E-mail se nepodařilo odeslat. Zkus to znovu."
     }
   },
   "chat": {

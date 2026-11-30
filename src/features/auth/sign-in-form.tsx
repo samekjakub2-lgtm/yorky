@@ -25,7 +25,11 @@ export function SignInForm() {
       return;
     }
     setError(undefined);
-    sendOtp.mutate(email, { onSuccess: () => setCodeSent(true) });
+    sendOtp.mutate(email, {
+      onSuccess: () => setCodeSent(true),
+      onError: (err) =>
+        setError(isRateLimited(err) ? t('errors.tooManyEmails') : t('errors.sendFailed')),
+    });
   };
 
   const onVerify = (event: FormEvent) => {
@@ -80,4 +84,9 @@ export function SignInForm() {
       </Button>
     </form>
   );
+}
+
+/** Supabase vracia 429 (`over_email_send_rate_limit`), keď sa pošle priveľa e-mailov. */
+function isRateLimited(err: unknown): boolean {
+  return typeof err === 'object' && err !== null && 'status' in err && err.status === 429;
 }
