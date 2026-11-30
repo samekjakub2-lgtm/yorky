@@ -32,7 +32,8 @@ insert into public.likes (liker_id, likee_id) values
   ('00000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000a');
 insert into public.reports (reporter_id, reported_id, reason) values
   ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b', 'spam');
-insert into auth.sessions (user_id) values ('00000000-0000-0000-0000-00000000000b');
+insert into auth.sessions (id, user_id) values
+  ('40000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000b');
 
 -- Pred banom A vidí B všade.
 set local role authenticated;

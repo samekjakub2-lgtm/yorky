@@ -26,13 +26,13 @@ select is((select count(*)::int from private.banned_email_hashes
   'hash nie je čitateľný e-mail ani čisté SHA-256 (je s tajným kľúčom)');
 
 -- Supabase Auth vkladá používateľov do auth.users – trigger to zastaví.
-select throws_ok($$ insert into auth.users (email) values ('jozko.mrkvicka+yorky@gmail.com') $$,
+select throws_ok($$ insert into auth.users (id, email) values ('00000000-0000-0000-0000-000000000101', 'jozko.mrkvicka+yorky@gmail.com') $$,
   '42501', null, 'registrácia s rovnakým e-mailom zlyhá');
-select throws_ok($$ insert into auth.users (email) values ('JOZKOMRKVICKA@gmail.com') $$,
+select throws_ok($$ insert into auth.users (id, email) values ('00000000-0000-0000-0000-000000000102', 'JOZKOMRKVICKA@gmail.com') $$,
   '42501', null, 'registrácia s obmenou (veľké písmená, bez bodiek) zlyhá');
-select throws_ok($$ insert into auth.users (email) values ('jozko.mrkvicka+iny@googlemail.com') $$,
+select throws_ok($$ insert into auth.users (id, email) values ('00000000-0000-0000-0000-000000000103', 'jozko.mrkvicka+iny@googlemail.com') $$,
   '42501', null, 'registrácia s iným +tag a googlemail.com zlyhá');
-select lives_ok($$ insert into auth.users (email) values ('novy@example.com') $$,
+select lives_ok($$ insert into auth.users (id, email) values ('00000000-0000-0000-0000-000000000104', 'novy@example.com') $$,
   'iný e-mail sa zaregistruje');
 select throws_ok($$ update auth.users set email = 'jozkomrkvicka@gmail.com'
   where id = '00000000-0000-0000-0000-0000000000c2' $$,
@@ -43,7 +43,7 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 select public.admin_unban_user('00000000-0000-0000-0000-0000000000c1', 'odvolanie uznané');
 reset role;
 select is((select count(*)::int from private.banned_email_hashes), 0, 'odbanovanie zmaže hash');
-select lives_ok($$ insert into auth.users (email) values ('jozko.mrkvicka@gmail.com') $$,
+select lives_ok($$ insert into auth.users (id, email) values ('00000000-0000-0000-0000-000000000105', 'jozko.mrkvicka@gmail.com') $$,
   'po odbanovaní sa e-mail dá znova použiť');
 
 select * from finish();

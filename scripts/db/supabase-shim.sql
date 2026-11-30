@@ -47,7 +47,7 @@ grant execute on function auth.jwt() to anon, authenticated, service_role;
 
 -- Refresh session (admin ban ich maže, aby sa token nedal obnoviť).
 create table auth.sessions (
-  id uuid primary key default gen_random_uuid(),
+  id uuid primary key, -- ako v Supabase: bez defaultu
   user_id uuid not null references auth.users (id) on delete cascade,
   created_at timestamptz not null default now()
 );
