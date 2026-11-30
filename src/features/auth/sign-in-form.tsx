@@ -71,7 +71,7 @@ export function SignInForm() {
         label={t('codeLabel')}
         inputMode="numeric"
         autoComplete="one-time-code"
-        maxLength={6}
+        maxLength={10}
         value={code}
         onChange={(e) => setCode(e.target.value)}
         error={error}
