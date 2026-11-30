@@ -21,6 +21,10 @@ select is((select public from storage.buckets where id = 'chat-photos'), false, 
 select is((select allowed_mime_types from storage.buckets where id = 'chat-photos'), array['image/jpeg'],
   'bucket prijíma iba JPEG');
 
+-- Storage API maže súbory s týmto nastavením (Supabase inak priamy DELETE zakazuje);
+-- o tom, čo smie používateľ zmazať, rozhodujú ďalej RLS politiky.
+select set_config('storage.allow_delete_query', 'true', true);
+
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000a"}', true);
 
