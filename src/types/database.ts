@@ -455,6 +455,16 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      claim_push_outbox: {
+        Args: never;
+        Returns: {
+          auth: string;
+          endpoint: string;
+          p256dh: string;
+          subscription_id: string;
+          type: string;
+        }[];
+      };
       discover_nearby: {
         Args: { p_limit?: number; p_offset?: number };
         Returns: {
@@ -522,6 +532,10 @@ export type Database = {
           last_active_at: string;
           primary_photo_path: string;
         }[];
+      };
+      save_push_subscription: {
+        Args: { p_auth: string; p_endpoint: string; p_p256dh: string };
+        Returns: undefined;
       };
       start_conversation: { Args: { p_other: string }; Returns: string };
       update_my_location: { Args: { lat: number; lng: number }; Returns: undefined };

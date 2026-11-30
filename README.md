@@ -20,7 +20,8 @@ npm run db:types                # pregeneruje src/types/database.ts
 npm run dev                     # http://localhost:3000
 ```
 
-VAPID kľúče pre Web Push vygeneruješ napr. cez `npx web-push generate-vapid-keys`.
+Web Push: verejný VAPID kľúč je v `src/features/push/vapid.ts`, súkromný iba v Supabase secrets
+(`VAPID_PRIVATE_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT` pre Edge Function `send-push`). Nové kľúče: `npx web-push generate-vapid-keys`.
 
 ## Kontroly
 
