@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { getLocale } from 'next-intl/server';
 import { z } from 'zod';
 
+import { ProfileAttributesSchema } from '@/features/profile/attributes';
 import {
   CreateProfileSchema,
   MAX_PHOTOS,
@@ -17,7 +18,9 @@ import { createClient, getUserId } from '@/lib/supabase/server';
 const PROFILE_PHOTOS_BUCKET = 'profile-photos';
 
 const ProfileUpdateSchema = ProfileDetailsSchema.extend({
+  ...ProfileAttributesSchema.shape,
   hide_distance: z.boolean(),
+  hide_online: z.boolean(),
   is_incognito: z.boolean(), // server overí prémium (trigger enforce_premium_features)
   locale: z.enum(['sk', 'cs']),
 }).partial();

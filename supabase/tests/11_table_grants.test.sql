@@ -1,7 +1,7 @@
 -- Supabase Cloud nedáva novým tabuľkám žiadne práva – migrácie ich musia udeliť explicitne.
 -- Tento test stráži, že klienti majú práva, ktoré appka potrebuje, a nič navyše.
 begin;
-select plan(8);
+select plan(10);
 
 -- anon nesmie nič na žiadnej tabuľke v public.
 select is(
@@ -35,6 +35,10 @@ select ok(not has_table_privilege('authenticated', 'public.profiles', 'update'),
   'profiles: žiadny tabuľkový UPDATE pre authenticated');
 select ok(has_column_privilege('authenticated', 'public.profiles', 'bio', 'update'),
   'profiles: UPDATE povolených stĺpcov');
+select ok(has_column_privilege('authenticated', 'public.profiles', 'looking_for', 'update'),
+  'profiles: UPDATE atribútov (role, orientation, looking_for, hide_online)');
+select ok(not has_column_privilege('authenticated', 'public.profiles', 'last_active_at', 'update'),
+  'profiles: last_active_at mení iba server (touch_activity)');
 select ok(not has_table_privilege('authenticated', 'public.entitlements', 'insert'),
   'entitlements: klient nezapisuje');
 select ok(not has_table_privilege('authenticated', 'public.matches', 'insert'),

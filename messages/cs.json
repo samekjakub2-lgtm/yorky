@@ -85,7 +85,8 @@
       "badge": "{count, plural, one {# nová} few {# nové} other {# nových}}"
     },
     "signedOut": "Odhlášen",
-    "nameAge": "{name}, {age}"
+    "nameAge": "{name}, {age}",
+    "close": "Zavřít"
   },
   "discovery": {
     "title": "Okolí",
@@ -118,6 +119,24 @@
       "blockConfirm": "Opravdu zablokovat uživatele {name}? Navzájem se přestanete vidět v okolí i ve zprávách.",
       "reportTitle": "Proč chceš profil nahlásit?",
       "reported": "Děkujeme, nahlášení jsme přijali."
+    },
+    "results": "{count, plural, one {# výsledek} few {# výsledky} other {# výsledků}}",
+    "filters": {
+      "open": "Filtry",
+      "openActive": "Filtry – {count, plural, one {# aktivní} few {# aktivní} other {# aktivních}}",
+      "title": "Filtry",
+      "age": "Věk",
+      "ageFrom": "Od",
+      "ageTo": "Do",
+      "ageAny": "Libovolný",
+      "role": "Pozice",
+      "lookingFor": "Co hledá",
+      "withPhoto": "Jen s fotkou",
+      "onlineOnly": "Jen právě online",
+      "apply": "Použít",
+      "reset": "Zrušit filtry",
+      "emptyTitle": "Nikdo nesplňuje filtry.",
+      "emptyBody": "Zkus je zmírnit nebo zrušit."
     }
   },
   "likes": {
@@ -181,6 +200,13 @@
         "notImage": "Vyber obrázek.",
         "failed": "Fotku se nepodařilo uložit. Zkus to znovu."
       }
+    },
+    "hideOnline": "Skrýt můj online stav",
+    "attributes": {
+      "title": "O mně ve zkratce",
+      "role": "Pozice",
+      "orientation": "Orientace",
+      "lookingFor": "Co hledám"
     }
   },
   "safety": {
@@ -250,5 +276,33 @@
       }
     },
     "ageNotice": "Aplikace je určena pouze osobám starším 18 let."
+  },
+  "attributes": {
+    "role": {
+      "top": "Aktiv",
+      "bottom": "Pasiv",
+      "versatile": "Univerzál",
+      "side": "Side (bez análu)"
+    },
+    "roleShort": {
+      "top": "Aktiv",
+      "bottom": "Pasiv",
+      "versatile": "Univerzál",
+      "side": "Side"
+    },
+    "orientation": {
+      "gay": "Gay",
+      "bi": "Bi",
+      "curious": "Zvědavý"
+    },
+    "lookingFor": {
+      "relationship": "Vztah",
+      "right_now": "Hned teď",
+      "casual": "Nezávazně",
+      "chat": "Pokec",
+      "friends": "Přátelství"
+    },
+    "notSpecified": "Neuvádím",
+    "online": "Online"
   }
 }

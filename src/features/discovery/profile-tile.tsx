@@ -4,16 +4,22 @@ import { Heart, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
+import { OnlineDot, Tag } from '@/components/chip';
 import { seededGradient } from '@/components/gradient-seed';
 import { Photo } from '@/components/photo';
 import { formatDistanceBucket } from '@/features/discovery/distance';
 import { useToggleLike } from '@/features/likes/api';
+import { useAttributeLabels } from '@/features/profile/attribute-labels';
+import type { Role } from '@/features/profile/attributes';
 
 type ProfileTileProps = {
   userId: string;
   displayName: string;
   age: number;
   distanceBucketKm: number | null;
+  /** Aktívny za posledných 10 minút (rozhoduje server; pri inkognite/skrytí vždy false). */
+  isOnline: boolean;
+  role: Role | null;
   /** Podpísané URL hlavnej fotky (krátka platnosť); bez fotky farebný prechod s iniciálou. */
   photoUrl?: string;
 };
@@ -23,8 +29,11 @@ export function ProfileTile({
   displayName,
   age,
   distanceBucketKm,
+  isOnline,
+  role,
   photoUrl,
 }: ProfileTileProps) {
+  const labels = useAttributeLabels();
   const t = useTranslations('discovery');
   const tCommon = useTranslations('common');
   const like = useToggleLike();
@@ -70,6 +79,17 @@ export function ProfileTile({
           />
         </span>
       </button>
+      {isOnline ? (
+        <OnlineDot
+          label={labels.online}
+          className="pointer-events-none absolute top-2.5 left-2.5"
+        />
+      ) : null}
+      {role ? (
+        <span className="pointer-events-none relative mb-1 self-start">
+          <Tag tone="onPhoto">{labels.roleShort(role)}</Tag>
+        </span>
+      ) : null}
       <p className="pointer-events-none relative truncate text-sm font-bold">
         {tCommon('nameAge', { name: displayName, age })}
       </p>

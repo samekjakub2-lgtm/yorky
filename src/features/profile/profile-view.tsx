@@ -10,7 +10,9 @@ import { signOut } from '@/features/auth/actions';
 import { usePremium } from '@/features/premium/use-premium';
 import { deleteMyAccount, updateMyProfile } from '@/features/profile/actions';
 import { profileKeys, useMyProfile } from '@/features/profile/api';
+import { parseLookingFor, parseOrientation, parseRole } from '@/features/profile/attributes';
 import { PhotoManager } from '@/features/profile/photo-manager';
+import { ProfileAttributesForm } from '@/features/profile/profile-attributes-form';
 import { ProfileDetailsForm } from '@/features/profile/profile-details-form';
 import { PushToggle } from '@/features/push/push-toggle';
 
@@ -55,7 +57,11 @@ export function ProfileView() {
       if (!result.ok) setDeleteFailed(true);
     });
 
-  const update = (patch: { hide_distance?: boolean; is_incognito?: boolean }) =>
+  const update = (patch: {
+    hide_distance?: boolean;
+    hide_online?: boolean;
+    is_incognito?: boolean;
+  }) =>
     startTransition(async () => {
       await updateMyProfile(patch);
       await queryClient.invalidateQueries({ queryKey: profileKeys.mine });
@@ -79,6 +85,18 @@ export function ProfileView() {
               }}
             />
           </section>
+          <section aria-labelledby="attributes-title" className="flex flex-col gap-3">
+            <h2 id="attributes-title" className="text-lg font-semibold">
+              {t('attributes.title')}
+            </h2>
+            <ProfileAttributesForm
+              initial={{
+                role: parseRole(profile.data.role),
+                orientation: parseOrientation(profile.data.orientation),
+                looking_for: parseLookingFor(profile.data.looking_for),
+              }}
+            />
+          </section>
         </div>
       ) : null}
       {profile.data ? (
@@ -88,6 +106,12 @@ export function ProfileView() {
             checked={profile.data.hide_distance}
             disabled={pending}
             onChange={(hide_distance) => update({ hide_distance })}
+          />
+          <Toggle
+            label={t('hideOnline')}
+            checked={profile.data.hide_online}
+            disabled={pending}
+            onChange={(hide_online) => update({ hide_online })}
           />
           <Toggle
             label={t('incognito')}

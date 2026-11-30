@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { Button } from '@/components/button';
+import { OnlineDot, Tag } from '@/components/chip';
 import { seededGradient } from '@/components/gradient-seed';
 import { Photo } from '@/components/photo';
 import { useUserId } from '@/features/auth/user-context';
@@ -14,6 +15,8 @@ import { useStartConversation } from '@/features/chat/api';
 import { formatDistanceBucket } from '@/features/discovery/distance';
 import { useToggleLike } from '@/features/likes/api';
 import { useProfile, useSignedPhotoUrls } from '@/features/profile/api';
+import { useAttributeLabels } from '@/features/profile/attribute-labels';
+import { parseLookingFor, parseOrientation, parseRole } from '@/features/profile/attributes';
 import { REPORT_REASONS, useBlockUser, useReportUser } from '@/features/safety/api';
 
 /**
@@ -26,6 +29,7 @@ export function PublicProfileView({ userId }: { userId: string }) {
   const tSafety = useTranslations('safety');
   const tCommon = useTranslations('common');
   const router = useRouter();
+  const labels = useAttributeLabels();
   const myId = useUserId();
   const profile = useProfile(userId);
   const photoPaths = profile.data?.photo_paths ?? [];
@@ -68,6 +72,14 @@ export function PublicProfileView({ userId }: { userId: string }) {
   const person = profile.data;
   const liked = like.isLiked(person.id);
   const isMe = person.id === myId;
+  const role = parseRole(person.role);
+  const orientation = parseOrientation(person.orientation);
+  const lookingFor = parseLookingFor(person.looking_for);
+  const tags = [
+    ...(role ? [labels.role(role)] : []),
+    ...(orientation ? [labels.orientation(orientation)] : []),
+    ...lookingFor.map((value) => labels.lookingFor(value)),
+  ];
 
   const onLike = async () => {
     try {
@@ -157,6 +169,12 @@ export function PublicProfileView({ userId }: { userId: string }) {
           {tCommon('nameAge', { name: person.display_name, age: person.age })}
         </h1>
         <p className="text-muted flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          {person.is_online ? (
+            <span className="text-foreground flex items-center gap-1.5 font-semibold">
+              <OnlineDot className="ring-0" />
+              {labels.online}
+            </span>
+          ) : null}
           <span className="flex items-center gap-1">
             <MapPin aria-hidden className="size-4" />
             {formatDistanceBucket(t, person.distance_bucket_km)}
@@ -168,6 +186,15 @@ export function PublicProfileView({ userId }: { userId: string }) {
             </span>
           ) : null}
         </p>
+        {tags.length > 0 ? (
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {tags.map((tag) => (
+              <li key={tag}>
+                <Tag>{tag}</Tag>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </header>
 
       {person.bio ? (

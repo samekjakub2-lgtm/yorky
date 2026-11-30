@@ -274,10 +274,14 @@ export type Database = {
           display_name: string;
           height_cm: number | null;
           hide_distance: boolean;
+          hide_online: boolean;
           id: string;
           is_incognito: boolean;
           last_active_at: string;
           locale: string;
+          looking_for: string[];
+          orientation: string | null;
+          role: string | null;
           updated_at: string;
         };
         ComputedFields: never;
@@ -288,10 +292,14 @@ export type Database = {
           display_name: string;
           height_cm?: number | null;
           hide_distance?: boolean;
+          hide_online?: boolean;
           id: string;
           is_incognito?: boolean;
           last_active_at?: string;
           locale?: string;
+          looking_for?: string[];
+          orientation?: string | null;
+          role?: string | null;
           updated_at?: string;
         };
         Update: {
@@ -301,10 +309,14 @@ export type Database = {
           display_name?: string;
           height_cm?: number | null;
           hide_distance?: boolean;
+          hide_online?: boolean;
           id?: string;
           is_incognito?: boolean;
           last_active_at?: string;
           locale?: string;
+          looking_for?: string[];
+          orientation?: string | null;
+          role?: string | null;
           updated_at?: string;
         };
         Relationships: [];
@@ -466,14 +478,26 @@ export type Database = {
         }[];
       };
       discover_nearby: {
-        Args: { p_limit?: number; p_offset?: number };
+        Args: {
+          p_age_max?: number;
+          p_age_min?: number;
+          p_limit?: number;
+          p_looking_for?: string[];
+          p_offset?: number;
+          p_online_only?: boolean;
+          p_roles?: string[];
+          p_with_photo?: boolean;
+        };
         Returns: {
           age: number;
           display_name: string;
           distance_bucket_km: number;
           id: string;
-          last_active_at: string;
+          is_online: boolean;
+          looking_for: string[];
+          orientation: string;
           primary_photo_path: string;
+          role: string;
         }[];
       };
       get_profile: {
@@ -485,7 +509,11 @@ export type Database = {
           distance_bucket_km: number;
           height_cm: number;
           id: string;
+          is_online: boolean;
+          looking_for: string[];
+          orientation: string;
           photo_paths: string[];
+          role: string;
         }[];
       };
       like_profile: { Args: { p_user_id: string }; Returns: string };
@@ -523,14 +551,26 @@ export type Database = {
         }[];
       };
       nearby_profiles: {
-        Args: { p_limit?: number; p_offset?: number };
+        Args: {
+          p_age_max?: number;
+          p_age_min?: number;
+          p_limit?: number;
+          p_looking_for?: string[];
+          p_offset?: number;
+          p_online_only?: boolean;
+          p_roles?: string[];
+          p_with_photo?: boolean;
+        };
         Returns: {
           age: number;
           display_name: string;
           distance_bucket_km: number;
           id: string;
-          last_active_at: string;
+          is_online: boolean;
+          looking_for: string[];
+          orientation: string;
           primary_photo_path: string;
+          role: string;
         }[];
       };
       save_push_subscription: {
@@ -538,6 +578,7 @@ export type Database = {
         Returns: undefined;
       };
       start_conversation: { Args: { p_other: string }; Returns: string };
+      touch_activity: { Args: Record<PropertyKey, never>; Returns: undefined };
       update_my_location: { Args: { lat: number; lng: number }; Returns: undefined };
     };
     Enums: {
