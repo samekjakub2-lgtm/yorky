@@ -1,15 +1,14 @@
 import { createServerClient } from '@supabase/ssr';
 import { type NextRequest, NextResponse } from 'next/server';
 
-import { LEGAL_PATHS } from '@/config/legal';
 import { publicEnv } from '@/lib/env';
+import { isIndexable, NOINDEX_HEADER, requiresSignIn, SIGN_IN_PATH } from '@/lib/route-access';
 
 const CALLBACK_PATH = '/auth/callback';
-const PUBLIC_PATHS = ['/sign-in', CALLBACK_PATH];
-/** Úvodná stránka je verejná; prihláseného presmeruje do aplikácie sama (`src/app/page.tsx`). */
-const LANDING_PATH = '/';
-/** Právne stránky vidí každý – prihlásený aj neprihlásený (Stripe review, odkazy z registrácie). */
-const OPEN_PATHS: string[] = [LANDING_PATH, ...Object.values(LEGAL_PATHS)];
+/** Stránky pre neprihlásených – prihláseného z nich pošleme do aplikácie. */
+const PUBLIC_PATHS = [SIGN_IN_PATH, CALLBACK_PATH];
+// Úvodná stránka a právne stránky sú otvorené pre všetkých; neznáme adresy dostanú 404
+// (src/lib/route-access.ts).
 
 /** Obnoví Supabase session v cookies a chráni rozhranie aplikácie. */
 export async function proxy(request: NextRequest) {
@@ -48,12 +47,17 @@ export async function proxy(request: NextRequest) {
   const isSignedIn = !!data?.claims.sub;
   const isPublic = PUBLIC_PATHS.some((p) => pathname.startsWith(p));
 
-  if (!isSignedIn && !isPublic && !OPEN_PATHS.includes(pathname)) {
-    return NextResponse.redirect(new URL('/sign-in', request.url));
+  if (!isSignedIn && requiresSignIn(pathname)) {
+    return withRobots(NextResponse.redirect(new URL(SIGN_IN_PATH, request.url)), pathname);
   }
   if (isSignedIn && isPublic) {
-    return NextResponse.redirect(new URL('/discover', request.url));
+    return withRobots(NextResponse.redirect(new URL('/discover', request.url)), pathname);
   }
+  return withRobots(response, pathname);
+}
+
+function withRobots(response: NextResponse, pathname: string): NextResponse {
+  if (!isIndexable(pathname)) response.headers.set(NOINDEX_HEADER.name, NOINDEX_HEADER.value);
   return response;
 }
 

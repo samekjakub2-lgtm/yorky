@@ -26,7 +26,11 @@ grant usage on schema public, extensions, auth, storage to anon, authenticated, 
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 
-create table auth.users (id uuid primary key default gen_random_uuid(), email text);
+create table auth.users (
+  id uuid primary key default gen_random_uuid(),
+  email text,
+  created_at timestamptz not null default now()
+);
 
 create function auth.uid() returns uuid language sql stable as $$
   select nullif(coalesce(
@@ -35,6 +39,35 @@ create function auth.uid() returns uuid language sql stable as $$
   ), '')::uuid
 $$;
 grant execute on function auth.uid() to anon, authenticated, service_role;
+
+create function auth.jwt() returns jsonb language sql stable as $$
+  select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb
+$$;
+grant execute on function auth.jwt() to anon, authenticated, service_role;
+
+-- Refresh session (admin ban ich maže, aby sa token nedal obnoviť).
+create table auth.sessions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+-- Supabase Vault (bez šifrovania – iba pre lokálne testy).
+create schema vault;
+create table vault.secrets (
+  id uuid primary key default gen_random_uuid(),
+  name text unique,
+  description text,
+  secret text not null
+);
+create view vault.decrypted_secrets as
+  select id, name, description, secret, secret as decrypted_secret from vault.secrets;
+create function vault.create_secret(
+  new_secret text, new_name text default null, new_description text default '', new_key_id uuid default null
+) returns uuid language sql as $$
+  insert into vault.secrets (name, description, secret) values (new_name, new_description, new_secret)
+  returning id
+$$;
 
 create table storage.buckets (
   id text primary key, name text not null, public boolean default false,

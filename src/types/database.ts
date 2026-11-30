@@ -597,6 +597,12 @@ export type Database = {
           user_id: string;
         }[];
       };
+      my_account_status: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          is_banned: boolean;
+        }[];
+      };
       nearby_profiles: {
         Args: {
           p_age_max?: number;

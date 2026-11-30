@@ -12,27 +12,29 @@ Progresívna webová aplikácia (PWA), neskôr prípadne natívny obal cez Capac
 - **Prémium** – predplatné cez Stripe (napr. neobmedzené prehliadanie, inkognito, filtre).
 
 ### Citlivosť dát
+
 Sexuálna orientácia je **osobitná kategória osobných údajov (čl. 9 GDPR)**. Únik dát môže viesť k
 nedobrovoľnému outingu, vydieraniu alebo fyzickému ohrozeniu. Preto:
+
 - minimalizácia dát – nezbierame nič, čo nevyhnutne nepotrebujeme,
 - používateľ musí mať možnosť exportu dát a úplného zmazania účtu (vrátane fotiek, správ a predplatného),
 - pri každom rozhodnutí má súkromie prednosť pred pohodlím či metrikami.
 
 ## Stack
 
-| Oblasť | Technológia |
-|---|---|
-| Aplikácia | Next.js 16 (App Router, Turbopack), TypeScript `strict`, Tailwind CSS 4 |
-| Backend | Supabase – Postgres + PostGIS, Auth, Storage, Realtime, Edge Functions |
-| Auth v Next.js | `@supabase/ssr` (session v cookies, obnova v `src/proxy.ts`; overenie cez `getClaims()`) |
-| i18n | `next-intl` – jazyky `sk`, `cs` |
-| PWA | Web App Manifest (`src/app/manifest.ts`), service worker (`@serwist/turbopack`), Web Push (VAPID) |
-| Platby | Stripe Checkout + Customer Portal, webhook → tabuľka `entitlements` |
-| Client state | TanStack Query (dáta v klientských komponentoch, Realtime) |
-| Validácia | Zod (formuláre, Server Actions, Route Handlers, Edge Functions) |
-| Testy | Vitest (unit), Playwright (e2e na mobilnom viewporte), pgTAP (DB) |
-| Nasadenie | Vercel (aplikácia), Supabase Cloud (DB, Edge Functions) |
-| Neskôr | Capacitor (natívny obal pre iOS/Android) |
+| Oblasť         | Technológia                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------------- |
+| Aplikácia      | Next.js 16 (App Router, Turbopack), TypeScript `strict`, Tailwind CSS 4                           |
+| Backend        | Supabase – Postgres + PostGIS, Auth, Storage, Realtime, Edge Functions                            |
+| Auth v Next.js | `@supabase/ssr` (session v cookies, obnova v `src/proxy.ts`; overenie cez `getClaims()`)          |
+| i18n           | `next-intl` – jazyky `sk`, `cs`                                                                   |
+| PWA            | Web App Manifest (`src/app/manifest.ts`), service worker (`@serwist/turbopack`), Web Push (VAPID) |
+| Platby         | Stripe Checkout + Customer Portal, webhook → tabuľka `entitlements`                               |
+| Client state   | TanStack Query (dáta v klientských komponentoch, Realtime)                                        |
+| Validácia      | Zod (formuláre, Server Actions, Route Handlers, Edge Functions)                                   |
+| Testy          | Vitest (unit), Playwright (e2e na mobilnom viewporte), pgTAP (DB)                                 |
+| Nasadenie      | Vercel (aplikácia), Supabase Cloud (DB, Edge Functions)                                           |
+| Neskôr         | Capacitor (natívny obal pre iOS/Android)                                                          |
 
 ## Štruktúra priečinkov
 
@@ -115,6 +117,7 @@ npm run db:status        # história migrácií v produkčnom Supabase
 ## ⛔ Nepreklenuteľné pravidlá
 
 ### 1. Poloha – nikdy presná GPS iných používateľov
+
 - Klient **nikdy** nedostane súradnice iného používateľa – ani v odpovedi API, ani v Realtime evente, ani v HTML zo servera, ani v logu.
 - Polohu získavame iba v popredí (Geolocation API), klient ju pred odoslaním zaokrúhli na 3 desatinné miesta a nikde ju neukladá (ani localStorage, ani cache service workera).
 - Server ju uloží **zaokrúhlenú na mriežku ~500 m** do tabuľky v schéme `private`, ktorú cez RLS klienti nečítajú; pristupujú k nej iba `SECURITY DEFINER` RPC funkcie.
@@ -128,6 +131,7 @@ RPC `update_my_location` / `discover_nearby` / `get_profile`. Nové RPC nesmú v
 s polohou – stráži to `supabase/tests/01_location_privacy.test.sql`.
 
 ### 2. RLS na všetkých tabuľkách
+
 - Každá nová tabuľka má `ALTER TABLE … ENABLE ROW LEVEL SECURITY` **v tej istej migrácii**, kde vzniká.
 - Ku každej tabuľke explicitné politiky pre `select / insert / update / delete` – čo nie je povolené, je zakázané.
 - Blokovanie sa vynucuje na úrovni RLS: zablokovaní používatelia sa navzájom nevidia v discovery ani v chate.
@@ -138,6 +142,7 @@ s polohou – stráži to `supabase/tests/01_location_privacy.test.sql`.
 - Žiadne `SECURITY DEFINER` funkcie bez explicitnej kontroly `auth.uid()` a nastaveného `search_path`.
 
 ### 3. Všetky UI texty v slovenčine a češtine
+
 - **Žiadne natvrdo napísané texty v UI** – všetko cez `next-intl` (`useTranslations` / `getTranslations`).
   Stráži to ESLint pravidlo `i18next/no-literal-string` pre JSX.
 - Každý kľúč musí existovať v `messages/sk.json` aj `messages/cs.json` – kontroluje test parity; kľúče sú typovo kontrolované.
@@ -147,6 +152,7 @@ s polohou – stráži to `supabase/tests/01_location_privacy.test.sql`.
 - Dátumy a čísla cez formátovače `next-intl` podľa aktívneho jazyka.
 
 ### 4. Žiadne tajné kľúče v repe
+
 - Tajomstvá (`SUPABASE_SECRET_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `VAPID_PRIVATE_KEY`) iba
   v nastaveniach prostredia Vercel / Supabase secrets a v lokálnom `.env.local` (v `.gitignore`).
 - Prefix `NEXT_PUBLIC_` majú **iba** verejné hodnoty (Supabase URL, publishable key, Stripe publishable key, VAPID public key).
@@ -154,17 +160,20 @@ s polohou – stráži to `supabase/tests/01_location_privacy.test.sql`.
 - `.env.example` obsahuje iba názvy premenných, nikdy hodnoty.
 
 ### 5. Mobile-first dizajn
+
 - Štýly sa píšu najprv pre mobil (šírka 360–430 px); `sm:`/`md:` breakpointy iba rozširujú.
 - Dotykové ciele min. 44 × 44 px, rešpektovať `env(safe-area-inset-*)`, ovládanie palcom v spodnej časti.
 - Primárna navigácia = spodná lišta; žiadne hover-only interakcie.
 - Každá obrazovka musí fungovať v nainštalovanej PWA (standalone) aj v prehliadači; e2e testy bežia na mobilnom viewporte.
 
 ### 6. Notifikácie nikdy neobsahujú text správ ani mená
+
 - Payload Web Push obsahuje iba typ udalosti (napr. `{ "type": "message" }`) – žiadny text, meno, fotku ani ID používateľa.
 - Text notifikácie skladá service worker z prekladov (napr. „Nová správa“ / „Nová zpráva“).
 - Ikona a názov notifikácie sú neutrálne. Po kliknutí sa otvorí aplikácia, obsah sa načíta až po prihlásení.
 
 ### 7. Nikdy nelogovať osobné údaje
+
 - Do `console`, logov Vercelu/Supabase, chybových hlásení ani analytiky nesmie ísť: poloha, obsah správ,
   mená, e-mail, fotky či ich URL, údaje profilu, tokeny ani ID predplatiteľa v kombinácii s identitou.
 - Logujeme iba technické údaje (kód chyby, názov operácie, trvanie). Chyby pred odoslaním do monitoringu očisti.
@@ -174,33 +183,39 @@ s polohou – stráži to `supabase/tests/01_location_privacy.test.sql`.
 
 Schéma je iba v `supabase/migrations/` (poradie podľa časovej pečiatky v názve), testy v `supabase/tests/`.
 
-| Tabuľka | Obsah | Kto číta | Kto zapisuje |
-|---|---|---|---|
-| `public.profiles` | profil (meno, dátum narodenia, bio, výška, jazyk, rola, orientácia, čo hľadám, skrytie vzdialenosti a online stavu, inkognito, `last_active_at`) | vlastník priamo; ostatní **iba cez RPC** `discover_nearby` (so serverovými filtrami), `get_profile`, `list_matches`, `list_incoming_likes`, `list_conversations` | vlastník (len povolené stĺpce); `last_active_at` iba RPC `touch_activity` (max. raz za 4 min); mazanie cez `delete-account` |
-| `public.profile_photos` | metadáta fotiek (cesta v bucketi `profile-photos`, poradie) | vlastník; súbory ostatných cez Storage politiku `private.can_view_photos_of` | vlastník, cesta musí začínať `<user_id>/` |
-| `private.user_locations` | poloha zaokrúhlená na ~500 m | nikto z klientov, iba RPC | RPC `update_my_location` |
-| `private.rate_limits` | počítadlá rate limitov | nikto z klientov | `private.check_rate_limit` |
-| `public.likes` | like `liker_id → likee_id` | odoslané vlastník; prijaté iba s prémiom | iba RPC `like_profile`; unlike = `DELETE` vlastného |
-| `public.matches` | vzájomný like (`user_a < user_b`) | účastníci bez bloku | iba server (`like_profile`, triggery pri unlike/bloku) |
-| `public.conversations` | 1:1 konverzácia (`user_a < user_b`), chat je otvorený aj bez matchu | účastníci bez bloku; zoznam s menom druhej strany cez RPC `list_conversations` | iba RPC `start_conversation` |
-| `public.messages` | správy v konverzácii – text alebo fotka (`photo_path` v privátnom buckete `chat-photos`, cesta `<conversation_id>/<sender_id>/<uuid>.jpg`) | účastníci konverzácie bez bloku (stránkovanie po 50 cez kurzor `(created_at, id)`); súbory fotiek iba účastníci cez Storage politiku | odosielateľ v mene seba (fotka: max. 30/hod, súbor musí existovať); príjemca mení iba `read_at` |
-| `public.blocks` | blok `blocker_id → blocked_id` | iba blokujúci | blokujúci (insert/delete) |
-| `public.reports` | nahlásenie používateľa | iba nahlasujúci | nahlasujúci (insert); riešenie cez service_role |
-| `public.entitlements` | **zdroj pravdy o prémiu** (`is_premium`, `expires_at`) | vlastník | iba Stripe webhook (service_role) |
-| `public.subscriptions` | prehľad predplatných zo Stripe (produkt, expirácia, obnova) – len na zobrazenie | vlastník | iba Stripe webhook (service_role) |
-| `public.push_subscriptions` | Web Push odbery (endpoint + kľúče, nič iné) | vlastník | RPC `save_push_subscription` (prevezme endpoint zariadenia); delete vlastník |
-| `private.push_outbox` | fronta upozornení (iba príjemca + typ) – plnia triggery na `messages`/`likes` | nikto z klientov | triggery; vyberá Edge Function `send-push` cez `claim_push_outbox` (service_role) |
-| `public.user_consents` | append-only audit súhlasov (`age_18`, `terms`, `privacy`, `sensitive_data` – čl. 9 GDPR) s verziou dokumentu, bez IP | vlastník | iba RPC `accept_legal_consents` (oba súhlasy povinné); bez súhlasov `age_18` + `sensitive_data` nevznikne profil |
-| `public.stripe_customers` | `user_id → customer_id` | nikto z klientov | iba service_role (webhook, `delete-account`) |
+| Tabuľka                       | Obsah                                                                                                                                            | Kto číta                                                                                                                                                         | Kto zapisuje                                                                                                                |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `public.profiles`             | profil (meno, dátum narodenia, bio, výška, jazyk, rola, orientácia, čo hľadám, skrytie vzdialenosti a online stavu, inkognito, `last_active_at`) | vlastník priamo; ostatní **iba cez RPC** `discover_nearby` (so serverovými filtrami), `get_profile`, `list_matches`, `list_incoming_likes`, `list_conversations` | vlastník (len povolené stĺpce); `last_active_at` iba RPC `touch_activity` (max. raz za 4 min); mazanie cez `delete-account` |
+| `public.profile_photos`       | metadáta fotiek (cesta v bucketi `profile-photos`, poradie)                                                                                      | vlastník; súbory ostatných cez Storage politiku `private.can_view_photos_of`                                                                                     | vlastník, cesta musí začínať `<user_id>/`                                                                                   |
+| `private.user_locations`      | poloha zaokrúhlená na ~500 m                                                                                                                     | nikto z klientov, iba RPC                                                                                                                                        | RPC `update_my_location`                                                                                                    |
+| `private.rate_limits`         | počítadlá rate limitov                                                                                                                           | nikto z klientov                                                                                                                                                 | `private.check_rate_limit`                                                                                                  |
+| `public.likes`                | like `liker_id → likee_id`                                                                                                                       | odoslané vlastník; prijaté iba s prémiom                                                                                                                         | iba RPC `like_profile`; unlike = `DELETE` vlastného                                                                         |
+| `public.matches`              | vzájomný like (`user_a < user_b`)                                                                                                                | účastníci bez bloku                                                                                                                                              | iba server (`like_profile`, triggery pri unlike/bloku)                                                                      |
+| `public.conversations`        | 1:1 konverzácia (`user_a < user_b`), chat je otvorený aj bez matchu                                                                              | účastníci bez bloku; zoznam s menom druhej strany cez RPC `list_conversations`                                                                                   | iba RPC `start_conversation`                                                                                                |
+| `public.messages`             | správy v konverzácii – text alebo fotka (`photo_path` v privátnom buckete `chat-photos`, cesta `<conversation_id>/<sender_id>/<uuid>.jpg`)       | účastníci konverzácie bez bloku (stránkovanie po 50 cez kurzor `(created_at, id)`); súbory fotiek iba účastníci cez Storage politiku                             | odosielateľ v mene seba (fotka: max. 30/hod, súbor musí existovať); príjemca mení iba `read_at`                             |
+| `public.blocks`               | blok `blocker_id → blocked_id`                                                                                                                   | iba blokujúci                                                                                                                                                    | blokujúci (insert/delete)                                                                                                   |
+| `public.reports`              | nahlásenie používateľa + stav (`open`/`in_review`/`resolved`/`dismissed`), `admin_note`, `resolved_by/at`                                        | nahlasujúci iba bezpečné stĺpce (nie `admin_note`, `resolved_by`); moderátori cez `admin_*` RPC                                                                  | nahlasujúci (insert obsahu, nie stavu; zabanovaný nie); stav iba `admin_*` RPC                                              |
+| `private.admin_users`         | rola `admin` / `moderator`                                                                                                                       | nikto z klientov (`is_admin()`, `my_staff_role()` iba o volajúcom)                                                                                               | iba SQL / service_role                                                                                                      |
+| `private.admin_audit_logs`    | append-only audit každej moderačnej akcie (bez FK, 3 roky)                                                                                       | iba RPC `admin_list_audit`                                                                                                                                       | iba `private.audit()` z admin RPC; UPDATE/DELETE zakázané triggerom                                                         |
+| `private.user_bans`           | ban účtu (dôvod, kto) – zapojený do `private.is_blocked_with`                                                                                    | nikto z klientov (`my_account_status()` iba o volajúcom)                                                                                                         | iba `admin_ban_user` / `admin_unban_user`                                                                                   |
+| `private.banned_email_hashes` | HMAC-SHA-256 normalizovaného e-mailu (kľúč `ban_email_pepper` vo Vault), 5 rokov                                                                 | nikto; trigger na `auth.users` nepustí registráciu                                                                                                               | iba admin RPC                                                                                                               |
+| `private.premium_grants`      | ručné prémium od admina (oddelené od Stripe)                                                                                                     | nikto z klientov; započíta `private.has_premium`                                                                                                                 | iba `admin_grant_premium` / `admin_revoke_premium`                                                                          |
+| `public.entitlements`         | **zdroj pravdy o prémiu** (`is_premium`, `expires_at`)                                                                                           | vlastník                                                                                                                                                         | iba Stripe webhook (service_role)                                                                                           |
+| `public.subscriptions`        | prehľad predplatných zo Stripe (produkt, expirácia, obnova) – len na zobrazenie                                                                  | vlastník                                                                                                                                                         | iba Stripe webhook (service_role)                                                                                           |
+| `public.push_subscriptions`   | Web Push odbery (endpoint + kľúče, nič iné)                                                                                                      | vlastník                                                                                                                                                         | RPC `save_push_subscription` (prevezme endpoint zariadenia); delete vlastník                                                |
+| `private.push_outbox`         | fronta upozornení (iba príjemca + typ) – plnia triggery na `messages`/`likes`                                                                    | nikto z klientov                                                                                                                                                 | triggery; vyberá Edge Function `send-push` cez `claim_push_outbox` (service_role)                                           |
+| `public.user_consents`        | append-only audit súhlasov (`age_18`, `terms`, `privacy`, `sensitive_data` – čl. 9 GDPR) s verziou dokumentu, bez IP                             | vlastník                                                                                                                                                         | iba RPC `accept_legal_consents` (oba súhlasy povinné); bez súhlasov `age_18` + `sensitive_data` nevznikne profil            |
+| `public.stripe_customers`     | `user_id → customer_id`                                                                                                                          | nikto z klientov                                                                                                                                                 | iba service_role (webhook, `delete-account`)                                                                                |
 
 Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
+
 - Novú migráciu vytvor cez `npm run db:new -- nazov`. Migrácia, ktorá je už v `main`, sa **nikdy nemení**
   (oprava = nová migrácia); nová musí mať vyššiu verziu ako posledná v `main`; žiadne `begin`/`commit`.
   Stráži `npm run db:check` a CI.
 - Migrácie sú spätne kompatibilné s bežiacou verziou aplikácie (nasadzujú sa zhruba súčasne s ňou) – deštruktívne zmeny
   v dvoch krokoch (expand → contract). Down migrácie nepoužívame.
 - Nasadenie: merge do `main` → Supabase GitHub integrácia aplikuje nové migrácie do produkcie sama.
-  `db:push`, workflow *DB migrate* a `db:bundle` sú iba záloha, nikdy nie súbežne s integráciou.
+  `db:push`, workflow _DB migrate_ a `db:bundle` sú iba záloha, nikdy nie súbežne s integráciou.
 - Nová tabuľka = nová migrácia s `enable row level security`, politikami pre select/insert/update/delete
   (alebo komentárom, prečo politika chýba) a pgTAP testom v novom súbore `supabase/tests/NN_*.test.sql`.
 - Supabase projekt **nedáva novým tabuľkám žiadne práva** (vypnuté „auto expose new tables“) – v tej istej
@@ -212,6 +227,12 @@ Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
 - Online stav: RPC vracajú iba `is_online` cez `private.is_online` (10 min; inkognito a `hide_online` = false), nikdy čas aktivity –
   stráži `13_profile_attributes_filters`.
 - Prémium overuj iba cez `private.has_premium(uid)` / `entitlements`, nikdy cez `subscriptions` ani ID produktu.
+- Admin/moderácia: každá `public.admin_*` RPC začína `private.require_staff('moderator'|'admin')` (rola z
+  `private.admin_users` + 2. faktor `aal2`) a každú akciu zapíše cez `private.audit()` v tej istej transakcii;
+  `17_admin_rbac` overí, že každá `admin_*` funkcia odmietne bežného používateľa. Ban sa vynucuje cez
+  `private.is_blocked_with` / `is_blocked_between` – nová RPC s cudzími používateľmi ho musí rešpektovať.
+- Neprihlásený dostane 404 na každej adrese mimo `SIGN_IN_REQUIRED_PREFIXES` (`src/lib/route-access.ts`) –
+  admin panel sa tak nedá odlíšiť od neexistujúcej adresy; novú chránenú sekciu appky pridaj do zoznamu.
 - Nové dáta naviaž na `profiles`/`auth.users` cez `on delete cascade`, aby zmazanie účtu zmazalo všetko;
   súbory v Storage maže Edge Function `delete-account`.
 - Po každej migrácii pregeneruj typy (`npm run db:types` lokálne s Dockerom; na vetve ich vygeneruje
@@ -219,12 +240,14 @@ Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
 - DB testy: `npm run test:db` (Docker) alebo `npm run test:db:local`; CI ich spúšťa na každom PR.
 
 ## Právne a GDPR
+
 - Údaje prevádzkovateľa, kontakty, sprostredkovatelia a verzie dokumentov (`TERMS_VERSION`, `PRIVACY_VERSION`) iba v `src/config/legal.ts`.
 - Verejné stránky `/podmienky`, `/sukromie`, `/kontakt` (texty v `messages/*` – `legalTerms`, `legalPrivacy`, `legalContact`) musia zodpovedať reálnej architektúre – pri zmene sprostredkovateľa, úložiska či funkcie s osobnými údajmi uprav aj zásady.
 - Zvýšenie verzie dokumentu vyžiada od všetkých nový súhlas (layout `(app)` → `/suhlas`).
 - Export dát: `GET /api/me/export` (ZIP, 1× za 24 h cez `begin_data_export`, iba relácia používateľa) – novú tabuľku s osobnými údajmi pridaj aj do `src/features/legal/export.ts`.
 
 ## Ďalšie pravidlá súkromia a bezpečnosti
+
 - Fotky v **privátnom** Storage buckete, prístup iba cez podpísané URL s krátkou platnosťou.
 - Service worker cachuje iba statické súbory aplikácie – **nikdy** odpovede API, stránky s osobnými údajmi ani podpísané URL fotiek.
 - Bezpečnostné hlavičky: CSP, `Referrer-Policy: no-referrer`, `Permissions-Policy` (geolokácia iba pre vlastnú doménu).
