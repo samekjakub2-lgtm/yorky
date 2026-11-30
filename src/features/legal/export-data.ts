@@ -38,6 +38,8 @@ export type ExportSource = {
   subscriptions: Record<string, unknown>[];
   pushSubscriptions: { created_at: string }[];
   conversations: ExportConversation[];
+  /** Výstup RPC export_my_engagement (žmurknutia, moje návštevy, počet návštev môjho profilu). */
+  engagement: unknown;
 };
 
 /** Súbor, ktorý treba do ZIP stiahnuť zo Storage. */
@@ -113,6 +115,9 @@ export function assembleExport(source: ExportSource): { json: unknown; files: Ex
     premium: { entitlement: source.entitlement, subscriptions: source.subscriptions },
     push_subscriptions: source.pushSubscriptions,
     conversations,
+    // Žmurknutia (odoslané aj prijaté, druhá strana iba menom), návštevy cudzích profilov
+    // a iba POČET návštev môjho profilu (kto si ho pozrel, je údaj o tretej osobe).
+    engagement: source.engagement ?? null,
   };
 
   return { json, files };

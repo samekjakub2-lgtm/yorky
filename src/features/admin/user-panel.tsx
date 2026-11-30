@@ -8,6 +8,7 @@ import { getUser, listUserPhotos } from '@/features/admin/queries';
 import type { StaffRole } from '@/features/admin/roles';
 import { Badge, Card, Field } from '@/features/admin/ui';
 import { LOOKING_FOR, ORIENTATIONS, ROLES } from '@/features/profile/attributes';
+import { parseStatusPreset } from '@/features/status/schemas';
 
 function isOneOf<T extends string>(values: readonly T[], value: unknown): value is T {
   return typeof value === 'string' && (values as readonly string[]).includes(value);
@@ -28,11 +29,14 @@ export async function UserPanel({
 }) {
   const t = await getTranslations('admin');
   const tAttr = await getTranslations('attributes');
+  const tStatus = await getTranslations('status.presets');
   const format = await getFormatter();
   const [user, photos] = await Promise.all([getUser(userId), listUserPhotos(userId)]);
   const isAdmin = role === 'admin';
   const date = (value: string) => format.dateTime(new Date(value), DATE);
   const none = t('user.none');
+  const statusPreset = parseStatusPreset(user.status_preset);
+  const status = statusPreset ? tStatus(statusPreset) : user.status_text;
 
   const premium =
     user.premium_source === 'manual' && user.premium_until
@@ -97,6 +101,11 @@ export async function UserPanel({
           <Field label={t('user.locale')}>{user.locale ?? none}</Field>
           <Field label={t('user.privacy')}>{privacy.join(', ') || none}</Field>
           <Field label={t('user.premium')}>{premium}</Field>
+          <Field label={t('user.status')}>
+            {status && user.status_expires_at
+              ? t('user.statusUntil', { status, date: date(user.status_expires_at) })
+              : none}
+          </Field>
           <Field label={t('user.reports')}>
             {t('user.reportsSummary', {
               total: Number(user.reports_received),
@@ -149,6 +158,7 @@ export async function UserPanel({
 
         <Card className="flex flex-col gap-3">
           <h2 className="text-lg font-bold">{t('actions.title')}</h2>
+          {status ? <ModerationAction kind="clearStatus" target={{ userId, reportId }} /> : null}
           {!user.is_banned ? <ModerationAction kind="ban" target={{ userId, reportId }} /> : null}
           {isAdmin ? (
             <>

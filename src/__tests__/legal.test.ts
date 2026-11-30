@@ -93,6 +93,12 @@ describe('GDPR export', () => {
     entitlement: null,
     subscriptions: [],
     pushSubscriptions: [],
+    engagement: {
+      taps_sent: [{ type: 'wave', created_at: '4', to_display_name: 'B' }],
+      taps_received: [],
+      profile_views_made: [{ viewed_at: '5', display_name: 'B' }],
+      profile_views_received_count: 3,
+    },
     conversations: [
       {
         with_display_name: 'B',
@@ -154,5 +160,15 @@ describe('GDPR export', () => {
       ['them', 'not_included'],
       ['me', 'photos/chat/1.jpg'],
     ]);
+  });
+
+  it('obsahuje žmurknutia a návštevy, z návštev môjho profilu iba počet', () => {
+    const { json } = assembleExport(source);
+    expect((json as { engagement: unknown }).engagement).toEqual({
+      taps_sent: [{ type: 'wave', created_at: '4', to_display_name: 'B' }],
+      taps_received: [],
+      profile_views_made: [{ viewed_at: '5', display_name: 'B' }],
+      profile_views_received_count: 3,
+    });
   });
 });

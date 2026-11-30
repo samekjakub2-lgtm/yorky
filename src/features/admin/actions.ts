@@ -137,6 +137,25 @@ export async function banAndWipeUser(input: unknown): Promise<WipeResult> {
 }
 
 /** Iba admin: zruší ban v DB (aj hash e-mailu) a v Supabase Auth. */
+/** Zmaže nevhodný status „Práve teraz“ (moderátor; audit zapíše DB). */
+export async function clearStatus(input: unknown): Promise<ActionResult> {
+  const parsed = UserActionSchema.safeParse(input);
+  if (!parsed.success) return fail('invalid_input');
+  if (!(await requireStaffAction('moderator'))) return fail('not_allowed');
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('admin_clear_status', {
+    p_user_id: parsed.data.userId,
+    p_reason: parsed.data.reason,
+  });
+  if (error) {
+    logFailure('clear_status', error.code);
+    return fail(fromDbError(error));
+  }
+  revalidateAdmin();
+  return ok(undefined);
+}
+
 export async function unbanUser(input: unknown): Promise<ActionResult> {
   const parsed = UserActionSchema.safeParse(input);
   if (!parsed.success) return fail('invalid_input');

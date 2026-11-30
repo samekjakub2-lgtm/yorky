@@ -64,6 +64,7 @@ export async function buildMyDataExport(): Promise<DataExportResult> {
       entitlement,
       subscriptions,
       push,
+      engagement,
     ] = await Promise.all([
       supabase.from('profiles').select('*').maybeSingle(),
       supabase.from('profile_photos').select('storage_path, position, created_at'),
@@ -84,6 +85,7 @@ export async function buildMyDataExport(): Promise<DataExportResult> {
         .from('subscriptions')
         .select('store, period_type, purchased_at, expires_at, will_renew, updated_at'),
       supabase.from('push_subscriptions').select('created_at'),
+      supabase.rpc('export_my_engagement'),
     ]);
     if (profile.error || entitlement.error) throw new Error('export_profile_failed');
 
@@ -111,6 +113,7 @@ export async function buildMyDataExport(): Promise<DataExportResult> {
       subscriptions: must(subscriptions, 'subscriptions'),
       pushSubscriptions: must(push, 'push'),
       conversations: withMessages,
+      engagement: must(engagement, 'engagement'),
     });
 
     const entries: ZipEntry[] = [];

@@ -286,6 +286,9 @@ export type Database = {
           orientation: string | null;
           penis_length_cm: number | null;
           role: string | null;
+          status_expires_at: string | null;
+          status_preset: string | null;
+          status_text: string | null;
           updated_at: string;
           weight_kg: number | null;
         };
@@ -306,6 +309,9 @@ export type Database = {
           orientation?: string | null;
           penis_length_cm?: number | null;
           role?: string | null;
+          status_expires_at?: string | null;
+          status_preset?: string | null;
+          status_text?: string | null;
           updated_at?: string;
           weight_kg?: number | null;
         };
@@ -325,6 +331,9 @@ export type Database = {
           orientation?: string | null;
           penis_length_cm?: number | null;
           role?: string | null;
+          status_expires_at?: string | null;
+          status_preset?: string | null;
+          status_text?: string | null;
           updated_at?: string;
           weight_kg?: number | null;
         };
@@ -483,6 +492,46 @@ export type Database = {
         };
         Relationships: [];
       };
+      taps: {
+        Row: {
+          created_at: string;
+          id: string;
+          receiver_id: string;
+          sender_id: string;
+          tap_type: Database['public']['Enums']['tap_type'];
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          receiver_id: string;
+          sender_id: string;
+          tap_type: Database['public']['Enums']['tap_type'];
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          receiver_id?: string;
+          sender_id?: string;
+          tap_type?: Database['public']['Enums']['tap_type'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'taps_receiver_id_fkey';
+            columns: ['receiver_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'taps_sender_id_fkey';
+            columns: ['sender_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       user_consents: {
         Row: {
           created_at: string;
@@ -530,6 +579,7 @@ export type Database = {
         Args: { p_reason: string; p_report_id?: string; p_user_id: string };
         Returns: undefined;
       };
+      admin_clear_status: { Args: { p_reason: string; p_user_id: string }; Returns: undefined };
       admin_dashboard_stats: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -591,6 +641,9 @@ export type Database = {
           reports_open: number;
           reports_received: number;
           role: string;
+          status_expires_at: string;
+          status_preset: string;
+          status_text: string;
           weight_kg: number;
         }[];
       };
@@ -677,6 +730,7 @@ export type Database = {
           type: string;
         }[];
       };
+      clear_my_status: { Args: Record<PropertyKey, never>; Returns: undefined };
       discover_nearby: {
         Args: {
           p_age_max?: number;
@@ -698,13 +752,17 @@ export type Database = {
           orientation: string;
           primary_photo_path: string;
           role: string;
+          status_preset: string;
+          status_text: string;
         }[];
       };
+      export_my_engagement: { Args: Record<PropertyKey, never>; Returns: Json };
       get_profile: {
         Args: { p_user_id: string };
         Returns: {
           age: number;
           bio: string;
+          can_tap: boolean;
           display_name: string;
           distance_bucket_km: number;
           height_cm: number;
@@ -715,6 +773,8 @@ export type Database = {
           penis_length_cm: number;
           photo_paths: string[];
           role: string;
+          status_preset: string;
+          status_text: string;
           weight_kg: number;
         }[];
       };
@@ -754,12 +814,37 @@ export type Database = {
           user_id: string;
         }[];
       };
+      list_profile_views: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          age: number;
+          can_tap: boolean;
+          display_name: string;
+          primary_photo_path: string;
+          user_id: string;
+          viewed_at: string;
+        }[];
+      };
+      list_taps: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          age: number;
+          can_tap_back: boolean;
+          created_at: string;
+          display_name: string;
+          primary_photo_path: string;
+          tap_id: string;
+          tap_type: Database['public']['Enums']['tap_type'];
+          user_id: string;
+        }[];
+      };
       my_account_status: {
         Args: Record<PropertyKey, never>;
         Returns: {
           is_banned: boolean;
         }[];
       };
+      my_premium_status: { Args: Record<PropertyKey, never>; Returns: boolean };
       my_staff_role: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -788,11 +873,28 @@ export type Database = {
           orientation: string;
           primary_photo_path: string;
           role: string;
+          status_preset: string;
+          status_text: string;
         }[];
       };
+      profile_views_summary: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          viewer_count: number;
+        }[];
+      };
+      record_profile_view: { Args: { p_user_id: string }; Returns: undefined };
       save_push_subscription: {
         Args: { p_auth: string; p_endpoint: string; p_p256dh: string };
         Returns: undefined;
+      };
+      send_tap: {
+        Args: { p_type: Database['public']['Enums']['tap_type']; p_user_id: string };
+        Returns: undefined;
+      };
+      set_my_status: {
+        Args: { p_hours?: number; p_preset?: string; p_text?: string };
+        Returns: string;
       };
       start_conversation: { Args: { p_other: string }; Returns: string };
       touch_activity: { Args: Record<PropertyKey, never>; Returns: undefined };
@@ -802,6 +904,7 @@ export type Database = {
       report_reason:
         'fake_profile' | 'harassment' | 'spam' | 'underage' | 'inappropriate_content' | 'other';
       report_status: 'open' | 'in_review' | 'resolved' | 'dismissed';
+      tap_type: 'wave' | 'fire' | 'eyes';
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -925,6 +1028,7 @@ export const Constants = {
         'other',
       ],
       report_status: ['open', 'in_review', 'resolved', 'dismissed'],
+      tap_type: ['wave', 'fire', 'eyes'],
     },
   },
 } as const;

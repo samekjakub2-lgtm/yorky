@@ -18,11 +18,14 @@ import { FiltersSheet } from '@/features/discovery/filters-sheet';
 import { ProfileTile } from '@/features/discovery/profile-tile';
 import { parseRole } from '@/features/profile/attributes';
 import { useSignedPhotoUrls } from '@/features/profile/api';
+import { StatusButton } from '@/features/status/status-button';
+import { useStatusLabel } from '@/features/status/status-label';
 
 type Permission = 'unknown' | 'prompt' | 'granted' | 'denied';
 
 export function DiscoverView() {
   const t = useTranslations('discovery');
+  const statusLabel = useStatusLabel();
   const [permission, setPermission] = useState<Permission>('unknown');
   const syncLocation = useSyncLocation();
   // Filtre iba v pamäti (nie v URL ani localStorage) – mohli by prezradiť preferencie.
@@ -110,6 +113,9 @@ export function DiscoverView() {
           </button>
         </div>
       </PageHeader>
+      <div className="mb-3 flex">
+        <StatusButton />
+      </div>
       <FiltersSheet
         open={filtersOpen}
         value={filters}
@@ -153,6 +159,7 @@ export function DiscoverView() {
                     distanceBucketKm={person.distance_bucket_km}
                     isOnline={person.is_online}
                     role={parseRole(person.role)}
+                    status={statusLabel(person.status_preset, person.status_text)}
                     photoUrl={
                       person.primary_photo_path
                         ? photoUrls.data?.get(person.primary_photo_path)
