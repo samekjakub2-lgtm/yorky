@@ -15,7 +15,7 @@ import { deleteMyAccount } from '@/features/profile/actions';
 const KINDS = Object.keys(REQUIRED_CONSENTS) as ConsentKind[];
 
 /**
- * Samostatná obrazovka Profil → Súkromie a právne (/profile/sukromie):
+ * Samostatná obrazovka Profil → Ochrana údajov (/profile/sukromie):
  * súhlasy, export dát, odvolanie súhlasu (čl. 9), odkazy na právne stránky.
  */
 export function PrivacyView() {
