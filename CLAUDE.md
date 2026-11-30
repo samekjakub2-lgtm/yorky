@@ -72,7 +72,8 @@ supabase/
   functions/                # Edge Functions (Deno): delete-account, send-push
   tests/                    # pgTAP testy (RLS politiky, RPC funkcie)
 e2e/                        # Playwright testy (mobilný viewport)
-scripts/db/                 # lokálne DB testy bez Dockeru
+scripts/db/                 # nástroje pre migrácie (db:new, db:check, db:bundle) a DB testy bez Dockeru
+docs/databaza-migracie.md   # postup tvorby a nasadzovania migrácií
 AGENTS.md                   # pokyny Next.js pre agentov (generuje `next dev`, needituj)
 ```
 
@@ -84,12 +85,15 @@ pre Next.js si prečítaj príslušný návod v `node_modules/next/dist/docs/` (
 
 ```bash
 npm run dev              # vývojový server
-npm run check            # lint + typecheck + Vitest – musí prejsť pred commitom
+npm run check            # lint + typecheck + kontrola migrácií + Vitest – musí prejsť pred commitom
 npm run build            # produkčný build (potrebuje NEXT_PUBLIC_* premenné)
 npm run test:e2e         # Playwright (mobilný viewport, spúšťa `next start` nad buildom)
 npm run test:db          # pgTAP testy (potrebuje `npx supabase start`)
 npm run test:db:local    # pgTAP testy bez Dockeru
 npm run db:types         # po každej migrácii
+npm run db:new -- nazov  # nová migrácia so šablónou
+npm run db:check         # kontrola migrácií (súčasť `check`)
+npm run db:status        # história migrácií v produkčnom Supabase
 ```
 
 ## Konvencie kódu
@@ -187,7 +191,14 @@ Schéma je iba v `supabase/migrations/` (poradie podľa časovej pečiatky v ná
 | `public.push_subscriptions` | Web Push odbery (endpoint + kľúče, nič iné) | vlastník | vlastník (insert/delete), bez update |
 | `public.stripe_customers` | `user_id → customer_id` | nikto z klientov | iba service_role (webhook, `delete-account`) |
 
-Pravidlá pre ďalšie kroky:
+Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
+- Novú migráciu vytvor cez `npm run db:new -- nazov`. Migrácia, ktorá je už v `main`, sa **nikdy nemení**
+  (oprava = nová migrácia); nová musí mať vyššiu verziu ako posledná v `main`; žiadne `begin`/`commit`.
+  Stráži `npm run db:check` a CI.
+- Migrácie sú spätne kompatibilné s bežiacou verziou aplikácie (nasadzujú sa zhruba súčasne s ňou) – deštruktívne zmeny
+  v dvoch krokoch (expand → contract). Down migrácie nepoužívame.
+- Nasadenie: merge do `main` → Supabase GitHub integrácia aplikuje nové migrácie do produkcie sama.
+  `db:push`, workflow *DB migrate* a `db:bundle` sú iba záloha, nikdy nie súbežne s integráciou.
 - Nová tabuľka = nová migrácia s `enable row level security`, politikami pre select/insert/update/delete
   (alebo komentárom, prečo politika chýba) a pgTAP testom v novom súbore `supabase/tests/NN_*.test.sql`.
 - Supabase projekt **nedáva novým tabuľkám žiadne práva** (vypnuté „auto expose new tables“) – v tej istej

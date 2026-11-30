@@ -13,7 +13,13 @@
     "test:db": "supabase test db",
     "test:db:local": "./scripts/db/test-local.sh",
     "db:types": "supabase gen types typescript --local > src/types/database.ts && prettier --write src/types/database.ts",
-    "check": "npm run lint && npm run typecheck && npm test"
+    "db:new": "node scripts/db/new-migration.mjs",
+    "db:check": "node scripts/db/check-migrations.mjs",
+    "db:reset": "supabase db reset",
+    "db:bundle": "node scripts/db/bundle-migrations.mjs",
+    "db:status": "supabase migration list --remote",
+    "db:push": "supabase db push --remote",
+    "check": "npm run lint && npm run typecheck && npm run db:check && npm test"
   },
   "dependencies": {
     "@serwist/turbopack": "^9.6.0",

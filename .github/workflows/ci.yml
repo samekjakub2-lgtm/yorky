@@ -6,6 +6,25 @@ on:
     branches: [main]
 
 jobs:
+  migrations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Názvy, RLS v tej istej migrácii, bez begin/commit; na PR navyše nemennosť
+      # migrácií z base vetvy a poradie verzií (scripts/db/check-migrations.mjs).
+      - name: Check migrations
+        run: |
+          if [ -n "${{ github.base_ref }}" ]; then
+            node scripts/db/check-migrations.mjs --base "origin/${{ github.base_ref }}"
+          else
+            node scripts/db/check-migrations.mjs --base HEAD^1
+          fi
+
   app:
     runs-on: ubuntu-latest
     env:

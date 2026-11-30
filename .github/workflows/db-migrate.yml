@@ -1,0 +1,57 @@
+name: DB migrate
+
+# Ručné nasadenie migrácií zo supabase/migrations/ do Supabase Cloud (`supabase db push`).
+# Spúšťa sa iba ručne (Actions → DB migrate → Run workflow) a predvolene len ako dry-run.
+# Postup a nastavenie tajomstiev: docs/databaza-migracie.md.
+#
+# ZÁLOŽNÝ spôsob: Yorky nasadzuje migrácie cez Supabase GitHub integráciu (po merge do main).
+# Tento workflow spúšťaj iba vtedy, keď integrácia nefunguje alebo je vypnutá – migrácie má
+# nasadzovať vždy iba jeden mechanizmus.
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Naozaj aplikovať (inak iba dry-run so zoznamom migrácií)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-migrate
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    # Prostredie "production" v nastaveniach repa môže vyžadovať schválenie pred spustením.
+    environment: production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/db/check-migrations.mjs
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Check secrets
+        run: |
+          for v in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_PROJECT_REF; do
+            [ -n "${!v}" ] || { echo "::error::Chýba secret $v (Settings → Environments → production)"; exit 1; }
+          done
+      - run: supabase link --project-ref "$SUPABASE_PROJECT_REF" --yes
+      - name: Migration history
+        run: supabase migration list --remote --password "$SUPABASE_DB_PASSWORD"
+      - name: Dry run
+        run: supabase db push --remote --password "$SUPABASE_DB_PASSWORD" --dry-run --yes
+      - name: Apply
+        if: ${{ inputs.apply }}
+        run: supabase db push --remote --password "$SUPABASE_DB_PASSWORD" --yes

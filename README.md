@@ -26,7 +26,8 @@ VAPID kľúče pre Web Push vygeneruješ napr. cez `npx web-push generate-vapid-
 
 | Príkaz | Čo robí |
 |---|---|
-| `npm run check` | lint + typecheck + Vitest |
+| `npm run check` | lint + typecheck + kontrola migrácií + Vitest |
+| `npm run db:check` | kontrola migrácií (názvy, RLS, nemennosť) |
 | `npm run build` | produkčný build |
 | `npm run test:e2e` | Playwright na mobilnom viewporte (nad buildom) |
 | `npm run test:db` | pgTAP testy RLS a RPC (cez `supabase start`) |
@@ -35,7 +36,8 @@ VAPID kľúče pre Web Push vygeneruješ napr. cez `npx web-push generate-vapid-
 ## Nasadenie
 
 - **Vercel** – aplikácia. Premenné prostredia podľa `.env.example`; tajné bez prefixu `NEXT_PUBLIC_`.
-- **Supabase** – migrácie (`npx supabase db push`) a Edge Functions:
+- **Supabase** – migrácie sa po merge do `main` nasadia samé cez Supabase GitHub integráciu
+  (záložné spôsoby v [docs/databaza-migracie.md](./docs/databaza-migracie.md)); Edge Functions:
 
 ```bash
 npx supabase functions deploy delete-account
