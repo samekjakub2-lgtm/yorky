@@ -3,7 +3,8 @@ import { type NextRequest, NextResponse } from 'next/server';
 
 import { publicEnv } from '@/lib/env';
 
-const PUBLIC_PATHS = ['/sign-in', '/auth/callback'];
+const CALLBACK_PATH = '/auth/callback';
+const PUBLIC_PATHS = ['/sign-in', CALLBACK_PATH];
 
 /** Obnoví Supabase session v cookies a chráni rozhranie aplikácie. */
 export async function proxy(request: NextRequest) {
@@ -29,9 +30,18 @@ export async function proxy(request: NextRequest) {
     },
   );
 
+  // Ak Supabase presmeruje odkaz z e-mailu na Site URL (napr. `/?code=…`) namiesto
+  // `/auth/callback`, prepošli kód tam – inak by ho presmerovanie na /sign-in stratilo.
+  const { pathname, searchParams } = request.nextUrl;
+  if (pathname !== CALLBACK_PATH && (searchParams.has('code') || searchParams.has('error_code'))) {
+    const url = request.nextUrl.clone();
+    url.pathname = CALLBACK_PATH;
+    return NextResponse.redirect(url);
+  }
+
   const { data } = await supabase.auth.getClaims();
   const isSignedIn = !!data?.claims.sub;
-  const isPublic = PUBLIC_PATHS.some((p) => request.nextUrl.pathname.startsWith(p));
+  const isPublic = PUBLIC_PATHS.some((p) => pathname.startsWith(p));
 
   if (!isSignedIn && !isPublic) {
     return NextResponse.redirect(new URL('/sign-in', request.url));
