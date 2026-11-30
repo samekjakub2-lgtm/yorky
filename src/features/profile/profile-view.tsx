@@ -17,6 +17,7 @@ import { PhotoManager } from '@/features/profile/photo-manager';
 import { ProfileAttributesForm } from '@/features/profile/profile-attributes-form';
 import { ProfileDetailsForm } from '@/features/profile/profile-details-form';
 import { PushToggle } from '@/features/push/push-toggle';
+import { StatusSection } from '@/features/status/status-button';
 
 function Toggle({
   label,
@@ -76,6 +77,7 @@ export function ProfileView() {
       {profile.data ? (
         <div className="mb-8 flex flex-col gap-8">
           <PhotoManager />
+          <StatusSection />
           <section aria-labelledby="details-title" className="flex flex-col gap-3">
             <h2 id="details-title" className="text-lg font-semibold">
               {t('details.title')}
@@ -127,6 +129,7 @@ export function ProfileView() {
           {premium.data !== true ? (
             <p className="text-muted py-2 text-sm">{t('premiumRequired')}</p>
           ) : null}
+          <p className="text-muted py-2 text-sm">{t('incognitoViewsHint')}</p>
           <PushToggle />
         </section>
       ) : null}

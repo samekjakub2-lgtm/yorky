@@ -18,6 +18,7 @@ const KNOWN_ACTIONS = [
   'user_search',
   'premium_grant',
   'premium_revoke',
+  'status_clear',
 ] as const;
 type KnownAction = (typeof KNOWN_ACTIONS)[number];
 

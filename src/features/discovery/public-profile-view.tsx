@@ -5,6 +5,7 @@ import {
   Heart,
   MapPin,
   MessageCircle,
+  MessageCircleMore,
   Ruler,
   RulerDimensionLine,
   Weight,
@@ -23,9 +24,12 @@ import { useStartConversation } from '@/features/chat/api';
 import { formatDistanceBucket } from '@/features/discovery/distance';
 import { useToggleLike } from '@/features/likes/api';
 import { useProfile, useSignedPhotoUrls } from '@/features/profile/api';
+import { useRecordProfileView } from '@/features/profile-views/api';
 import { useAttributeLabels } from '@/features/profile/attribute-labels';
 import { parseLookingFor, parseOrientation, parseRole } from '@/features/profile/attributes';
 import { REPORT_REASONS, useBlockUser, useReportUser } from '@/features/safety/api';
+import { useStatusLabel } from '@/features/status/status-label';
+import { TapButtons } from '@/features/taps/tap-buttons';
 
 /**
  * Detail cudzieho profilu. Dáta iba z RPC `get_profile` – verejné polia
@@ -50,6 +54,10 @@ export function PublicProfileView({ userId }: { userId: string }) {
   const [confirmBlock, setConfirmBlock] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [photoIndex, setPhotoIndex] = useState(0);
+  const statusLabel = useStatusLabel();
+  const tTaps = useTranslations('taps');
+  // Návštevu zapíše server až po úspešnom načítaní cudzieho profilu (inkognito = nič).
+  useRecordProfileView(userId, profile.isSuccess && !!profile.data && userId !== myId);
 
   const backLink = (
     <Link
@@ -83,6 +91,7 @@ export function PublicProfileView({ userId }: { userId: string }) {
   const role = parseRole(person.role);
   const orientation = parseOrientation(person.orientation);
   const lookingFor = parseLookingFor(person.looking_for);
+  const status = statusLabel(person.status_preset, person.status_text);
   const tags = [
     ...(role ? [labels.role(role)] : []),
     ...(orientation ? [labels.orientation(orientation)] : []),
@@ -206,6 +215,13 @@ export function PublicProfileView({ userId }: { userId: string }) {
             </span>
           ) : null}
         </p>
+        {status ? (
+          <p className="bg-accent-soft text-accent mt-2 flex items-start gap-2 self-start rounded-2xl px-3 py-2 text-sm font-semibold">
+            <MessageCircleMore aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <span className="sr-only">{tProfile('statusLabel')}</span>
+            <span className="break-words">{status}</span>
+          </p>
+        ) : null}
         {tags.length > 0 ? (
           <ul className="mt-2 flex flex-wrap gap-1.5">
             {tags.map((tag) => (
@@ -223,6 +239,14 @@ export function PublicProfileView({ userId }: { userId: string }) {
           <p className="break-words whitespace-pre-wrap">{person.bio}</p>
         </section>
       ) : null}
+
+      {isMe ? null : (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-sm font-bold">{tTaps('title')}</h2>
+          <TapButtons userId={person.id} canTap={person.can_tap} onNotice={setNotice} />
+          {person.can_tap ? null : <p className="text-muted text-xs">{tTaps('alreadyTapped')}</p>}
+        </section>
+      )}
 
       {notice ? (
         <p

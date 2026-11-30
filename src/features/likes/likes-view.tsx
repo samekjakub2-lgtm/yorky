@@ -13,11 +13,14 @@ import { HeartsIllustration } from '@/components/illustrations';
 import { PageHeader } from '@/components/page-header';
 import { useStartConversation } from '@/features/chat/api';
 import { useIncomingLikes, useMatches, useToggleLike } from '@/features/likes/api';
+import { LIKES_TABS, type LikesTab } from '@/features/likes/tabs';
 import { usePremium } from '@/features/premium/use-premium';
+import { ProfileViewsSection } from '@/features/profile-views/views-section';
+import { TapsList } from '@/features/taps/taps-list';
 
 type Person = { user_id: string; display_name: string; age: number };
 
-export function LikesView() {
+export function LikesView({ initialTab = 'likes' }: { initialTab?: LikesTab }) {
   const t = useTranslations('likes');
   const tProfile = useTranslations('profile');
   const tCommon = useTranslations('common');
@@ -29,6 +32,7 @@ export function LikesView() {
   const startChat = useStartConversation();
   const router = useRouter();
   const [notice, setNotice] = useState<string>();
+  const [tab, setTab] = useState<LikesTab>(initialTab);
 
   const onToggle = async (person: Person) => {
     try {
@@ -86,41 +90,77 @@ export function LikesView() {
   return (
     <>
       <PageHeader title={t('title')} />
-      {notice ? (
-        <p role="status" className="bg-surface mb-4 rounded-2xl p-3 text-sm">
-          {notice}
-        </p>
-      ) : null}
-
-      <section className="mb-6 flex flex-col gap-2">
-        <h2 className="font-semibold">{t('matches.title')}</h2>
-        {matches.isPending ? null : (matches.data ?? []).length === 0 ? (
-          <EmptyState
-            illustration={<HeartsIllustration />}
-            title={t('matches.emptyTitle')}
-            body={t('matches.empty')}
-            action={
-              <Link href="/discover" className={buttonClassName()}>
-                {t('matches.browse')}
-              </Link>
-            }
-          />
+      <div
+        role="tablist"
+        aria-label={t('tabs.label')}
+        className="bg-surface mb-4 grid grid-cols-3 gap-1 rounded-2xl p-1">
+        {LIKES_TABS.map((value) => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            id={`likes-tab-${value}`}
+            aria-selected={tab === value}
+            aria-controls={`likes-panel-${value}`}
+            onClick={() => setTab(value)}
+            className={`min-h-11 rounded-xl px-2 text-sm font-semibold ${
+              tab === value ? 'bg-background text-foreground shadow-sm' : 'text-muted'
+            }`}>
+            {t(`tabs.${value}`)}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id={`likes-panel-${tab}`} aria-labelledby={`likes-tab-${tab}`}>
+        {tab === 'taps' ? (
+          <TapsList />
+        ) : tab === 'views' ? (
+          <ProfileViewsSection isPremium={isPremium} />
         ) : (
-          renderList(matches.data ?? [], t('matches.empty'), t('actions.unmatch'), true)
+          renderLikesPanel()
         )}
-      </section>
-
-      <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">{t('incoming.title')}</h2>
-        {isPremium ? (
-          renderList(incoming.data ?? [], t('incoming.empty'), t('actions.likeBack'))
-        ) : (
-          <p className="bg-accent-soft flex items-center gap-3 rounded-2xl p-4 text-sm font-medium">
-            <Lock aria-hidden className="text-accent size-5 shrink-0" />
-            {t('incoming.premiumOnly')}
-          </p>
-        )}
-      </section>
+      </div>
     </>
   );
+
+  function renderLikesPanel() {
+    return (
+      <>
+        {notice ? (
+          <p role="status" className="bg-surface mb-4 rounded-2xl p-3 text-sm">
+            {notice}
+          </p>
+        ) : null}
+
+        <section className="mb-6 flex flex-col gap-2">
+          <h2 className="font-semibold">{t('matches.title')}</h2>
+          {matches.isPending ? null : (matches.data ?? []).length === 0 ? (
+            <EmptyState
+              illustration={<HeartsIllustration />}
+              title={t('matches.emptyTitle')}
+              body={t('matches.empty')}
+              action={
+                <Link href="/discover" className={buttonClassName()}>
+                  {t('matches.browse')}
+                </Link>
+              }
+            />
+          ) : (
+            renderList(matches.data ?? [], t('matches.empty'), t('actions.unmatch'), true)
+          )}
+        </section>
+
+        <section className="flex flex-col gap-2">
+          <h2 className="font-semibold">{t('incoming.title')}</h2>
+          {isPremium ? (
+            renderList(incoming.data ?? [], t('incoming.empty'), t('actions.likeBack'))
+          ) : (
+            <p className="bg-accent-soft flex items-center gap-3 rounded-2xl p-4 text-sm font-medium">
+              <Lock aria-hidden className="text-accent size-5 shrink-0" />
+              {t('incoming.premiumOnly')}
+            </p>
+          )}
+        </section>
+      </>
+    );
+  }
 }

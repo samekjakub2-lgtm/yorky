@@ -145,7 +145,8 @@
       "match": "Je to match! Ty a {name} ste sa lajkli navzájom.",
       "blockConfirm": "Naozaj zablokovať používateľa {name}? Navzájom sa prestanete vidieť v okolí aj v správach.",
       "reportTitle": "Prečo chceš profil nahlásiť?",
-      "reported": "Ďakujeme, nahlásenie sme prijali."
+      "reported": "Ďakujeme, nahlásenie sme prijali.",
+      "statusLabel": "Status:"
     },
     "results": "{count, plural, one {# výsledok} few {# výsledky} other {# výsledkov}}",
     "filters": {
@@ -164,7 +165,8 @@
       "reset": "Zrušiť filtre",
       "emptyTitle": "Nikto nespĺňa filtre.",
       "emptyBody": "Skús ich zmierniť alebo zrušiť."
-    }
+    },
+    "statusLabel": "Status:"
   },
   "likes": {
     "title": "Lajky",
@@ -189,6 +191,12 @@
     "errors": {
       "likeFailed": "Lajk sa nepodarilo uložiť. Skús to znova.",
       "chatFailed": "Chat sa nepodarilo otvoriť. Skús to znova."
+    },
+    "tabs": {
+      "label": "Sekcie",
+      "likes": "Lajky",
+      "taps": "Žmurknutia",
+      "views": "Návštevy"
     }
   },
   "profile": {
@@ -247,7 +255,8 @@
       "role": "Pozícia",
       "orientation": "Orientácia",
       "lookingFor": "Čo hľadám"
-    }
+    },
+    "incognitoViewsHint": "V inkognite nezanechávaš stopu v návštevách profilov."
   },
   "safety": {
     "block": "Blokovať",
@@ -281,9 +290,11 @@
     "enable": "Zapnúť upozornenia",
     "enabled": "Upozornenia sú zapnuté na tomto zariadení.",
     "error": "Upozornenia sa nepodarilo zapnúť.",
-    "hint": "Dáme ti vedieť o novej správe, lajku a matchi. V upozornení nikdy nie je meno ani text správy.",
+    "hint": "Dáme ti vedieť o novej správe, lajku, matchi a žmurknutí. V upozornení nikdy nie je meno ani text správy.",
     "disable": "Vypnúť upozornenia",
-    "denied": "Upozornenia máš zablokované v nastaveniach prehliadača. Povoľ ich tam pre Yorky a skús znova."
+    "denied": "Upozornenia máš zablokované v nastaveniach prehliadača. Povoľ ich tam pre Yorky a skús znova.",
+    "newTapTitle": "Yorky",
+    "newTapBody": "Niekto na teba žmurkol."
   },
   "onboarding": {
     "title": "Vytvor si profil",
@@ -560,6 +571,7 @@
           "li8": "<b>Push upozornenia</b> – adresa odberu a šifrovacie kľúče tvojho prehliadača, iba ak upozornenia zapneš. Základ: súhlas (čl. 6 ods. 1 písm. a), ktorý odvoláš ich vypnutím.",
           "li9": "<b>Súhlasy</b> – ktorý súhlas, k akej verzii dokumentu a kedy si ho udelil (bez IP adresy). Základ: právna povinnosť preukázať súhlas (čl. 7 ods. 1 GDPR).",
           "li10": "<b>Technické záznamy</b> – IP adresa a čas požiadavky v logoch poskytovateľov hostingu, počítadlá limitov proti zneužitiu. Účel: bezpečnosť a ochrana pred útokmi. Základ: oprávnený záujem. Do našich logov nikdy nezapisujeme polohu, obsah správ, mená, e-maily ani fotky.",
+          "li11": "<b>Status „Práve teraz“, žmurknutia a návštevy profilu</b> – krátky status, ktorý si sám nastavíš (zmizne po 2 alebo 4 hodinách), žmurknutia (kto, komu, typ, kedy) a záznam, že si otvoril cudzí profil (kto, koho, kedy; najviac jeden záznam za 6 hodín). Ak máš zapnuté inkognito, návšteva sa vôbec nezaznamená. Kto si pozrel tvoj profil, vidí po menách iba používateľ s Prémiom; ostatní iba počet. Základ: plnenie zmluvy.",
           "p1": "Neprofilujeme ťa na reklamu, nepoužívame analytické ani reklamné nástroje tretích strán a údaje nikomu nepredávame. Neprijímame o tebe automatizované rozhodnutia s právnymi účinkami."
         }
       },
@@ -595,10 +607,11 @@
         "title": "6. Ako dlho údaje uchovávame",
         "items": {
           "li1": "Údaje účtu, profilu, správy a fotky uchovávame, kým máš účet.",
-          "li2": "<b>Zmazanie účtu</b> jedným tlačidlom v Profile okamžite a natrvalo zmaže účet, profil, polohu, fotky, lajky, zhody, súhlasy aj konverzácie (vrátane fotiek oboch strán v nich) a zruší predplatné v Stripe. Zo záloh databázy zmiznú v rámci ich bežnej rotácie.",
+          "li2": "<b>Zmazanie účtu</b> jedným tlačidlom v Profile okamžite a natrvalo zmaže účet, profil, polohu, fotky, lajky, žmurknutia, návštevy profilov, status, zhody, súhlasy aj konverzácie (vrátane fotiek oboch strán v nich) a zruší predplatné v Stripe. Zo záloh databázy zmiznú v rámci ich bežnej rotácie.",
           "li3": "Účtovné doklady o platbách uchovávame po dobu, ktorú vyžadujú účtovné a daňové predpisy (spravidla 10 rokov).",
           "li4": "Technické logy poskytovateľov sa mažú automaticky po krátkej dobe.",
-          "li5": "<b>Zablokovaný účet:</b> aby si zablokovaný človek nemohol založiť nový účet, uchovávame iba odtlačok jeho e-mailu (HMAC-SHA-256 s tajným kľúčom, z ktorého sa e-mail nedá spätne zistiť) najviac 5 rokov; pri odblokovaní ho hneď zmažeme. Auditné záznamy moderácie uchovávame 3 roky; po zmazaní účtu v nich ostáva iba identifikátor, ktorý už nikam nevedie, a anonymné kategórie."
+          "li5": "<b>Zablokovaný účet:</b> aby si zablokovaný človek nemohol založiť nový účet, uchovávame iba odtlačok jeho e-mailu (HMAC-SHA-256 s tajným kľúčom, z ktorého sa e-mail nedá spätne zistiť) najviac 5 rokov; pri odblokovaní ho hneď zmažeme. Auditné záznamy moderácie uchovávame 3 roky; po zmazaní účtu v nich ostáva iba identifikátor, ktorý už nikam nevedie, a anonymné kategórie.",
+          "li6": "<b>Status, žmurknutia a návštevy:</b> status sa skryje hneď po uplynutí času a zmaže najneskôr do 24 hodín, žmurknutia mažeme po 30 dňoch a záznamy o návštevách profilu po 7 dňoch."
         }
       },
       "storage": {
@@ -781,7 +794,9 @@
       "premiumManual": "Ručné, do {date}",
       "reports": "Nahlásenia",
       "reportsSummary": "{total} spolu, {open} otvorených",
-      "none": "–"
+      "none": "–",
+      "status": "Status Práve teraz",
+      "statusUntil": "„{status}“ do {date}"
     },
     "users": {
       "title": "Používatelia",
@@ -818,6 +833,7 @@
         "user_search": "Hľadal používateľov",
         "premium_grant": "Udelil prémium",
         "premium_revoke": "Odobral prémium",
+        "status_clear": "Zmazal status",
         "other": "Iná akcia"
       }
     },
@@ -832,6 +848,8 @@
       "resolveHint": "Nahlásenie uzavrieš bez ďalšej akcie (napr. vec už vyriešená inak).",
       "deletePhoto": "Zmazať fotku",
       "deletePhotoHint": "Fotka zmizne zo Storage aj z profilu. Účet ostane aktívny.",
+      "clearStatus": "Zmazať status",
+      "clearStatusHint": "Status Práve teraz okamžite zmizne. Používateľ si môže nastaviť nový.",
       "ban": "Zabanovať účet",
       "banHint": "Profil okamžite zmizne všetkým, používateľ sa odhlási a ten istý e-mail sa nebude dať znova zaregistrovať.",
       "wipe": "Zabanovať a zmazať dáta",
@@ -868,5 +886,70 @@
       "invalidCode": "Kód nie je správny alebo vypršal.",
       "error": "Overenie sa nepodarilo. Obnov stránku a skús to znova."
     }
+  },
+  "status": {
+    "title": "Práve teraz",
+    "short": "Práve teraz",
+    "open": "Nastaviť status Práve teraz",
+    "openActive": "Môj status: {status}. Zmeniť",
+    "hint": "Daj ostatným v okolí vedieť, na čo máš práve náladu. Status sám zmizne po 2 alebo 4 hodinách.",
+    "activeUntil": "Tvoj status platí do {time}.",
+    "presetsLabel": "Vyber si",
+    "presets": {
+      "free_place": "Voľný byt",
+      "drinks": "Idem na drink",
+      "chat": "Len pokec",
+      "gym": "Fitko",
+      "walk": "Prechádzka",
+      "coffee": "Kávička"
+    },
+    "customLabel": "Alebo napíš vlastný",
+    "customPlaceholder": "napr. Hľadám parťáka na koncert",
+    "counter": "{count}/{max}",
+    "durationLabel": "Ako dlho",
+    "hours": "{count, plural, one {# hodina} few {# hodiny} other {# hodín}}",
+    "privacyHint": "Status vidia ľudia v okolí a v detaile tvojho profilu. Nepíš doň telefón ani adresu.",
+    "set": "Nastaviť",
+    "update": "Uložiť",
+    "change": "Zmeniť",
+    "clear": "Zrušiť status",
+    "empty": "Nemáš nastavený žiadny status.",
+    "errors": {
+      "failed": "Status sa nepodarilo uložiť. Skús to znova."
+    }
+  },
+  "taps": {
+    "title": "Žmurknúť",
+    "groupLabel": "Poslať žmurknutie",
+    "alreadyTapped": "Žmurknúť mu môžeš znova o 24 hodín.",
+    "cooldown": "Tomuto človeku si už dnes žmurkol. Znova môžeš o 24 hodín.",
+    "sent": "Žmurknutie odoslané.",
+    "send": {
+      "wave": "Zamávať",
+      "fire": "Poslať oheň",
+      "eyes": "Poslať pohľad"
+    },
+    "types": {
+      "wave": "Zamával",
+      "fire": "Poslal oheň",
+      "eyes": "Pozrel sa"
+    },
+    "receivedLine": "{emoji} {type} · {time}",
+    "reply": "Napísať",
+    "emptyTitle": "Zatiaľ žiadne žmurknutia",
+    "empty": "Keď ti niekto žmurkne, uvidíš to tu a môžeš mu hneď odpísať alebo žmurknúť späť.",
+    "retention": "Žmurknutia sa zobrazujú 30 dní, potom sa natrvalo zmažú.",
+    "errors": {
+      "failed": "Žmurknutie sa nepodarilo odoslať. Skús to znova.",
+      "chatFailed": "Chat sa nepodarilo otvoriť. Skús to znova."
+    }
+  },
+  "profileViews": {
+    "count": "{count, plural, =0 {Za posledných 7 dní si tvoj profil nikto nepozrel.} one {Za posledných 7 dní si tvoj profil pozrel # človek.} few {Za posledných 7 dní si tvoj profil pozreli # ľudia.} other {Za posledných 7 dní si tvoj profil pozrelo # ľudí.}}",
+    "premiumOnly": "Kto presne si tvoj profil pozrel, uvidíš s Prémiom.",
+    "incognitoHint": "Ľudia v inkognite nezanechávajú pri návšteve žiadnu stopu.",
+    "emptyTitle": "Zatiaľ žiadne návštevy",
+    "empty": "Za posledných 7 dní si tvoj profil nikto nepozrel.",
+    "retention": "Zobrazujeme návštevy za posledných 7 dní; staršie sa natrvalo mažú. Ľudia v inkognite sa tu neobjavia."
   }
 }

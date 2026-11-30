@@ -1,6 +1,6 @@
 'use client';
 
-import { Heart, MapPin } from 'lucide-react';
+import { Heart, MapPin, MessageCircleMore } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
@@ -20,6 +20,8 @@ type ProfileTileProps = {
   /** Aktívny za posledných 10 minút (rozhoduje server; pri inkognite/skrytí vždy false). */
   isOnline: boolean;
   role: Role | null;
+  /** Aktívny status „Práve teraz“ (už preložený); null = žiadny. */
+  status?: string | null;
   /** Podpísané URL hlavnej fotky (krátka platnosť); bez fotky farebný prechod s iniciálou. */
   photoUrl?: string;
 };
@@ -31,6 +33,7 @@ export function ProfileTile({
   distanceBucketKm,
   isOnline,
   role,
+  status,
   photoUrl,
 }: ProfileTileProps) {
   const labels = useAttributeLabels();
@@ -84,6 +87,13 @@ export function ProfileTile({
           label={labels.online}
           className="pointer-events-none absolute top-2.5 left-2.5"
         />
+      ) : null}
+      {status ? (
+        <span className="pointer-events-none relative mb-1 flex max-w-full items-center gap-1 self-start rounded-full bg-black/45 px-1.5 py-0.5 text-[0.7rem] leading-tight font-semibold backdrop-blur-sm">
+          <MessageCircleMore aria-hidden className="size-3 shrink-0" />
+          <span className="sr-only">{t('statusLabel')}</span>
+          <span className="truncate">{status}</span>
+        </span>
       ) : null}
       {role ? (
         <span className="pointer-events-none relative mb-1 self-start">

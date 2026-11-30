@@ -8,6 +8,7 @@ import { Button } from '@/components/button';
 import {
   banAndWipeUser,
   banUser,
+  clearStatus,
   decideReport,
   deletePhoto,
   revokePremium,
@@ -16,7 +17,14 @@ import {
 import type { ActionError } from '@/lib/action-result';
 
 export type ModerationKind =
-  'dismiss' | 'resolve' | 'deletePhoto' | 'ban' | 'wipe' | 'unban' | 'revokePremium';
+  | 'dismiss'
+  | 'resolve'
+  | 'deletePhoto'
+  | 'clearStatus'
+  | 'ban'
+  | 'wipe'
+  | 'unban'
+  | 'revokePremium';
 
 type Target = { userId?: string; reportId?: string; photoId?: string };
 
@@ -24,6 +32,7 @@ const LABELS = {
   dismiss: { label: 'dismiss', hint: 'dismissHint', variant: 'secondary' },
   resolve: { label: 'resolve', hint: 'resolveHint', variant: 'secondary' },
   deletePhoto: { label: 'deletePhoto', hint: 'deletePhotoHint', variant: 'secondary' },
+  clearStatus: { label: 'clearStatus', hint: 'clearStatusHint', variant: 'secondary' },
   ban: { label: 'ban', hint: 'banHint', variant: 'danger' },
   wipe: { label: 'wipe', hint: 'wipeHint', variant: 'danger' },
   unban: { label: 'unban', hint: 'unbanHint', variant: 'secondary' },
@@ -47,6 +56,10 @@ async function run(kind: ModerationKind, target: Target, reason: string): Promis
     }
     case 'deletePhoto': {
       const r = await deletePhoto({ photoId, reportId, reason });
+      return r.ok ? { ok: true, message: 'done' } : r;
+    }
+    case 'clearStatus': {
+      const r = await clearStatus({ userId, reportId, reason });
       return r.ok ? { ok: true, message: 'done' } : r;
     }
     case 'ban': {
