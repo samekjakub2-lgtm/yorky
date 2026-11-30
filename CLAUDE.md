@@ -190,6 +190,8 @@ Schéma je iba v `supabase/migrations/` (poradie podľa časovej pečiatky v ná
 Pravidlá pre ďalšie kroky:
 - Nová tabuľka = nová migrácia s `enable row level security`, politikami pre select/insert/update/delete
   (alebo komentárom, prečo politika chýba) a pgTAP testom v novom súbore `supabase/tests/NN_*.test.sql`.
+- Supabase projekt **nedáva novým tabuľkám žiadne práva** (vypnuté „auto expose new tables“) – v tej istej
+  migrácii daj explicitné `grant … to authenticated, service_role` (nikdy `anon`); stráži `11_table_grants`.
 - Blokovanie platí **oboma smermi** – používaj `private.is_blocked_with(other)` v politikách aj RPC.
 - Údaje iných používateľov vracaj iba cez `SECURITY DEFINER` RPC s kontrolou `auth.uid()`, blokovania
   a inkognita; nikdy nevracaj polohu (stráži `01_location_privacy`).
