@@ -43,6 +43,7 @@ src/
   app/
     (auth)/sign-in/         # prihlásenie e-mailovým OTP kódom
     (app)/                  # chránená časť: discover, likes, chat, profile (+ spodná navigácia)
+    admin/                  # interná správa (404 pre ne-adminov, 2FA, bez odkazu z appky)
     api/stripe/webhook/     # Route Handler pre Stripe webhook (zatiaľ nie je)
     serwist/[path]/route.ts # zostaví a servuje /serwist/sw.js
     manifest.ts             # Web App Manifest (lokalizovaný)
@@ -53,7 +54,7 @@ src/
     <feature>/actions.ts    #   Server Actions ('use server', Zod) – všetky zápisy
     <feature>/api.ts        #   TanStack Query hooky – čítanie v klientovi
     <feature>/*-view.tsx    #   klientské UI danej obrazovky
-    auth/ discovery/ likes/ profile/ chat/ premium/ safety/ push/
+    auth/ discovery/ likes/ profile/ chat/ premium/ safety/ push/ admin/
   lib/
     supabase/
       client.ts             # prehliadačový klient (publishable key)
@@ -71,7 +72,7 @@ messages/
 public/icons/               # ikony PWA
 supabase/
   migrations/               # SQL migrácie – jediný zdroj pravdy pre schému
-  functions/                # Edge Functions (Deno): delete-account, send-push
+  functions/                # Edge Functions (Deno): delete-account, admin-delete-user, send-push
   tests/                    # pgTAP testy (RLS politiky, RPC funkcie)
 e2e/                        # Playwright testy (mobilný viewport)
 scripts/db/                 # nástroje pre migrácie (db:new, db:check, db:bundle) a DB testy bez Dockeru
@@ -137,7 +138,7 @@ s polohou – stráži to `supabase/tests/01_location_privacy.test.sql`.
 - Blokovanie sa vynucuje na úrovni RLS: zablokovaní používatelia sa navzájom nevidia v discovery ani v chate.
 - Každá politika má pgTAP test; test `00_rls_enabled` zlyhá pri tabuľke bez RLS.
 - K údajom **iných** používateľov (profily, fotky) sa pristupuje iba cez RPC, nie priamym SELECT-om.
-- `service_role` (admin klient) obchádza RLS – smie sa použiť iba v `src/lib/supabase/admin.ts` (Stripe webhook) a v Edge Functions, nikdy na čítanie dát pre bežnú požiadavku používateľa.
+- `service_role` (admin klient) obchádza RLS – smie sa použiť iba v `src/lib/supabase/admin.ts` (Stripe webhook, admin panel) a v Edge Functions, nikdy na čítanie dát pre bežnú požiadavku používateľa. V admin paneli (`src/features/admin/`) iba **po** úspešnej `admin_*` RPC a iba na kroky mimo databázy (súbor v Storage, ban v Supabase Auth, podpísané URL fotiek na 60 s); dáta sa čítajú cez `admin_*` RPC s reláciou admina.
 - Stĺpcové `GRANT/REVOKE` platia iba bez tabuľkového grantu (najprv `revoke update on …`).
 - Žiadne `SECURITY DEFINER` funkcie bez explicitnej kontroly `auth.uid()` a nastaveného `search_path`.
 
@@ -233,8 +234,12 @@ Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
   `private.is_blocked_with` / `is_blocked_between` – nová RPC s cudzími používateľmi ho musí rešpektovať.
 - Neprihlásený dostane 404 na každej adrese mimo `SIGN_IN_REQUIRED_PREFIXES` (`src/lib/route-access.ts`) –
   admin panel sa tak nedá odlíšiť od neexistujúcej adresy; novú chránenú sekciu appky pridaj do zoznamu.
+- Admin panel `/admin`: každá stránka volá `requireStaffPage()`, každá Server Action `requireStaffAction()`
+  (`src/features/admin/guard.ts`) – Server Action je verejný endpoint, layout ju nechráni. Hľadanie
+  používateľov ide cez POST (Server Action), nikdy cez `?q=` v URL (e-mail by skončil v logoch).
+  Role pridáva/odoberá iba SQL: `insert into private.admin_users (user_id, role) select id, 'admin' from auth.users where email = '…'`.
 - Nové dáta naviaž na `profiles`/`auth.users` cez `on delete cascade`, aby zmazanie účtu zmazalo všetko;
-  súbory v Storage maže Edge Function `delete-account`.
+  súbory v Storage maže `supabase/functions/_shared/delete-user.ts` (používa `delete-account` aj `admin-delete-user`).
 - Po každej migrácii pregeneruj typy (`npm run db:types` lokálne s Dockerom; na vetve ich vygeneruje
   a commitne workflow `DB types`, CI na PR kontroluje, že sedia). `src/types/database.ts` needituj ručne.
 - DB testy: `npm run test:db` (Docker) alebo `npm run test:db:local`; CI ich spúšťa na každom PR.

@@ -555,7 +555,7 @@
           "li3": "<b>Poloha</b> – pouze když ji v prohlížeči povolíš a aplikaci máš otevřenou. Na server posíláme souřadnice zaokrouhlené na 3 desetinná místa a server je uloží zaokrouhlené na mřížku přibližně 500 m. Účel: zobrazení lidí v okolí. Základ: plnění smlouvy.",
           "li4": "<b>Aktivita</b> – čas poslední aktivity (nejvýše jednou za 4 minuty) pro zobrazení zelené tečky „online“. Ostatní nikdy nevidí čas, pouze zda jsi byl aktivní za posledních 10 minut, a online stav můžeš skrýt. Základ: plnění smlouvy.",
           "li5": "<b>Lajky, shody, konverzace a zprávy</b> včetně fotek v chatu. Základ: plnění smlouvy.",
-          "li6": "<b>Bezpečnost</b> – blokování a nahlášení (důvod, volitelný popis). Účel: ochrana uživatelů a plnění povinností podle nařízení o digitálních službách (DSA). Základ: oprávněný zájem a právní povinnost (čl. 6 odst. 1 písm. f a c).",
+          "li6": "<b>Bezpečnost a moderace</b> – blokování a nahlášení (důvod, volitelný popis, stav řešení). Nahlášený profil a jeho fotky (ne zprávy) může posoudit pověřený moderátor; každý jeho krok se zapisuje do neměnného auditního záznamu (kdo, kdy, jaká akce, důvod). Při porušení podmínek můžeme smazat fotku nebo účet zablokovat. Účel: ochrana uživatelů a plnění povinností podle nařízení o digitálních službách (DSA). Základ: oprávněný zájem a právní povinnost (čl. 6 odst. 1 písm. f a c).",
           "li7": "<b>Prémium</b> – identifikátor zákazníka ve Stripe, stav a datum konce předplatného. Čísla karet nevidíme ani neukládáme. Základ: plnění smlouvy; účetní doklady uchováváme podle účetních a daňových předpisů (právní povinnost).",
           "li8": "<b>Push upozornění</b> – adresa odběru a šifrovací klíče tvého prohlížeče, pouze pokud upozornění zapneš. Základ: souhlas (čl. 6 odst. 1 písm. a), který odvoláš jejich vypnutím.",
           "li9": "<b>Souhlasy</b> – který souhlas, k jaké verzi dokumentu a kdy jsi ho udělil (bez IP adresy). Základ: právní povinnost prokázat souhlas (čl. 7 odst. 1 GDPR).",
@@ -580,7 +580,8 @@
           "li4": "<b>Přístup k datům:</b> každá tabulka v databázi má pravidla přístupu na úrovni řádků; údaje jiných lidí lze číst pouze přes kontrolované funkce, které respektují blokování i inkognito. Zablokovaní lidé se navzájem nevidí.",
           "li5": "<b>Šifrování:</b> komunikace probíhá pouze přes HTTPS (TLS) a data jsou u poskytovatele šifrovaná i v úložišti. Zprávy nejsou šifrované end-to-end – na serveru jsou uložené, abys je viděl na každém zařízení.",
           "li6": "<b>Žádné sledování:</b> žádné reklamní ani analytické skripty, písmo servírujeme z vlastní domény, filtry v okolí zůstávají pouze v paměti zařízení.",
-          "li7": "<b>Další nastavení:</b> skrytí vzdálenosti, skrytí online stavu a inkognito režim (Prémium)."
+          "li7": "<b>Další nastavení:</b> skrytí vzdálenosti, skrytí online stavu a inkognito režim (Prémium).",
+          "li8": "<b>Přístup moderátorů:</b> do správy lze vstoupit jen s dvoufázovým ověřením a jen s rolí přidělenou přímo v databázi. Moderátoři vidí jen profil a fotky nahlášeného, celý e-mail jen správce, obsah zpráv nikdo. Fotky se zobrazují přes odkazy platné 60 sekund."
         }
       },
       "recipients": {
@@ -596,7 +597,8 @@
           "li1": "Údaje účtu, profilu, zprávy a fotky uchováváme, dokud máš účet.",
           "li2": "<b>Smazání účtu</b> jedním tlačítkem v Profilu okamžitě a natrvalo smaže účet, profil, polohu, fotky, lajky, shody, souhlasy i konverzace (včetně fotek obou stran v nich) a zruší předplatné ve Stripe. Ze záloh databáze zmizí v rámci jejich běžné rotace.",
           "li3": "Účetní doklady o platbách uchováváme po dobu, kterou vyžadují účetní a daňové předpisy (zpravidla 10 let).",
-          "li4": "Technické logy poskytovatelů se mažou automaticky po krátké době."
+          "li4": "Technické logy poskytovatelů se mažou automaticky po krátké době.",
+          "li5": "<b>Zablokovaný účet:</b> aby si zablokovaný člověk nemohl založit nový účet, uchováváme jen otisk jeho e-mailu (HMAC-SHA-256 s tajným klíčem, ze kterého nelze e-mail zpětně zjistit) nejvýše 5 let; při odblokování ho hned smažeme. Auditní záznamy moderace uchováváme 3 roky; po smazání účtu v nich zůstává jen identifikátor, který už nikam nevede, a anonymní kategorie."
         }
       },
       "storage": {
@@ -666,6 +668,205 @@
           "p3": "Jednotné kontaktní místo pro orgány členských států, Evropskou komisi a uživatele podle čl. 11 a 12 nařízení (EU) 2022/2065 (DSA): <mail>{supportEmail}</mail>; komunikujeme slovensky, česky a anglicky."
         }
       }
+    }
+  },
+  "admin": {
+    "metaTitle": "Yorky – správa",
+    "title": "Správa Yorky",
+    "roles": {
+      "admin": "Admin",
+      "moderator": "Moderátor"
+    },
+    "nav": {
+      "label": "Navigace správy",
+      "dashboard": "Přehled",
+      "reports": "Nahlášení",
+      "users": "Uživatelé",
+      "audit": "Audit log",
+      "backToApp": "Zpět do aplikace"
+    },
+    "pagination": {
+      "prev": "Novější",
+      "next": "Starší",
+      "page": "Strana {page}"
+    },
+    "status": {
+      "open": "Otevřené",
+      "in_review": "Řeší se",
+      "resolved": "Vyřešené",
+      "dismissed": "Zamítnuté"
+    },
+    "dashboard": {
+      "title": "Přehled",
+      "totalUsers": "Uživatelé celkem",
+      "new24h": "Noví za 24 h",
+      "new7d": "Noví za 7 dní",
+      "active24h": "Aktivní za 24 h",
+      "premium": "Aktivní prémium",
+      "openReports": "Otevřená nahlášení",
+      "banned": "Zabanované účty",
+      "underage": "{count, plural, one {# nahlášení: nezletilá osoba} few {# nahlášení: nezletilá osoba} other {# nahlášení: nezletilá osoba}}",
+      "underageAction": "Řešit hned",
+      "noUnderage": "Žádné otevřené nahlášení nezletilé osoby."
+    },
+    "reports": {
+      "title": "Nahlášení",
+      "tabsLabel": "Stav nahlášení",
+      "empty": "Tady není žádné nahlášení.",
+      "reason": "Důvod",
+      "user": "Nahlášený",
+      "count": "Nahlášení celkem",
+      "created": "Nahlášeno",
+      "resolved": "Uzavřeno",
+      "banned": "Zabanovaný",
+      "open": "Otevřít",
+      "nameAge": "{name}, {age}",
+      "noName": "Bez profilu",
+      "countShort": "{count, plural, one {# nahlášení} few {# nahlášení} other {# nahlášení}}"
+    },
+    "report": {
+      "title": "Nahlášení",
+      "back": "Zpět na nahlášení",
+      "reason": "Důvod",
+      "details": "Poznámka nahlašujícího",
+      "noDetails": "Bez poznámky.",
+      "reporter": "Nahlásil",
+      "status": "Stav",
+      "created": "Nahlášeno",
+      "resolvedAt": "Uzavřeno",
+      "resolvedBy": "Uzavřel",
+      "adminNote": "Poznámka moderátora",
+      "totalReports": "{count, plural, one {Na tohoto uživatele je # nahlášení.} few {Na tohoto uživatele jsou # nahlášení.} other {Na tohoto uživatele je # nahlášení.}}",
+      "underageWarning": "Podezření na nezletilou osobu – řeš přednostně.",
+      "reportedUser": "Nahlášený uživatel",
+      "openUser": "Detail uživatele"
+    },
+    "user": {
+      "title": "Uživatel",
+      "back": "Zpět na hledání",
+      "profile": "Profil",
+      "photos": "Fotky",
+      "photosHint": "Odkazy na fotky platí 60 sekund. Poté obnov stránku.",
+      "noPhotos": "Žádné fotky.",
+      "photoAlt": "Fotka {position}",
+      "photoExpired": "Fotku nelze načíst",
+      "noProfile": "Uživatel si ještě nevytvořil profil.",
+      "bio": "O mně",
+      "age": "Věk",
+      "height": "Výška",
+      "weight": "Hmotnost",
+      "length": "Délka",
+      "cm": "{value} cm",
+      "kg": "{value} kg",
+      "role": "Role",
+      "orientation": "Orientace",
+      "lookingFor": "Hledá",
+      "locale": "Jazyk",
+      "privacy": "Soukromí",
+      "incognito": "Inkognito",
+      "hideOnline": "Skrytý online stav",
+      "hideDistance": "Skrytá vzdálenost",
+      "registered": "Registrace",
+      "email": "E-mail",
+      "id": "ID",
+      "state": "Stav",
+      "active": "Aktivní",
+      "banned": "Zabanovaný",
+      "bannedAt": "Zabanován {date}",
+      "banReason": "Důvod banu",
+      "premium": "Prémium",
+      "premiumNone": "Bez prémia",
+      "premiumStripe": "Stripe, do {date}",
+      "premiumStripeOpen": "Stripe, bez konce",
+      "premiumManual": "Ruční, do {date}",
+      "reports": "Nahlášení",
+      "reportsSummary": "{total} celkem, {open} otevřených",
+      "none": "–"
+    },
+    "users": {
+      "title": "Uživatelé",
+      "searchLabel": "Jméno, e-mail nebo UUID",
+      "searchPlaceholder": "např. Marek, jmeno@domena.cz",
+      "search": "Hledat",
+      "hint": "Hledá se podle začátku jména, přesného e-mailu nebo přesného UUID. Každé hledání se zapíše do audit logu (bez hledaného textu).",
+      "noResults": "Nikdo nebyl nalezen.",
+      "results": "{count, plural, one {# výsledek} few {# výsledky} other {# výsledků}}",
+      "premium": "Prémium",
+      "banned": "Zabanovaný",
+      "open": "Detail"
+    },
+    "audit": {
+      "title": "Audit log",
+      "intro": "Každá akce ve správě se zapisuje sem a nelze ji upravit ani smazat.",
+      "empty": "Zatím žádné akce.",
+      "when": "Kdy",
+      "who": "Kdo",
+      "action": "Akce",
+      "target": "Koho",
+      "reason": "Důvod",
+      "deletedAccount": "smazaný účet",
+      "actions": {
+        "report_open": "Otevřel nahlášení",
+        "report_in_review": "Převzal nahlášení",
+        "report_resolved": "Vyřešil nahlášení",
+        "report_dismissed": "Zamítl nahlášení",
+        "photo_delete": "Smazal fotku",
+        "user_ban": "Zabanoval účet",
+        "user_unban": "Odbanoval účet",
+        "user_wipe": "Zabanoval a smazal data",
+        "user_view": "Prohlédl profil",
+        "user_search": "Hledal uživatele",
+        "premium_grant": "Udělil prémium",
+        "premium_revoke": "Odebral prémium",
+        "other": "Jiná akce"
+      }
+    },
+    "actions": {
+      "title": "Akce",
+      "reasonLabel": "Důvod (povinný, 3–500 znaků)",
+      "reasonPlaceholder": "Krátce proč – zapíše se do audit logu",
+      "confirm": "Potvrdit",
+      "dismiss": "Zamítnout nahlášení",
+      "dismissHint": "Nahlášený uživatel nebude nijak postižen.",
+      "resolve": "Označit jako vyřešené",
+      "resolveHint": "Nahlášení uzavřeš bez další akce (např. věc už vyřešená jinak).",
+      "deletePhoto": "Smazat fotku",
+      "deletePhotoHint": "Fotka zmizí ze Storage i z profilu. Účet zůstane aktivní.",
+      "ban": "Zabanovat účet",
+      "banHint": "Profil okamžitě zmizí všem, uživatel se odhlásí a stejný e-mail nepůjde znovu zaregistrovat.",
+      "wipe": "Zabanovat a smazat data",
+      "wipeHint": "Nejprve ban, potom nevratné smazání profilu, fotek, zpráv a předplatného. Zůstane jen hash e-mailu a anonymizovaný záznam v audit logu.",
+      "wipeWarning": "Pozor: při podezření na nelegální obsah s nezletilými může platit povinnost důkazy zachovat a nahlásit policii. Dokud to nepotvrdí advokát, zvažte nejprve jen ban.",
+      "unban": "Odbanovat",
+      "unbanHint": "Účet bude znovu viditelný a e-mail se vyřadí ze seznamu zakázaných.",
+      "grantPremium": "Udělit prémium",
+      "grantHint": "Ruční prémium (podpora, testování). Předplatné ve Stripe ovlivněno nebude.",
+      "days": "Počet dní (1–365)",
+      "revokePremium": "Odebrat ruční prémium",
+      "revokeHint": "Zruší jen ručně udělené prémium, ne předplatné ve Stripe.",
+      "done": "Hotovo.",
+      "wipeDone": "Účet je zabanovaný a data jsou smazaná.",
+      "wipeFailed": "Účet je zabanovaný, ale data se nepodařilo smazat. Zkus to znovu.",
+      "adminOnly": "Jen pro roli admin.",
+      "errors": {
+        "invalid_input": "Zkontroluj vyplněné údaje (důvod musí mít aspoň 3 znaky).",
+        "not_authenticated": "Přihlášení vypršelo. Obnov stránku.",
+        "not_allowed": "K této akci nemáš oprávnění.",
+        "rate_limited": "Příliš mnoho pokusů. Chvíli počkej.",
+        "generic": "Akce se nepodařila. Zkus to znovu."
+      },
+      "cancel": "Zrušit"
+    },
+    "mfa": {
+      "title": "Dvoufázové ověření",
+      "enrollIntro": "Do správy lze vstoupit jen s kódem z autentizační aplikace (např. Google Authenticator, 1Password). Naskenuj QR kód a zadej 6místný kód.",
+      "verifyIntro": "Zadej 6místný kód z autentizační aplikace.",
+      "qrAlt": "QR kód pro autentizační aplikaci",
+      "secret": "Nebo zadej klíč ručně:",
+      "codeLabel": "Kód z aplikace",
+      "verify": "Ověřit",
+      "invalidCode": "Kód není správný nebo vypršel.",
+      "error": "Ověření se nepodařilo. Obnov stránku a zkus to znovu."
     }
   }
 }
