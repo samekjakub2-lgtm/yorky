@@ -15,7 +15,8 @@ export async function GET(request: NextRequest) {
   if (code.success) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code.data);
-    if (!error) return NextResponse.redirect(new URL('/discover', request.url));
+    // Odkaz z e-mailu = registrácia alebo zabudnuté heslo → nastavenie hesla.
+    if (!error) return NextResponse.redirect(new URL('/set-password', request.url));
   }
   return NextResponse.redirect(new URL('/sign-in?error=link', request.url));
 }

@@ -16,6 +16,20 @@ test.describe('bez prihlásenia', () => {
     await expect(page).toHaveURL(/\/sign-in$/);
   });
 
+  test('nastavenie hesla bez prihlásenia presmeruje na prihlásenie', async ({ page }) => {
+    await page.goto('/set-password');
+    await expect(page).toHaveURL(/\/sign-in$/);
+  });
+
+  test('prihlásenie heslom, kód iba pre registráciu a zabudnuté heslo', async ({ page }) => {
+    await page.goto('/sign-in');
+    await expect(page.getByLabel('Heslo')).toBeVisible();
+    await page.getByRole('button', { name: 'Vytvoriť účet' }).click();
+    await expect(page.getByRole('button', { name: 'Poslať kód' })).toBeVisible();
+    await page.getByRole('button', { name: 'Späť na prihlásenie heslom' }).click();
+    await expect(page.getByRole('button', { name: 'Prihlásiť sa' })).toBeVisible();
+  });
+
   test('predvolený jazyk je slovenčina', async ({ page }) => {
     await page.goto('/sign-in');
     await expect(page.locator('html')).toHaveAttribute('lang', 'sk');
