@@ -85,6 +85,8 @@ export function ProfileView() {
                 display_name: profile.data.display_name,
                 bio: profile.data.bio,
                 height_cm: profile.data.height_cm,
+                weight_kg: profile.data.weight_kg,
+                penis_length_cm: profile.data.penis_length_cm,
               }}
             />
           </section>

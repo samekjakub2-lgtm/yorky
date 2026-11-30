@@ -284,8 +284,10 @@ export type Database = {
           locale: string;
           looking_for: string[];
           orientation: string | null;
+          penis_length_cm: number | null;
           role: string | null;
           updated_at: string;
+          weight_kg: number | null;
         };
         ComputedFields: never;
         Insert: {
@@ -302,8 +304,10 @@ export type Database = {
           locale?: string;
           looking_for?: string[];
           orientation?: string | null;
+          penis_length_cm?: number | null;
           role?: string | null;
           updated_at?: string;
+          weight_kg?: number | null;
         };
         Update: {
           bio?: string | null;
@@ -319,8 +323,10 @@ export type Database = {
           locale?: string;
           looking_for?: string[];
           orientation?: string | null;
+          penis_length_cm?: number | null;
           role?: string | null;
           updated_at?: string;
+          weight_kg?: number | null;
         };
         Relationships: [];
       };
@@ -550,8 +556,10 @@ export type Database = {
           is_online: boolean;
           looking_for: string[];
           orientation: string;
+          penis_length_cm: number;
           photo_paths: string[];
           role: string;
+          weight_kg: number;
         }[];
       };
       like_profile: { Args: { p_user_id: string }; Returns: string };

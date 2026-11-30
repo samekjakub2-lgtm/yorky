@@ -139,6 +139,8 @@
       "notFound": "Tento profil už není dostupný.",
       "about": "O mně",
       "height": "{cm} cm",
+      "weight": "{kg} kg",
+      "penisLength": "Délka {cm} cm",
       "message": "Napsat zprávu",
       "match": "Je to match! Ty a {name} jste se lajkli navzájem.",
       "blockConfirm": "Opravdu zablokovat uživatele {name}? Navzájem se přestanete vidět v okolí i ve zprávách.",
@@ -207,10 +209,23 @@
       "bioLabel": "Krátký popis",
       "bioPlaceholder": "Napiš pár slov o sobě…",
       "bioCounter": "{count}/{max}",
-      "heightLabel": "Výška v cm (nepovinné)",
+      "heightLabel": "Výška (nepovinné)",
       "heightPlaceholder": "např. 180",
+      "weightLabel": "Hmotnost (nepovinné)",
+      "weightPlaceholder": "např. 75",
+      "penisLengthLabel": "Délka penisu (nepovinné)",
+      "penisLengthPlaceholder": "např. 17",
+      "unitCm": "cm",
+      "unitKg": "kg",
+      "clear": "Vymazat: {field}",
       "saved": "Uloženo.",
-      "invalid": "Zkontroluj údaje: jméno 1 – 30 znaků, výška 120 – 230 cm."
+      "invalid": "Zkontroluj označené údaje.",
+      "errors": {
+        "name": "Jméno musí mít 1 – 30 znaků.",
+        "height": "Výška musí být celé číslo od {min} do {max} cm.",
+        "weight": "Hmotnost musí být celé číslo od {min} do {max} kg.",
+        "penisLength": "Délka musí být celé číslo od {min} do {max} cm."
+      }
     },
     "photos": {
       "title": "Fotky",
@@ -343,7 +358,7 @@
     "toc": "Obsah",
     "consents": {
       "age18Terms": "Potvrzuji, že mi je nejméně 18 let, a souhlasím s <terms>Podmínkami používání</terms> a <privacy>Zásadami ochrany soukromí</privacy>.",
-      "sensitiveData": "Výslovně souhlasím se zpracováním zvláštní kategorie údajů (údaje o sexuální orientaci a profilových preferencích) za účelem fungování seznamky (čl. 9 GDPR).",
+      "sensitiveData": "Výslovně souhlasím se zpracováním zvláštní kategorie údajů (údaje o sexuální orientaci a sexuálním životě, například profilové preference a délka penisu) za účelem fungování seznamky (čl. 9 GDPR).",
       "sensitiveDataHint": "Souhlas můžeš kdykoli odvolat v Profilu. Bez něj Yorky nemůže fungovat, proto odvolání znamená smazání účtu.",
       "required": "Abychom mohli pokračovat, potřebujeme oba souhlasy.",
       "registerNotice": "Před vytvořením profilu tě požádáme o souhlas s <terms>Podmínkami používání</terms> a <privacy>Zásadami ochrany soukromí</privacy>."
@@ -531,7 +546,7 @@
         "title": "2. Jaké údaje zpracováváme, proč a na jakém základě",
         "items": {
           "li1": "<b>Účet</b> – e-mail, heslo (pouze v zašifrované podobě – hash), datum registrace. Účel: přihlášení a komunikace o účtu. Základ: plnění smlouvy (čl. 6 odst. 1 písm. b GDPR).",
-          "li2": "<b>Profil</b> – jméno nebo přezdívka, datum narození (ostatní vidí pouze věk), popis, výška, fotky, jazyk; volitelně pozice, orientace a co hledáš. Účel: fungování seznamky. Základ: plnění smlouvy a u údajů o orientaci a preferencích výslovný souhlas (část 3).",
+          "li2": "<b>Profil</b> – jméno nebo přezdívka, datum narození (ostatní vidí pouze věk), popis, výška, fotky, jazyk; volitelně hmotnost, délka penisu, pozice, orientace a co hledáš. Účel: fungování seznamky. Základ: plnění smlouvy a u údajů o orientaci, sexuálním životě a preferencích výslovný souhlas (část 3).",
           "li3": "<b>Poloha</b> – pouze když ji v prohlížeči povolíš a aplikaci máš otevřenou. Na server posíláme souřadnice zaokrouhlené na 3 desetinná místa a server je uloží zaokrouhlené na mřížku přibližně 500 m. Účel: zobrazení lidí v okolí. Základ: plnění smlouvy.",
           "li4": "<b>Aktivita</b> – čas poslední aktivity (nejvýše jednou za 4 minuty) pro zobrazení zelené tečky „online“. Ostatní nikdy nevidí čas, pouze zda jsi byl aktivní za posledních 10 minut, a online stav můžeš skrýt. Základ: plnění smlouvy.",
           "li5": "<b>Lajky, shody, konverzace a zprávy</b> včetně fotek v chatu. Základ: plnění smlouvy.",
@@ -546,7 +561,7 @@
       "sensitive": {
         "title": "3. Zvláštní kategorie údajů (čl. 9 GDPR)",
         "items": {
-          "p1": "Údaje o sexuální orientaci patří mezi zvláštní kategorii osobních údajů. Jako zvláštní údaje bereme orientaci, pozici a „co hledám“ v profilu i samotnou skutečnost, že máš účet v seznamce pro gay, bi a queer muže.",
+          "p1": "Údaje o sexuální orientaci a sexuálním životě patří mezi zvláštní kategorii osobních údajů. Jako zvláštní údaje bereme orientaci, pozici, „co hledám“ a délku penisu v profilu i samotnou skutečnost, že máš účet v seznamce pro gay, bi a queer muže.",
           "p2": "<b>Tyto údaje zpracováváme výhradně na základě tvého výslovného souhlasu</b> (čl. 9 odst. 2 písm. a GDPR), který uděluješ samostatným, předem nezaškrtnutým políčkem při vytváření profilu, a pouze za účelem fungování seznamky. Nikdy je nepoužíváme k reklamě a nesdílíme je s nikým kromě zpracovatelů uvedených v části 5.",
           "p3": "Souhlas můžeš kdykoli odvolat v Profilu → Ochrana údajů. Bez těchto údajů Yorky nemůže fungovat, proto odvolání souhlasu znamená smazání účtu se všemi údaji. Odvolání nemá vliv na zákonnost zpracování před ním."
         }

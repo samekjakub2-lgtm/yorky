@@ -40,14 +40,45 @@ describe('CreateProfileSchema', () => {
 });
 
 describe('ProfileDetailsSchema', () => {
+  const base = {
+    display_name: 'A',
+    bio: '',
+    height_cm: null,
+    weight_kg: null,
+    penis_length_cm: null,
+  };
+  const valid = (patch: Partial<Record<keyof typeof base, unknown>>) =>
+    ProfileDetailsSchema.safeParse({ ...base, ...patch }).success;
+
   it('prázdne bio → null', () =>
-    expect(
-      ProfileDetailsSchema.parse({ display_name: 'A', bio: '  ', height_cm: null }).bio,
-    ).toBeNull());
-  it('výška mimo rozsahu', () =>
-    expect(
-      ProfileDetailsSchema.safeParse({ display_name: 'A', bio: '', height_cm: 300 }).success,
-    ).toBe(false));
+    expect(ProfileDetailsSchema.parse({ ...base, bio: '  ' }).bio).toBeNull());
+  it('výška mimo rozsahu', () => expect(valid({ height_cm: 300 })).toBe(false));
+  it('nevyplnené telesné údaje (null) sú v poriadku', () => expect(valid({})).toBe(true));
+  it('hmotnosť: hranice 40 a 200 kg', () => {
+    expect(valid({ weight_kg: 40 })).toBe(true);
+    expect(valid({ weight_kg: 200 })).toBe(true);
+    expect(valid({ weight_kg: 39 })).toBe(false);
+    expect(valid({ weight_kg: 201 })).toBe(false);
+  });
+  it('dĺžka penisu: hranice 5 a 30 cm', () => {
+    expect(valid({ penis_length_cm: 5 })).toBe(true);
+    expect(valid({ penis_length_cm: 30 })).toBe(true);
+    expect(valid({ penis_length_cm: 4 })).toBe(false);
+    expect(valid({ penis_length_cm: 31 })).toBe(false);
+  });
+  it('iba celé čísla', () => {
+    expect(valid({ weight_kg: 75.5 })).toBe(false);
+    expect(valid({ penis_length_cm: 17.2 })).toBe(false);
+    expect(valid({ weight_kg: Number.NaN })).toBe(false);
+  });
+  it('chyba ukazuje na konkrétne pole', () => {
+    const result = ProfileDetailsSchema.safeParse({ ...base, weight_kg: 10, penis_length_cm: 50 });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues.map((issue) => issue.path[0]).sort()).toEqual([
+      'penis_length_cm',
+      'weight_kg',
+    ]);
+  });
 });
 
 describe('PhotoPathSchema', () => {
