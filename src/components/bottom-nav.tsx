@@ -1,15 +1,20 @@
 'use client';
 
+import { Compass, Heart, type LucideIcon, MessageCircle, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
-const ITEMS = [
-  { href: '/discover', key: 'discovery', icon: '◎' },
-  { href: '/likes', key: 'likes', icon: '♥' },
-  { href: '/chat', key: 'chat', icon: '✉' },
-  { href: '/profile', key: 'profile', icon: '☺' },
-] as const;
+const ITEMS: readonly {
+  href: string;
+  key: 'discovery' | 'likes' | 'chat' | 'profile';
+  Icon: LucideIcon;
+}[] = [
+  { href: '/discover', key: 'discovery', Icon: Compass },
+  { href: '/likes', key: 'likes', Icon: Heart },
+  { href: '/chat', key: 'chat', Icon: MessageCircle },
+  { href: '/profile', key: 'profile', Icon: UserRound },
+];
 
 /** Spodná navigácia – ovládanie palcom, rešpektuje safe-area (CLAUDE.md, pravidlo 5). */
 export function BottomNav() {
@@ -21,20 +26,18 @@ export function BottomNav() {
       aria-label={t('label')}
       className="bg-background/95 fixed inset-x-0 bottom-0 z-10 border-t border-black/5 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-white/10">
       <ul className="mx-auto flex max-w-md">
-        {ITEMS.map((item) => {
-          const active = pathname.startsWith(item.href);
+        {ITEMS.map(({ href, key, Icon }) => {
+          const active = pathname.startsWith(href);
           return (
-            <li key={item.href} className="flex-1">
+            <li key={href} className="flex-1">
               <Link
-                href={item.href}
+                href={href}
                 aria-current={active ? 'page' : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs ${
-                  active ? 'text-accent font-semibold' : 'text-muted'
+                className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-semibold ${
+                  active ? 'text-accent' : 'text-muted'
                 }`}>
-                <span aria-hidden className="text-lg leading-none">
-                  {item.icon}
-                </span>
-                {t(item.key)}
+                <Icon aria-hidden className="size-6" strokeWidth={active ? 2.4 : 2} />
+                {t(key)}
               </Link>
             </li>
           );

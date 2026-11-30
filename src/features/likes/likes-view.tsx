@@ -1,9 +1,15 @@
 'use client';
 
+import { Lock } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
+import { Avatar } from '@/components/avatar';
+import { buttonClassName } from '@/components/button';
+import { EmptyState } from '@/components/empty-state';
+import { HeartsIllustration } from '@/components/illustrations';
 import { PageHeader } from '@/components/page-header';
 import { useStartConversation } from '@/features/chat/api';
 import { useIncomingLikes, useMatches, useToggleLike } from '@/features/likes/api';
@@ -49,6 +55,7 @@ export function LikesView() {
       <ul className="flex flex-col gap-2">
         {people.map((person) => (
           <li key={person.user_id} className="bg-surface flex items-center gap-3 rounded-2xl p-3">
+            <Avatar name={person.display_name} seed={person.user_id} />
             <span className="flex-1 truncate font-medium">
               {tCommon('nameAge', {
                 name: person.display_name,
@@ -60,7 +67,7 @@ export function LikesView() {
                 type="button"
                 onClick={() => void onMessage(person)}
                 disabled={startChat.isPending}
-                className="bg-foreground text-background min-h-11 rounded-xl px-4 text-sm font-semibold">
+                className="bg-brand min-h-11 rounded-xl px-4 text-sm font-semibold text-white">
                 {t('actions.message')}
               </button>
             ) : null}
@@ -87,9 +94,20 @@ export function LikesView() {
 
       <section className="mb-6 flex flex-col gap-2">
         <h2 className="font-semibold">{t('matches.title')}</h2>
-        {matches.isPending
-          ? null
-          : renderList(matches.data ?? [], t('matches.empty'), t('actions.unmatch'), true)}
+        {matches.isPending ? null : (matches.data ?? []).length === 0 ? (
+          <EmptyState
+            illustration={<HeartsIllustration />}
+            title={t('matches.emptyTitle')}
+            body={t('matches.empty')}
+            action={
+              <Link href="/discover" className={buttonClassName()}>
+                {t('matches.browse')}
+              </Link>
+            }
+          />
+        ) : (
+          renderList(matches.data ?? [], t('matches.empty'), t('actions.unmatch'), true)
+        )}
       </section>
 
       <section className="flex flex-col gap-2">
@@ -97,7 +115,10 @@ export function LikesView() {
         {isPremium ? (
           renderList(incoming.data ?? [], t('incoming.empty'), t('actions.likeBack'))
         ) : (
-          <p className="text-muted text-sm">{t('incoming.premiumOnly')}</p>
+          <p className="bg-accent-soft flex items-center gap-3 rounded-2xl p-4 text-sm font-medium">
+            <Lock aria-hidden className="text-accent size-5 shrink-0" />
+            {t('incoming.premiumOnly')}
+          </p>
         )}
       </section>
     </>

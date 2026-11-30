@@ -1,19 +1,19 @@
 'use client';
 
+import { Heart, MapPin } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { seededGradient } from '@/components/gradient-seed';
 import { Photo } from '@/components/photo';
 import { formatDistanceBucket } from '@/features/discovery/distance';
 import { useToggleLike } from '@/features/likes/api';
-
-const HEART = { on: '♥', off: '♡' } as const;
 
 type ProfileTileProps = {
   userId: string;
   displayName: string;
   age: number;
   distanceBucketKm: number | null;
-  /** Podpísané URL hlavnej fotky (krátka platnosť); bez fotky sa zobrazí prázdna dlaždica. */
+  /** Podpísané URL hlavnej fotky (krátka platnosť); bez fotky farebný prechod s iniciálou. */
   photoUrl?: string;
 };
 
@@ -30,34 +30,45 @@ export function ProfileTile({
   const liked = like.isLiked(userId);
 
   return (
-    <article className="bg-surface relative flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-2xl p-2">
+    <article
+      style={photoUrl ? undefined : { backgroundImage: seededGradient(userId) }}
+      className="bg-surface relative flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-2xl p-2 text-white">
       {photoUrl ? (
-        <>
-          <div className="absolute inset-0">
-            <Photo src={photoUrl} alt={t('photoAlt', { name: displayName })} />
-          </div>
-          <div
-            aria-hidden
-            className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-black/70 to-transparent"
-          />
-        </>
-      ) : null}
+        <div className="absolute inset-0">
+          <Photo src={photoUrl} alt={t('photoAlt', { name: displayName })} />
+        </div>
+      ) : (
+        <span
+          aria-hidden
+          className="absolute inset-x-0 top-0 bottom-1/4 flex items-center justify-center text-4xl font-extrabold opacity-90">
+          {displayName.trim().charAt(0).toUpperCase()}
+        </span>
+      )}
+      <div
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-black/65 to-transparent"
+      />
       <button
         type="button"
         onClick={() => void like.toggle(userId).catch(() => undefined)}
         disabled={like.isPending(userId)}
         aria-pressed={liked}
         aria-label={liked ? t('liked') : t('like')}
-        className={`absolute top-1 right-1 z-10 flex size-11 items-center justify-center rounded-full text-lg ${
-          liked ? 'text-accent' : photoUrl ? 'text-white' : 'text-muted'
-        } ${photoUrl ? 'bg-black/30' : ''}`}>
-        <span aria-hidden>{liked ? HEART.on : HEART.off}</span>
+        className="absolute top-0.5 right-0.5 z-10 flex size-11 items-center justify-center">
+        <span className="flex size-8 items-center justify-center rounded-full bg-black/25 backdrop-blur-sm">
+          <Heart
+            aria-hidden
+            className={`size-4 ${liked ? 'fill-accent text-accent' : 'text-white'}`}
+            strokeWidth={2.4}
+          />
+        </span>
       </button>
-      <p className={`relative truncate text-sm font-semibold ${photoUrl ? 'text-white' : ''}`}>
+      <p className="relative truncate text-sm font-bold">
         {tCommon('nameAge', { name: displayName, age })}
       </p>
-      <p className={`relative text-xs ${photoUrl ? 'text-white/80' : 'text-muted'}`}>
-        {formatDistanceBucket(t, distanceBucketKm)}
+      <p className="relative flex items-center gap-0.5 text-xs text-white/85">
+        <MapPin aria-hidden className="size-3 shrink-0" />
+        <span className="truncate">{formatDistanceBucket(t, distanceBucketKm)}</span>
       </p>
     </article>
   );

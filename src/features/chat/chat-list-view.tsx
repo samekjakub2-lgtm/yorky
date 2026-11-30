@@ -4,6 +4,9 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { Avatar } from '@/components/avatar';
+import { buttonClassName } from '@/components/button';
+import { EmptyState } from '@/components/empty-state';
+import { ChatIllustration } from '@/components/illustrations';
 import { PageHeader } from '@/components/page-header';
 import { useConversations } from '@/features/chat/api';
 import { useMessageTime } from '@/features/chat/use-message-time';
@@ -29,7 +32,20 @@ export function ChatListView() {
         </div>
       );
     }
-    if (conversations.data.length === 0) return <p className="text-muted">{t('empty')}</p>;
+    if (conversations.data.length === 0) {
+      return (
+        <EmptyState
+          illustration={<ChatIllustration />}
+          title={t('empty')}
+          body={t('emptyBody')}
+          action={
+            <Link href="/discover" className={buttonClassName()}>
+              {t('browse')}
+            </Link>
+          }
+        />
+      );
+    }
 
     return (
       <ul className="-mx-4 flex flex-col">
@@ -45,7 +61,7 @@ export function ChatListView() {
               <Link
                 href={`/chat/${c.conversation_id}`}
                 className="active:bg-surface flex min-h-16 items-center gap-3 px-4 py-2">
-                <Avatar name={c.display_name} />
+                <Avatar name={c.display_name} seed={c.user_id} />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="flex items-baseline justify-between gap-2">
                     <span className="truncate font-semibold">{c.display_name}</span>
