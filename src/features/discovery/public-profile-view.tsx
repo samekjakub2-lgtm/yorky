@@ -1,6 +1,14 @@
 'use client';
 
-import { ChevronLeft, Heart, MapPin, MessageCircle, Ruler } from 'lucide-react';
+import {
+  ChevronLeft,
+  Heart,
+  MapPin,
+  MessageCircle,
+  Ruler,
+  RulerDimensionLine,
+  Weight,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -21,7 +29,7 @@ import { REPORT_REASONS, useBlockUser, useReportUser } from '@/features/safety/a
 
 /**
  * Detail cudzieho profilu. Dáta iba z RPC `get_profile` – verejné polia
- * (meno, vek, popis, výška, fotky) a pásmo vzdialenosti; nikdy poloha.
+ * (meno, vek, popis, výška, hmotnosť, dĺžka, fotky) a pásmo vzdialenosti; nikdy poloha.
  */
 export function PublicProfileView({ userId }: { userId: string }) {
   const t = useTranslations('discovery');
@@ -183,6 +191,18 @@ export function PublicProfileView({ userId }: { userId: string }) {
             <span className="flex items-center gap-1">
               <Ruler aria-hidden className="size-4" />
               {tProfile('height', { cm: person.height_cm })}
+            </span>
+          ) : null}
+          {person.weight_kg ? (
+            <span className="flex items-center gap-1">
+              <Weight aria-hidden className="size-4" />
+              {tProfile('weight', { kg: person.weight_kg })}
+            </span>
+          ) : null}
+          {person.penis_length_cm ? (
+            <span className="flex items-center gap-1">
+              <RulerDimensionLine aria-hidden className="size-4" />
+              {tProfile('penisLength', { cm: person.penis_length_cm })}
             </span>
           ) : null}
         </p>

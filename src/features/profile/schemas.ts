@@ -28,6 +28,11 @@ export const CreateProfileSchema = z.object({
   ),
 });
 
+/** Rozsahy nepovinných telesných údajov – zhodné s CHECK obmedzeniami v DB. */
+export const HEIGHT_RANGE = { min: 120, max: 230 } as const;
+export const WEIGHT_RANGE = { min: 40, max: 200 } as const;
+export const PENIS_LENGTH_RANGE = { min: 5, max: 30 } as const;
+
 export const ProfileDetailsSchema = z.object({
   display_name: DisplayNameSchema,
   bio: z
@@ -35,7 +40,14 @@ export const ProfileDetailsSchema = z.object({
     .trim()
     .max(500)
     .transform((value) => (value === '' ? null : value)),
-  height_cm: z.number().int().min(120).max(230).nullable(),
+  height_cm: z.number().int().min(HEIGHT_RANGE.min).max(HEIGHT_RANGE.max).nullable(),
+  weight_kg: z.number().int().min(WEIGHT_RANGE.min).max(WEIGHT_RANGE.max).nullable(),
+  penis_length_cm: z
+    .number()
+    .int()
+    .min(PENIS_LENGTH_RANGE.min)
+    .max(PENIS_LENGTH_RANGE.max)
+    .nullable(),
 });
 
 /** Cesta fotky v bucketi: "<user_id>/<uuid>.jpg". */

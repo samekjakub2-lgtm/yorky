@@ -126,6 +126,17 @@ describe('GDPR export', () => {
     ]);
   });
 
+  it('profil obsahuje hmotnosť a dĺžku penisu (aj nevyplnené)', () => {
+    const { json } = assembleExport({
+      ...source,
+      profile: { ...source.profile, weight_kg: 75, penis_length_cm: null },
+    });
+    expect((json as { profile: Record<string, unknown> }).profile).toMatchObject({
+      weight_kg: 75,
+      penis_length_cm: null,
+    });
+  });
+
   it('druhú stranu uvádza iba menom, bez ID, a neobsahuje polohu', () => {
     const { json } = assembleExport(source);
     const text = JSON.stringify(json);

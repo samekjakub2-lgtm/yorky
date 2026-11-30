@@ -12,7 +12,7 @@
  * všetkých prihlásených používateľov nový súhlas (obrazovka /suhlas).
  */
 export const TERMS_VERSION = '2026-12-01';
-export const PRIVACY_VERSION = '2026-12-01';
+export const PRIVACY_VERSION = '2026-12-02';
 
 const PLACEHOLDER_PREFIX = '[DOPLNIŤ:';
 
