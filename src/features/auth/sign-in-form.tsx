@@ -20,10 +20,10 @@ import {
  */
 type Step = 'password' | 'codeEmail' | 'codeVerify';
 
-export function SignInForm() {
+export function SignInForm({ startWithRegistration = false }: { startWithRegistration?: boolean }) {
   const t = useTranslations('auth');
   const router = useRouter();
-  const [step, setStep] = useState<Step>('password');
+  const [step, setStep] = useState<Step>(startWithRegistration ? 'codeEmail' : 'password');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');

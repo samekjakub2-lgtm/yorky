@@ -227,5 +227,28 @@
       "tooYoung": "Yorky je iba pre osoby staršie ako 18 rokov.",
       "birthDate": "Zadaj platný dátum narodenia."
     }
+  },
+  "landing": {
+    "sloganLead": "Yorky. Kde pasív vždy nájde",
+    "sloganHighlight": "svojho aktíva.",
+    "subtitle": "Zoznamka pre gay, bi a queer mužov na Slovensku a v Česku. Diskrétne a bez zbytočných otázok.",
+    "register": "Vytvoriť účet",
+    "signIn": "Už mám účet – prihlásiť sa",
+    "privacyTitle": "Tvoje súkromie na prvom mieste",
+    "features": {
+      "distance": {
+        "title": "Nikto nevidí, kde presne si",
+        "text": "Ostatní uvidia iba približnú vzdialenosť, nikdy tvoju polohu. Môžeš ju aj úplne skryť."
+      },
+      "notifications": {
+        "title": "Diskrétne upozornenia",
+        "text": "V notifikácii nie je meno ani text správy – iba že ti niekto napísal."
+      },
+      "delete": {
+        "title": "Účet môžeš kedykoľvek zmazať",
+        "text": "Naozaj zmizne všetko – fotky, správy aj predplatné."
+      }
+    },
+    "ageNotice": "Aplikácia je určená iba pre osoby staršie ako 18 rokov."
   }
 }

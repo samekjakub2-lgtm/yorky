@@ -7,10 +7,10 @@ import { SignInForm } from '@/features/auth/sign-in-form';
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string | string[] }>;
+  searchParams: Promise<{ error?: string | string[]; mode?: string | string[] }>;
 }) {
   const t = await getTranslations('auth');
-  const { error } = await searchParams;
+  const { error, mode } = await searchParams;
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col pb-[env(safe-area-inset-bottom)]">
       <div className="relative h-[38dvh] min-h-52 overflow-hidden">
@@ -26,7 +26,7 @@ export default async function SignInPage({
             {t('errors.invalidLink')}
           </p>
         )}
-        <SignInForm />
+        <SignInForm startWithRegistration={mode === 'register'} />
         <p className="text-muted mt-auto text-xs">{t('ageNotice')}</p>
       </div>
     </main>
