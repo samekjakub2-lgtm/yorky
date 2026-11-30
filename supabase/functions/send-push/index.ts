@@ -13,12 +13,22 @@ import webpush from 'npm:web-push@3.6.7';
 
 import { createAdminClient, json } from '../_shared/supabase-admin.ts';
 
-type Job = { subscription_id: string; endpoint: string; p256dh: string; auth: string; type: string };
+type Job = {
+  subscription_id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  type: string;
+};
 
 const DEFAULT_VAPID_PUBLIC_KEY =
   'BEu-FxmE5gyGiyqO96nmPGz9vE-johgV5flo6bzYAJTKIJHEYbfJvnsRQJnTa_0CaP3Ik9rEkRT8WQ308wPJc2Y';
 
-const TTL_SECONDS: Record<string, number> = { message: 60 * 60, like: 6 * 60 * 60, match: 24 * 60 * 60 };
+const TTL_SECONDS: Record<string, number> = {
+  message: 60 * 60,
+  like: 6 * 60 * 60,
+  match: 24 * 60 * 60,
+};
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
@@ -45,7 +55,10 @@ Deno.serve(async (req) => {
         await webpush.sendNotification(
           { endpoint: job.endpoint, keys: { p256dh: job.p256dh, auth: job.auth } },
           JSON.stringify({ type: job.type }),
-          { TTL: TTL_SECONDS[job.type] ?? 3600, urgency: job.type === 'message' ? 'high' : 'normal' },
+          {
+            TTL: TTL_SECONDS[job.type] ?? 3600,
+            urgency: job.type === 'message' ? 'high' : 'normal',
+          },
         );
         sent++;
       } catch (err) {
@@ -58,7 +71,10 @@ Deno.serve(async (req) => {
   );
 
   if (expired.length > 0) {
-    const { error: deleteError } = await admin.from('push_subscriptions').delete().in('id', expired);
+    const { error: deleteError } = await admin
+      .from('push_subscriptions')
+      .delete()
+      .in('id', expired);
     if (deleteError) console.error('send-push: cleanup_failed', deleteError.code);
   }
 
