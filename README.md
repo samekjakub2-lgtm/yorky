@@ -21,7 +21,7 @@ npm run dev                     # http://localhost:3000
 ```
 
 Web Push: verejný VAPID kľúč je v `src/features/push/vapid.ts`, súkromný iba v Supabase secrets
-(`VAPID_PRIVATE_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT` pre Edge Function `send-push`). Nové kľúče: `npx web-push generate-vapid-keys`.
+(`VAPID_PRIVATE_KEY` pre Edge Function `send-push`; ak meníš kľúče, zmeň verejný kľúč aj v nej). Nové kľúče: `npx web-push generate-vapid-keys`.
 
 ## Kontroly
 

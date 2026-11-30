@@ -7,22 +7,26 @@
 // Payload je IBA { "type": … } – žiadny text, meno, fotka ani ID (CLAUDE.md, pravidlo 6).
 // Do logov ide iba počet a stavové kódy, nikdy endpointy ani používatelia (pravidlo 7).
 //
-// Secrets: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (napr. https://www.yorky.sk).
+// Secrets: VAPID_PRIVATE_KEY (povinné). Verejný kľúč je rovnaký ako v src/features/push/vapid.ts
+// (VAPID_PUBLIC_KEY ho môže prepísať), VAPID_SUBJECT má predvolene https://www.yorky.sk.
 import webpush from 'npm:web-push@3.6.7';
 
 import { createAdminClient, json } from '../_shared/supabase-admin.ts';
 
 type Job = { subscription_id: string; endpoint: string; p256dh: string; auth: string; type: string };
 
+const DEFAULT_VAPID_PUBLIC_KEY =
+  'BEu-FxmE5gyGiyqO96nmPGz9vE-johgV5flo6bzYAJTKIJHEYbfJvnsRQJnTa_0CaP3Ik9rEkRT8WQ308wPJc2Y';
+
 const TTL_SECONDS: Record<string, number> = { message: 60 * 60, like: 6 * 60 * 60, match: 24 * 60 * 60 };
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
 
-  const publicKey = Deno.env.get('VAPID_PUBLIC_KEY');
+  const publicKey = Deno.env.get('VAPID_PUBLIC_KEY') ?? DEFAULT_VAPID_PUBLIC_KEY;
   const privateKey = Deno.env.get('VAPID_PRIVATE_KEY');
   const subject = Deno.env.get('VAPID_SUBJECT') ?? 'https://www.yorky.sk';
-  if (!publicKey || !privateKey) return json({ error: 'push_not_configured' }, 500);
+  if (!privateKey) return json({ error: 'push_not_configured' }, 500);
   webpush.setVapidDetails(subject, publicKey, privateKey);
 
   const admin = createAdminClient();
