@@ -1,0 +1,233 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+
+import { requireStaffAction } from '@/features/admin/guard';
+import {
+  DeletePhotoSchema,
+  GrantPremiumSchema,
+  ReportDecisionSchema,
+  SearchQuerySchema,
+  UserActionSchema,
+} from '@/features/admin/schemas';
+import { type ActionResult, fail, fromDbError, ok } from '@/lib/action-result';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { createClient } from '@/lib/supabase/server';
+
+// Každá akcia: Zod → requireStaffAction (session + rola + aal2) → admin_* RPC s reláciou
+// admina (databáza overí znova a zapíše audit) → až potom kroky mimo databázy cez
+// service_role (Storage, Supabase Auth Admin API, Edge Function). Logujeme iba kód chyby.
+
+/** Ban v Supabase Auth: nedá sa prihlásiť ani obnoviť token (~100 rokov). */
+const AUTH_BAN_DURATION = '876000h';
+
+function logFailure(operation: string, code: string | undefined) {
+  console.error(`admin_${operation}_failed`, code);
+}
+
+function revalidateAdmin() {
+  revalidatePath('/admin', 'layout');
+}
+
+export async function decideReport(input: unknown): Promise<ActionResult> {
+  const parsed = ReportDecisionSchema.safeParse(input);
+  if (!parsed.success) return fail('invalid_input');
+  if (!(await requireStaffAction('moderator'))) return fail('not_allowed');
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('admin_set_report_status', {
+    p_report_id: parsed.data.reportId,
+    p_status: parsed.data.status,
+    p_note: parsed.data.note,
+  });
+  if (error) {
+    logFailure('decide_report', error.code);
+    return fail(fromDbError(error));
+  }
+  revalidateAdmin();
+  return ok(undefined);
+}
+
+export async function deletePhoto(input: unknown): Promise<ActionResult> {
+  const parsed = DeletePhotoSchema.safeParse(input);
+  if (!parsed.success) return fail('invalid_input');
+  if (!(await requireStaffAction('moderator'))) return fail('not_allowed');
+
+  const supabase = await createClient();
+  const { data: path, error } = await supabase.rpc('admin_delete_photo', {
+    p_photo_id: parsed.data.photoId,
+    p_reason: parsed.data.reason,
+    p_report_id: parsed.data.reportId,
+  });
+  if (error) {
+    logFailure('delete_photo', error.code);
+    return fail(fromDbError(error));
+  }
+  // Riadok je zmazaný (fotku už nikto nevidí); súbor odstránime zo Storage. Ak by to
+  // zlyhalo, osirelý súbor zmaže delete-account / admin-delete-user.
+  const { error: storageError } = await createAdminClient()
+    .storage.from('profile-photos')
+    .remove([path]);
+  if (storageError) logFailure('delete_photo_file', storageError.name);
+  revalidateAdmin();
+  return ok(undefined);
+}
+
+async function setAuthBan(userId: string, banned: boolean): Promise<boolean> {
+  const { error } = await createAdminClient().auth.admin.updateUserById(userId, {
+    ban_duration: banned ? AUTH_BAN_DURATION : 'none',
+  });
+  if (error) logFailure(banned ? 'auth_ban' : 'auth_unban', error.code);
+  return !error;
+}
+
+export async function banUser(input: unknown): Promise<ActionResult> {
+  const parsed = UserActionSchema.safeParse(input);
+  if (!parsed.success) return fail('invalid_input');
+  if (!(await requireStaffAction('moderator'))) return fail('not_allowed');
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('admin_ban_user', {
+    p_user_id: parsed.data.userId,
+    p_reason: parsed.data.reason,
+    p_report_id: parsed.data.reportId,
+  });
+  if (error) {
+    logFailure('ban', error.code);
+    return fail(fromDbError(error));
+  }
+  // Ban v databáze platí okamžite (je zapojený do RLS); Auth ban zabráni prihláseniu.
+  await setAuthBan(parsed.data.userId, true);
+  revalidateAdmin();
+  return ok(undefined);
+}
+
+export type WipeResult = ActionResult<{ dataDeleted: boolean }>;
+
+/** Zabanovať a okamžite zmazať dáta. Iba admin. */
+export async function banAndWipeUser(input: unknown): Promise<WipeResult> {
+  const parsed = UserActionSchema.safeParse(input);
+  if (!parsed.success) return fail('invalid_input');
+  const session = await requireStaffAction('admin');
+  if (!session) return fail('not_allowed');
+  if (session.userId === parsed.data.userId) return fail('invalid_input');
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('admin_begin_wipe', {
+    p_user_id: parsed.data.userId,
+    p_reason: parsed.data.reason,
+    p_report_id: parsed.data.reportId,
+  });
+  if (error) {
+    logFailure('begin_wipe', error.code);
+    return fail(fromDbError(error));
+  }
+  await setAuthBan(parsed.data.userId, true);
+
+  // Edge Function znova overí admina (aal2) a ban cieľa, potom zmaže všetko.
+  const { error: fnError } = await supabase.functions.invoke('admin-delete-user', {
+    body: { userId: parsed.data.userId },
+  });
+  revalidateAdmin();
+  if (fnError) {
+    logFailure('wipe', fnError.name);
+    return ok({ dataDeleted: false });
+  }
+  return ok({ dataDeleted: true });
+}
+
+/** Iba admin: zruší ban v DB (aj hash e-mailu) a v Supabase Auth. */
+export async function unbanUser(input: unknown): Promise<ActionResult> {
+  const parsed = UserActionSchema.safeParse(input);
+  if (!parsed.success) return fail('invalid_input');
+  if (!(await requireStaffAction('admin'))) return fail('not_allowed');
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('admin_unban_user', {
+    p_user_id: parsed.data.userId,
+    p_reason: parsed.data.reason,
+  });
+  if (error) {
+    logFailure('unban', error.code);
+    return fail(fromDbError(error));
+  }
+  await setAuthBan(parsed.data.userId, false);
+  revalidateAdmin();
+  return ok(undefined);
+}
+
+export async function grantPremium(input: unknown): Promise<ActionResult> {
+  const parsed = GrantPremiumSchema.safeParse(input);
+  if (!parsed.success) return fail('invalid_input');
+  if (!(await requireStaffAction('admin'))) return fail('not_allowed');
+
+  const until = new Date(Date.now() + parsed.data.days * 24 * 60 * 60 * 1000);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('admin_grant_premium', {
+    p_user_id: parsed.data.userId,
+    p_until: until.toISOString(),
+    p_reason: parsed.data.reason,
+  });
+  if (error) {
+    logFailure('grant_premium', error.code);
+    return fail(fromDbError(error));
+  }
+  revalidateAdmin();
+  return ok(undefined);
+}
+
+export async function revokePremium(input: unknown): Promise<ActionResult> {
+  const parsed = UserActionSchema.safeParse(input);
+  if (!parsed.success) return fail('invalid_input');
+  if (!(await requireStaffAction('admin'))) return fail('not_allowed');
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('admin_revoke_premium', {
+    p_user_id: parsed.data.userId,
+    p_reason: parsed.data.reason,
+  });
+  if (error) {
+    logFailure('revoke_premium', error.code);
+    return fail(fromDbError(error));
+  }
+  revalidateAdmin();
+  return ok(undefined);
+}
+
+export type UserSearchRow = {
+  id: string;
+  displayName: string | null;
+  age: number | null;
+  emailMasked: string | null;
+  isBanned: boolean;
+  isPremium: boolean;
+  createdAt: string;
+};
+
+/**
+ * Hľadanie cez Server Action (POST), nie cez ?q= v URL – e-mail ani meno sa tak nedostanú
+ * do logov požiadaviek. DB obmedzí 20 výsledkov a 120 hľadaní za hodinu.
+ */
+export async function searchUsers(query: unknown): Promise<ActionResult<UserSearchRow[]>> {
+  const parsed = SearchQuerySchema.safeParse(query);
+  if (!parsed.success) return fail('invalid_input');
+  if (!(await requireStaffAction('moderator'))) return fail('not_allowed');
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('admin_search_users', { p_query: parsed.data });
+  if (error) {
+    logFailure('search', error.code);
+    return fail(fromDbError(error));
+  }
+  return ok(
+    data.map((u) => ({
+      id: u.id,
+      displayName: u.display_name ?? null,
+      age: u.age ?? null,
+      emailMasked: u.email_masked ?? null,
+      isBanned: u.is_banned,
+      isPremium: u.is_premium,
+      createdAt: u.created_at,
+    })),
+  );
+}

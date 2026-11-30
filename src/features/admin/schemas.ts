@@ -1,0 +1,44 @@
+import { z } from 'zod';
+
+export const REPORT_STATUSES = ['open', 'in_review', 'resolved', 'dismissed'] as const;
+export type ReportStatus = (typeof REPORT_STATUSES)[number];
+export const ReportStatusSchema = z.enum(REPORT_STATUSES);
+
+/** Povinný krátky dôvod každej moderačnej akcie (rovnako overuje DB: 3–500 znakov). */
+export const ReasonSchema = z.string().trim().min(3).max(500);
+
+export const ReportDecisionSchema = z.object({
+  reportId: z.uuid(),
+  status: z.enum(['resolved', 'dismissed']),
+  note: ReasonSchema,
+});
+
+export const DeletePhotoSchema = z.object({
+  photoId: z.uuid(),
+  reason: ReasonSchema,
+  reportId: z.uuid().optional(),
+});
+
+export const UserActionSchema = z.object({
+  userId: z.uuid(),
+  reason: ReasonSchema,
+  reportId: z.uuid().optional(),
+});
+
+/** Ručné prémium najviac na rok (DB pripúšťa 366 dní). */
+export const MAX_PREMIUM_DAYS = 365;
+
+export const GrantPremiumSchema = z.object({
+  userId: z.uuid(),
+  reason: ReasonSchema,
+  days: z.coerce.number().int().min(1).max(MAX_PREMIUM_DAYS),
+});
+
+export const SearchQuerySchema = z.string().trim().min(2).max(254);
+
+/** Stránkovanie zoznamov v paneli (?page=N, od 1). */
+export const PAGE_SIZE = 50;
+export function parsePage(value: string | string[] | undefined): number {
+  const n = Number(Array.isArray(value) ? value[0] : value);
+  return Number.isInteger(n) && n >= 1 && n <= 1000 ? n : 1;
+}

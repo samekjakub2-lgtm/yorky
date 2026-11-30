@@ -33,7 +33,7 @@ export type ExportSource = {
   likesSent: { created_at: string }[];
   matches: { display_name: string; matched_at: string }[];
   blocks: { created_at: string }[];
-  reports: { reason: string; details: string | null; created_at: string }[];
+  reports: { reason: string; details: string | null; created_at: string; status: string }[];
   entitlement: Record<string, unknown> | null;
   subscriptions: Record<string, unknown>[];
   pushSubscriptions: { created_at: string }[];
