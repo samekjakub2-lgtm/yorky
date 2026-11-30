@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { AppNav } from '@/features/navigation/app-nav';
 import { UserIdProvider } from '@/features/auth/user-context';
+import { ActivityHeartbeat } from '@/features/presence/use-activity-heartbeat';
 import { hasMyProfile } from '@/features/profile/queries';
 import { getAuthUser } from '@/lib/supabase/server';
 
@@ -17,6 +18,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <UserIdProvider userId={user.userId}>
+      <ActivityHeartbeat />
       <main className="mx-auto min-h-dvh max-w-md px-4 pt-[env(safe-area-inset-top)] pb-[calc(4.5rem+env(safe-area-inset-bottom))]">
         {children}
       </main>

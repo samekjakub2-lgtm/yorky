@@ -176,7 +176,7 @@ Schéma je iba v `supabase/migrations/` (poradie podľa časovej pečiatky v ná
 
 | Tabuľka | Obsah | Kto číta | Kto zapisuje |
 |---|---|---|---|
-| `public.profiles` | profil (meno, dátum narodenia, bio, výška, jazyk, skrytie vzdialenosti, inkognito) | vlastník priamo; ostatní **iba cez RPC** `discover_nearby`, `get_profile`, `list_matches`, `list_incoming_likes`, `list_conversations` | vlastník (len povolené stĺpce); mazanie cez `delete-account` |
+| `public.profiles` | profil (meno, dátum narodenia, bio, výška, jazyk, rola, orientácia, čo hľadám, skrytie vzdialenosti a online stavu, inkognito, `last_active_at`) | vlastník priamo; ostatní **iba cez RPC** `discover_nearby` (so serverovými filtrami), `get_profile`, `list_matches`, `list_incoming_likes`, `list_conversations` | vlastník (len povolené stĺpce); `last_active_at` iba RPC `touch_activity` (max. raz za 4 min); mazanie cez `delete-account` |
 | `public.profile_photos` | metadáta fotiek (cesta v bucketi `profile-photos`, poradie) | vlastník; súbory ostatných cez Storage politiku `private.can_view_photos_of` | vlastník, cesta musí začínať `<user_id>/` |
 | `private.user_locations` | poloha zaokrúhlená na ~500 m | nikto z klientov, iba RPC | RPC `update_my_location` |
 | `private.rate_limits` | počítadlá rate limitov | nikto z klientov | `private.check_rate_limit` |
@@ -208,6 +208,8 @@ Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
 - Údaje iných používateľov vracaj iba cez `SECURITY DEFINER` RPC s kontrolou `auth.uid()`, blokovania
   a inkognita; nikdy nevracaj polohu (stráži `01_location_privacy`).
 - Zápisy, ktoré musí overiť server (match, konverzácia, like), idú cez RPC, nie priamy `INSERT`.
+- Online stav: RPC vracajú iba `is_online` cez `private.is_online` (10 min; inkognito a `hide_online` = false), nikdy čas aktivity –
+  stráži `13_profile_attributes_filters`.
 - Prémium overuj iba cez `private.has_premium(uid)` / `entitlements`, nikdy cez `subscriptions` ani ID produktu.
 - Nové dáta naviaž na `profiles`/`auth.users` cez `on delete cascade`, aby zmazanie účtu zmazalo všetko;
   súbory v Storage maže Edge Function `delete-account`.

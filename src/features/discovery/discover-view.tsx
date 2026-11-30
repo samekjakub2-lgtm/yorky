@@ -1,5 +1,6 @@
 'use client';
 
+import { SlidersHorizontal } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
@@ -8,7 +9,14 @@ import { EmptyState } from '@/components/empty-state';
 import { PrivacyMapIllustration, QuietStreetIllustration } from '@/components/illustrations';
 import { PageHeader } from '@/components/page-header';
 import { useNearbyProfiles, useSyncLocation } from '@/features/discovery/api';
+import {
+  countActiveFilters,
+  type DiscoveryFilters,
+  EMPTY_FILTERS,
+} from '@/features/discovery/filters';
+import { FiltersSheet } from '@/features/discovery/filters-sheet';
 import { ProfileTile } from '@/features/discovery/profile-tile';
+import { parseRole } from '@/features/profile/attributes';
 import { useSignedPhotoUrls } from '@/features/profile/api';
 
 type Permission = 'unknown' | 'prompt' | 'granted' | 'denied';
@@ -17,7 +25,11 @@ export function DiscoverView() {
   const t = useTranslations('discovery');
   const [permission, setPermission] = useState<Permission>('unknown');
   const syncLocation = useSyncLocation();
-  const nearby = useNearbyProfiles(permission === 'granted' && syncLocation.isSuccess);
+  // Filtre iba v pamäti (nie v URL ani localStorage) – mohli by prezradiť preferencie.
+  const [filters, setFilters] = useState<DiscoveryFilters>(EMPTY_FILTERS);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const activeFilters = countActiveFilters(filters);
+  const nearby = useNearbyProfiles(permission === 'granted' && syncLocation.isSuccess, filters);
   // Hlavné fotky všetkých dlaždíc jednou dávkovou požiadavkou na podpísané URL.
   const photoUrls = useSignedPhotoUrls(
     (nearby.data ?? []).flatMap((p) => (p.primary_photo_path ? [p.primary_photo_path] : [])),
@@ -68,22 +80,68 @@ export function DiscoverView() {
   return (
     <>
       <PageHeader title={t('title')}>
-        {nearby.isPending ? null : (
-          <span className="bg-accent-soft text-accent rounded-full px-3 py-1 text-xs font-bold">
-            {t('peopleNearby', { count: people.length })}
-          </span>
-        )}
+        <div className="flex items-center gap-2">
+          {nearby.isPending ? null : (
+            <span className="bg-accent-soft text-accent rounded-full px-3 py-1 text-xs font-bold">
+              {activeFilters > 0
+                ? t('results', { count: people.length })
+                : t('peopleNearby', { count: people.length })}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => setFiltersOpen(true)}
+            aria-label={
+              activeFilters > 0
+                ? t('filters.openActive', { count: activeFilters })
+                : t('filters.open')
+            }
+            className={`relative flex size-11 shrink-0 items-center justify-center rounded-full ${
+              activeFilters > 0 ? 'bg-accent-soft text-accent' : 'bg-surface'
+            }`}>
+            <SlidersHorizontal aria-hidden className="size-5" />
+            {activeFilters > 0 ? (
+              <span
+                aria-hidden
+                className="bg-brand absolute -top-0.5 -right-0.5 flex size-5 items-center justify-center rounded-full text-[0.7rem] font-bold text-white">
+                {activeFilters}
+              </span>
+            ) : null}
+          </button>
+        </div>
       </PageHeader>
+      <FiltersSheet
+        open={filtersOpen}
+        value={filters}
+        onClose={() => setFiltersOpen(false)}
+        onApply={(next) => {
+          setFilters(next);
+          setFiltersOpen(false);
+        }}
+      />
       {nearby.isPending ? (
         <p className="text-muted">{t('loading')}</p>
       ) : (
         <>
           {people.length === 0 ? (
-            <EmptyState
-              illustration={<QuietStreetIllustration />}
-              title={t('empty')}
-              body={t('emptyBody')}
-            />
+            activeFilters > 0 ? (
+              <EmptyState
+                illustration={<QuietStreetIllustration />}
+                title={t('filters.emptyTitle')}
+                body={t('filters.emptyBody')}
+                action={
+                  <Button variant="secondary" onClick={() => setFilters(EMPTY_FILTERS)}>
+                    {t('filters.reset')}
+                  </Button>
+                }
+              />
+            ) : (
+              <EmptyState
+                illustration={<QuietStreetIllustration />}
+                title={t('empty')}
+                body={t('emptyBody')}
+              />
+            )
           ) : (
             <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
               {people.map((person) => (
@@ -93,6 +151,8 @@ export function DiscoverView() {
                     displayName={person.display_name}
                     age={person.age}
                     distanceBucketKm={person.distance_bucket_km}
+                    isOnline={person.is_online}
+                    role={parseRole(person.role)}
                     photoUrl={
                       person.primary_photo_path
                         ? photoUrls.data?.get(person.primary_photo_path)
