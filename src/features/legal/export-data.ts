@@ -1,0 +1,119 @@
+/**
+ * Skladanie exportu osobných údajov (čl. 15 a 20 GDPR) – čistá logika bez I/O,
+ * aby sa dala testovať. Načítanie dát rieši `export.ts`.
+ *
+ * Zásady (schválené 2026-11-30):
+ * - iné osoby uvádzame iba menom z profilu, bez ich ID,
+ * - fotky iba tie, ktoré nahral sám používateľ (profilové a odoslané v chate),
+ * - žiadne súradnice polohy, žiadne kľúče push odberov.
+ */
+
+export type ExportMessageRow = {
+  sender_id: string;
+  body: string | null;
+  photo_path: string | null;
+  created_at: string;
+  read_at: string | null;
+};
+
+export type ExportConversation = {
+  with_display_name: string;
+  messages: ExportMessageRow[];
+};
+
+export type ExportPhoto = { storage_path: string; position: number; created_at: string };
+
+export type ExportSource = {
+  userId: string;
+  generatedAt: string;
+  account: { email: string | null; created_at: string };
+  profile: Record<string, unknown> | null;
+  profilePhotos: ExportPhoto[];
+  consents: { kind: string; version: string; created_at: string }[];
+  likesSent: { created_at: string }[];
+  matches: { display_name: string; matched_at: string }[];
+  blocks: { created_at: string }[];
+  reports: { reason: string; details: string | null; created_at: string }[];
+  entitlement: Record<string, unknown> | null;
+  subscriptions: Record<string, unknown>[];
+  pushSubscriptions: { created_at: string }[];
+  conversations: ExportConversation[];
+};
+
+/** Súbor, ktorý treba do ZIP stiahnuť zo Storage. */
+export type ExportFile = {
+  bucket: 'profile-photos' | 'chat-photos';
+  path: string;
+  zipName: string;
+};
+
+function extension(path: string): string {
+  const match = /\.(jpe?g|webp)$/i.exec(path);
+  return match ? match[1].toLowerCase() : 'jpg';
+}
+
+/** Interné ID nepatria do exportu – druhú stranu identifikuje meno. */
+const PROFILE_OMIT = new Set(['id']);
+
+export function assembleExport(source: ExportSource): { json: unknown; files: ExportFile[] } {
+  const files: ExportFile[] = [];
+
+  const profilePhotos = [...source.profilePhotos]
+    .sort((a, b) => a.position - b.position)
+    .map((photo, index) => {
+      const zipName = `photos/profile/${index + 1}.${extension(photo.storage_path)}`;
+      files.push({ bucket: 'profile-photos', path: photo.storage_path, zipName });
+      return { file: zipName, position: photo.position, uploaded_at: photo.created_at };
+    });
+
+  let chatPhotoIndex = 0;
+  const conversations = source.conversations.map((conversation) => ({
+    with: conversation.with_display_name,
+    messages: conversation.messages.map((m) => {
+      const fromMe = m.sender_id === source.userId;
+      let photo: string | null = null;
+      if (m.photo_path) {
+        if (fromMe) {
+          chatPhotoIndex += 1;
+          photo = `photos/chat/${chatPhotoIndex}.${extension(m.photo_path)}`;
+          files.push({ bucket: 'chat-photos', path: m.photo_path, zipName: photo });
+        } else {
+          photo = 'not_included';
+        }
+      }
+      return {
+        from: fromMe ? 'me' : 'them',
+        text: m.body,
+        photo,
+        sent_at: m.created_at,
+        read_at: m.read_at,
+      };
+    }),
+  }));
+
+  const profile = source.profile
+    ? Object.fromEntries(Object.entries(source.profile).filter(([key]) => !PROFILE_OMIT.has(key)))
+    : null;
+
+  const json = {
+    format: 'yorky-data-export',
+    version: 1,
+    generated_at: source.generatedAt,
+    account: source.account,
+    profile,
+    profile_photos: profilePhotos,
+    location: {
+      note: 'Only a location rounded to a ~500 m grid is stored on the server; coordinates are never exported or shown to anyone.',
+    },
+    consents: source.consents,
+    likes_sent: source.likesSent,
+    matches: source.matches.map((m) => ({ with: m.display_name, matched_at: m.matched_at })),
+    blocks: source.blocks,
+    reports_sent: source.reports,
+    premium: { entitlement: source.entitlement, subscriptions: source.subscriptions },
+    push_subscriptions: source.pushSubscriptions,
+    conversations,
+  };
+
+  return { json, files };
+}

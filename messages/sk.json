@@ -329,5 +329,321 @@
     },
     "notSpecified": "Neuvádzam",
     "online": "Online"
+  },
+  "legal": {
+    "links": {
+      "label": "Právne informácie",
+      "terms": "Podmienky používania",
+      "privacy": "Ochrana súkromia",
+      "contact": "Kontakt"
+    },
+    "effectiveFrom": "Účinné od {date}",
+    "backHome": "Späť na úvod",
+    "backApp": "Späť do aplikácie",
+    "toc": "Obsah",
+    "consents": {
+      "age18Terms": "Potvrdzujem, že mám minimálne 18 rokov a súhlasím s <terms>Podmienkami používania</terms> a <privacy>Zásadami ochrany súkromia</privacy>.",
+      "sensitiveData": "Výslovne súhlasím so spracúvaním osobitnej kategórie údajov (údaje o sexuálnej orientácii a profilových preferenciách) na účel fungovania zoznamky (čl. 9 GDPR).",
+      "sensitiveDataHint": "Súhlas môžeš kedykoľvek odvolať v Profile. Bez neho Yorky nemôže fungovať, preto odvolanie znamená zmazanie účtu.",
+      "required": "Na pokračovanie potrebujeme oba súhlasy.",
+      "registerNotice": "Pred vytvorením profilu ťa požiadame o súhlas s <terms>Podmienkami používania</terms> a <privacy>Zásadami ochrany súkromia</privacy>."
+    },
+    "consentScreen": {
+      "title": "Potvrď prosím súhlasy",
+      "subtitle": "Aktualizovali sme Podmienky používania alebo Zásady ochrany súkromia, prípadne tvoj súhlas ešte nemáme zaznamenaný. Bez neho nemôžeš Yorky ďalej používať.",
+      "submit": "Súhlasím a pokračujem",
+      "deleteInstead": "Nesúhlasím – chcem zmazať účet"
+    },
+    "privacySection": {
+      "title": "Súkromie a právne",
+      "consentsTitle": "Moje súhlasy",
+      "kinds": {
+        "age_18": "Vek 18+",
+        "terms": "Podmienky používania",
+        "privacy": "Zásady ochrany súkromia",
+        "sensitive_data": "Citlivé údaje (čl. 9 GDPR)"
+      },
+      "given": "{date} · verzia {version}",
+      "missing": "Nezaznamenaný",
+      "export": "Stiahnuť moje dáta (GDPR)",
+      "exportHint": "Dostaneš ZIP so všetkými údajmi z účtu a s fotkami, ktoré si nahral ty. Export je možný raz za 24 hodín.",
+      "exportDone": "Hotovo, súbor sa stiahol.",
+      "exportRateLimited": "Export si si už stiahol. Ďalší bude možný o 24 hodín.",
+      "exportFailed": "Export sa nepodaril. Skús to znova neskôr.",
+      "withdraw": "Odvolať súhlas s citlivými údajmi",
+      "withdrawConfirm": "Bez súhlasu so spracúvaním údajov o orientácii a preferenciách Yorky fungovať nemôže. Odvolanie súhlasu preto natrvalo zmaže tvoj účet, fotky, správy aj predplatné. Ak chceš, najprv si stiahni svoje dáta.",
+      "withdrawConfirmButton": "Odvolať súhlas a zmazať účet"
+    },
+    "export": {
+      "fileName": "yorky-moje-data",
+      "readme": "Export osobných údajov z aplikácie Yorky (čl. 15 a 20 GDPR)\n\nVytvorený: {date}\n\ndata.json – údaje z tvojho účtu v strojovo čitateľnom formáte JSON: účet, profil, súhlasy, lajky, zhody, blokovania, nahlásenia, predplatné a konverzácie so správami.\nphotos/profile – tvoje profilové fotky.\nphotos/chat – fotky, ktoré si poslal v chate. Fotky od iných ľudí export neobsahuje.\n\nPresnú polohu neukladáme. Server drží iba polohu zaokrúhlenú na približne 500 m a nikomu ju nevydáva.\nĽudí, s ktorými si písal, uvádzame iba menom, ktoré mali v profile.\n\nSúbor obsahuje citlivé údaje. Ulož ho na bezpečné miesto a nikomu ho neposielaj.\n\nOtázky: {supportEmail}"
+    }
+  },
+  "legalTerms": {
+    "metaTitle": "Podmienky používania – Yorky",
+    "metaDescription": "Všeobecné obchodné podmienky aplikácie Yorky: pravidlá, Prémium, odstúpenie od zmluvy a reklamácie.",
+    "title": "Všeobecné obchodné podmienky (Podmienky používania)",
+    "sections": {
+      "operator": {
+        "title": "1. Kto sme a čo tieto podmienky upravujú",
+        "items": {
+          "p1": "Tieto Všeobecné obchodné podmienky (ďalej „podmienky“) upravujú používanie webovej aplikácie Yorky na adrese {siteUrl} (ďalej „Yorky“ alebo „aplikácia“) a zmluvu medzi tebou a prevádzkovateľom.",
+          "p2": "Prevádzkovateľ: <b>{operatorName}</b>, sídlo {operatorAddress}, IČO {operatorCompanyId}, DIČ / IČ DPH {operatorTaxId}, {operatorRegistration}. Kontakt: <mail>{supportEmail}</mail>.",
+          "p3": "Yorky je zoznamka pre gay, bi a queer mužov na Slovensku a v Česku. Základné funkcie sú bezplatné, rozšírené funkcie ponúkame v platenom predplatnom Prémium.",
+          "p4": "Zmluva vzniká vytvorením účtu a potvrdením súhlasu s týmito podmienkami. Zmluvu uzatvárame v slovenskom alebo českom jazyku; podmienky sú ti kedykoľvek dostupné na tejto stránke."
+        }
+      },
+      "age": {
+        "title": "2. Iba pre osoby staršie ako 18 rokov",
+        "items": {
+          "p1": "<b>Yorky smú používať iba osoby, ktoré dovŕšili 18 rokov.</b> Pri registrácii zadávaš dátum narodenia a výslovne potvrdzuješ svoj vek. Účet s nepravdivým vekom zablokujeme a zmažeme.",
+          "p2": "Ak máš podozrenie, že aplikáciu používa neplnoletá osoba, nahlás jej profil (Nahlásiť → Neplnoletá osoba) alebo nám napíš na <mail>{supportEmail}</mail>."
+        }
+      },
+      "account": {
+        "title": "3. Tvoj účet",
+        "items": {
+          "li1": "Každý môže mať iba jeden účet a iba pre seba. Účet je neprenosný.",
+          "li2": "Údaje v profile musia byť pravdivé a fotky musia zobrazovať teba.",
+          "li3": "Heslo a prístup k e-mailu si chráň. Za činnosť zo svojho účtu zodpovedáš ty.",
+          "li4": "Účet môžeš kedykoľvek zmazať v Profile. Zmazanie je okamžité a nevratné, zmaže všetky tvoje údaje a zruší predplatné Prémium (viď časť 8)."
+        }
+      },
+      "conduct": {
+        "title": "4. Pravidlá správania",
+        "items": {
+          "p1": "Yorky má byť bezpečné miesto. Zakázané je najmä:",
+          "li1": "obťažovanie, vyhrážanie sa, vydieranie, šikanovanie a nenávistné prejavy;",
+          "li2": "spam, reklama, podvody, vylákanie peňazí a ponuka platených sexuálnych služieb;",
+          "li3": "falošné profily, vydávanie sa za inú osobu a používanie cudzích fotiek;",
+          "li4": "zdieľanie fotiek alebo údajov iných ľudí bez ich súhlasu vrátane snímok obrazovky z chatu a prezrádzania cudzej orientácie (outing);",
+          "li5": "akýkoľvek nelegálny obsah, najmä materiál zobrazujúci sexuálne zneužívanie detí (CSAM), ktorý okamžite hlásime orgánom činným v trestnom konaní;",
+          "li6": "kontaktovanie neplnoletých osôb a akýkoľvek obsah sexualizujúci neplnoletých;",
+          "li7": "zisťovanie polohy iných používateľov (napr. trilateráciou), automatizovaný prístup, zbieranie dát (scraping) a narúšanie bezpečnosti aplikácie."
+        }
+      },
+      "content": {
+        "title": "5. Obsah, ktorý nahrávaš",
+        "items": {
+          "p1": "Za svoje fotky, texty a správy zodpovedáš ty. Nahrávaj iba obsah, ku ktorému máš práva. Explicitné fotky nepatria do profilu.",
+          "p2": "Na svoj obsah nám udeľuješ nevýhradnú bezplatnú licenciu v rozsahu nevyhnutnom na prevádzku Yorky (uloženie a zobrazenie ľuďom, ktorým ho ukážeš). Licencia zaniká zmazaním obsahu alebo účtu. Tvoj obsah nepredávame ani ho nepoužívame na reklamu.",
+          "p3": "Nelegálny obsah alebo obsah porušujúci tieto podmienky môže ktokoľvek nahlásiť v aplikácii alebo podľa pokynov na stránke <contact>Kontakt</contact>. Nahlásenia posudzujeme bez zbytočného odkladu."
+        }
+      },
+      "moderation": {
+        "title": "6. Obmedzenie, zablokovanie a zmazanie účtu",
+        "items": {
+          "p1": "Pri porušení týchto podmienok alebo zákona môžeme podľa závažnosti odstrániť obsah, obmedziť funkcie, dočasne zablokovať alebo zmazať účet. Pri závažnom porušení (napr. CSAM, vydieranie, neplnoletý používateľ) tak urobíme okamžite a bez predchádzajúceho upozornenia.",
+          "p2": "O rozhodnutí ťa informujeme e-mailom aj s odôvodnením, ak nám to zákon nezakazuje. Proti rozhodnutiu môžeš do 6 mesiacov podať námietku na <mail>{supportEmail}</mail>; posúdi ju človek, nie automat.",
+          "p3": "Ak zrušíme účet pre porušenie týchto podmienok, nevzniká nárok na vrátenie zaplatenej ceny za Prémium ani jej pomernej časti, pokiaľ to nevylučujú kogentné predpisy na ochranu spotrebiteľa."
+        }
+      },
+      "premium": {
+        "title": "7. Prémium predplatné",
+        "items": {
+          "p1": "Prémium rozširuje funkcie aplikácie (napr. inkognito režim a prehľad, kto ti dal lajk). Aktuálny rozsah, cenu vrátane DPH a dĺžku obdobia vidíš v aplikácii pred zaplatením.",
+          "p2": "Platby spracúva spoločnosť Stripe. Údaje o platobnej karte zadávaš priamo v platobnej bráne Stripe; my ich nevidíme ani neukladáme.",
+          "li1": "<b>Automatické obnovenie:</b> predplatné sa na konci každého obdobia automaticky obnoví na rovnako dlhé obdobie a Stripe strhne platbu rovnakým spôsobom, kým ho nezrušíš. O zmene ceny ťa vopred informujeme; nová cena platí až od nasledujúceho obdobia a predplatné môžeš ešte pred tým zrušiť.",
+          "li2": "<b>Zrušenie:</b> kedykoľvek v Profile cez správu predplatného (Stripe Customer Portal) alebo e-mailom na <mail>{supportEmail}</mail>. Prémium ostane aktívne do konca zaplateného obdobia a potom sa už neobnoví. Za začaté obdobie sa peniaze nevracajú, ak nejde o odstúpenie podľa časti 8 alebo oprávnenú reklamáciu.",
+          "li3": "<b>Neúspešná platba:</b> ak sa obnovenie nepodarí zaplatiť, Prémium po uplynutí zaplateného obdobia skončí.",
+          "li4": "<b>Zmazanie účtu</b> zruší predplatné okamžite; nevyčerpaná časť obdobia prepadá.",
+          "p3": "Nárok na Prémium overuje výlučne náš server podľa stavu platby v Stripe."
+        }
+      },
+      "withdrawal": {
+        "title": "8. Odstúpenie od zmluvy (poučenie spotrebiteľa)",
+        "items": {
+          "p1": "Ako spotrebiteľ máš právo odstúpiť od zmluvy o Prémiu bez udania dôvodu do 14 dní od jej uzavretia (zaplatenia).",
+          "p2": "Prémium je digitálna služba, ktorú sprístupňujeme ihneď po zaplatení. Pred platbou preto výslovne žiadaš o začatie poskytovania služby pred uplynutím lehoty na odstúpenie a berieš na vedomie, že:",
+          "li1": "ak od zmluvy odstúpiš do 14 dní, zaplatíš iba pomernú časť ceny za obdobie, počas ktorého bolo Prémium aktívne, a zvyšok ti vrátime;",
+          "li2": "po úplnom poskytnutí služby (uplynutí zaplateného obdobia) právo na odstúpenie zaniká.",
+          "p3": "Odstúpenie nám pošli e-mailom na <mail>{supportEmail}</mail> (stačí jednoznačné vyhlásenie s e-mailom účtu). Peniaze vrátime do 14 dní od doručenia odstúpenia rovnakým spôsobom, akým si platil.",
+          "p4": "Právna úprava: na Slovensku zákon č. 108/2024 Z. z. o ochrane spotrebiteľa, v Česku zákon č. 89/2012 Sb., občiansky zákonník."
+        }
+      },
+      "complaints": {
+        "title": "9. Reklamačný poriadok",
+        "items": {
+          "p1": "Ak Prémium alebo aplikácia nefunguje tak, ako má, napíš nám na <mail>{supportEmail}</mail>: e-mail účtu, popis problému a kedy nastal.",
+          "p2": "Prijatie reklamácie potvrdíme e-mailom a vybavíme ju bez zbytočného odkladu, najneskôr do 30 dní. Podľa povahy chyby ju odstránime, primerane znížime cenu alebo vrátime peniaze za obdobie, keď služba nefungovala.",
+          "p3": "Ak nie si spokojný s vybavením, môžeš sa obrátiť na subjekt alternatívneho riešenia sporov: na Slovensku Slovenská obchodná inšpekcia (www.soi.sk), v Česku Česká obchodní inspekce (www.coi.cz). Dozor nad dodržiavaním predpisov na ochranu spotrebiteľa vykonávajú tie isté úrady."
+        }
+      },
+      "liability": {
+        "title": "10. Zodpovednosť a bezpečnosť pri stretnutiach",
+        "items": {
+          "p1": "<b>Neoverujeme totožnosť používateľov</b> a nezaručujeme pravdivosť ich profilov ani ich správanie v aplikácii či mimo nej. Za stretnutia a vzťahy s inými používateľmi zodpovedáš sám.",
+          "li1": "Prvé stretnutie si dohodni na verejnom mieste a povedz o ňom niekomu blízkemu.",
+          "li2": "Nikomu neposielaj peniaze ani fotky, ktorých zneužitie by ti mohlo ublížiť.",
+          "li3": "Podozrivé správanie nahlás a človeka zablokuj. V ohrození volaj 112.",
+          "p2": "Aplikáciu poskytujeme tak, ako je, a priebežne ju vyvíjame. Nezaručujeme nepretržitú dostupnosť. Za škodu zodpovedáme v rozsahu, ktorý vyplýva z právnych predpisov; tieto podmienky neobmedzujú tvoje zákonné práva spotrebiteľa ani našu zodpovednosť za škodu spôsobenú úmyselne alebo z hrubej nedbanlivosti."
+        }
+      },
+      "privacy": {
+        "title": "11. Osobné údaje",
+        "items": {
+          "p1": "Ako spracúvame tvoje osobné údaje vrátane údajov o orientácii, vysvetľujú <privacy>Zásady ochrany súkromia</privacy>."
+        }
+      },
+      "changes": {
+        "title": "12. Zmeny podmienok a záverečné ustanovenia",
+        "items": {
+          "p1": "Podmienky môžeme meniť, napr. pri nových funkciách alebo zmene zákonov. O podstatnej zmene ťa vopred upozorníme v aplikácii a pred ďalším používaním ťa požiadame o nový súhlas. Ak so zmenou nesúhlasíš, môžeš účet kedykoľvek zmazať.",
+          "p2": "Zmluva sa riadi právom Slovenskej republiky. Ak si spotrebiteľ s bydliskom v Česku, nestrácaš ochranu, ktorú ti poskytujú kogentné ustanovenia českého práva.",
+          "p3": "Ak by niektoré ustanovenie bolo neplatné, ostatné ostávajú v platnosti."
+        }
+      }
+    }
+  },
+  "legalPrivacy": {
+    "metaTitle": "Ochrana súkromia – Yorky",
+    "metaDescription": "Ako Yorky spracúva osobné údaje: aké údaje, prečo, komu, ako dlho a aké máš práva podľa GDPR.",
+    "title": "Zásady ochrany súkromia",
+    "processorsTitle": "Kto ďalší spracúva údaje",
+    "processorsHead": {
+      "name": "Spoločnosť",
+      "purpose": "Na čo",
+      "location": "Kde"
+    },
+    "processors": {
+      "supabase": "Databáza, prihlásenie, úložisko fotiek, upozornenia (hosting databázy)",
+      "vercel": "Hosting webovej aplikácie a serverových funkcií",
+      "stripe": "Platby za Prémium, faktúry; údaje o kartách spracúva iba Stripe",
+      "resend": "Odosielanie e-mailov s overovacím kódom (iba e-mailová adresa)",
+      "push": "Doručenie push upozornení do tvojho zariadenia (iba šifrovaný typ udalosti, žiadny obsah)"
+    },
+    "locations": {
+      "EU_IE": "EÚ (Írsko); materská spoločnosť v USA – štandardné zmluvné doložky / EU-US DPF",
+      "US": "USA – EU-US Data Privacy Framework / štandardné zmluvné doložky",
+      "GLOBAL": "Podľa výrobcu tvojho prehliadača"
+    },
+    "sections": {
+      "controller": {
+        "title": "1. Prevádzkovateľ",
+        "items": {
+          "p1": "Prevádzkovateľom osobných údajov je <b>{operatorName}</b>, sídlo {operatorAddress}, IČO {operatorCompanyId} (ďalej „my“). So všetkými otázkami a žiadosťami o ochranu osobných údajov nám píš na <mail>{supportEmail}</mail>.",
+          "p2": "Pri každom rozhodnutí má tvoje súkromie prednosť pred pohodlím či metrikami. Zbierame iba to, čo Yorky na fungovanie naozaj potrebuje."
+        }
+      },
+      "data": {
+        "title": "2. Aké údaje spracúvame, prečo a na akom základe",
+        "items": {
+          "li1": "<b>Účet</b> – e-mail, heslo (iba v zašifrovanej podobe – hash), dátum registrácie. Účel: prihlásenie a komunikácia o účte. Základ: plnenie zmluvy (čl. 6 ods. 1 písm. b GDPR).",
+          "li2": "<b>Profil</b> – meno alebo prezývka, dátum narodenia (ostatní vidia iba vek), popis, výška, fotky, jazyk; voliteľne pozícia, orientácia a čo hľadáš. Účel: fungovanie zoznamky. Základ: plnenie zmluvy a pri údajoch o orientácii a preferenciách výslovný súhlas (časť 3).",
+          "li3": "<b>Poloha</b> – iba keď ju v prehliadači povolíš a aplikáciu máš otvorenú. Na server posielame súradnice zaokrúhlené na 3 desatinné miesta a server ich uloží zaokrúhlené na mriežku približne 500 m. Účel: zobrazenie ľudí v okolí. Základ: plnenie zmluvy.",
+          "li4": "<b>Aktivita</b> – čas poslednej aktivity (najviac raz za 4 minúty) na zobrazenie zelenej bodky „online“. Ostatní nikdy nevidia čas, iba či si bol aktívny za posledných 10 minút, a online stav môžeš skryť. Základ: plnenie zmluvy.",
+          "li5": "<b>Lajky, zhody, konverzácie a správy</b> vrátane fotiek v chate. Základ: plnenie zmluvy.",
+          "li6": "<b>Bezpečnosť</b> – blokovania a nahlásenia (dôvod, voliteľný popis). Účel: ochrana používateľov a plnenie povinností podľa nariadenia o digitálnych službách (DSA). Základ: oprávnený záujem a právna povinnosť (čl. 6 ods. 1 písm. f a c).",
+          "li7": "<b>Prémium</b> – identifikátor zákazníka v Stripe, stav a dátum konca predplatného. Čísla kariet nevidíme ani neukladáme. Základ: plnenie zmluvy; účtovné doklady uchovávame podľa účtovných a daňových predpisov (právna povinnosť).",
+          "li8": "<b>Push upozornenia</b> – adresa odberu a šifrovacie kľúče tvojho prehliadača, iba ak upozornenia zapneš. Základ: súhlas (čl. 6 ods. 1 písm. a), ktorý odvoláš ich vypnutím.",
+          "li9": "<b>Súhlasy</b> – ktorý súhlas, k akej verzii dokumentu a kedy si ho udelil (bez IP adresy). Základ: právna povinnosť preukázať súhlas (čl. 7 ods. 1 GDPR).",
+          "li10": "<b>Technické záznamy</b> – IP adresa a čas požiadavky v logoch poskytovateľov hostingu, počítadlá limitov proti zneužitiu. Účel: bezpečnosť a ochrana pred útokmi. Základ: oprávnený záujem. Do našich logov nikdy nezapisujeme polohu, obsah správ, mená, e-maily ani fotky.",
+          "p1": "Neprofilujeme ťa na reklamu, nepoužívame analytické ani reklamné nástroje tretích strán a údaje nikomu nepredávame. Neprijímame o tebe automatizované rozhodnutia s právnymi účinkami."
+        }
+      },
+      "sensitive": {
+        "title": "3. Osobitná kategória údajov (čl. 9 GDPR)",
+        "items": {
+          "p1": "Údaje o sexuálnej orientácii patria medzi osobitnú kategóriu osobných údajov. Ako ich osobitné údaje berieme orientáciu, pozíciu a „čo hľadám“ v profile a aj samotnú skutočnosť, že máš účet v zoznamke pre gay, bi a queer mužov.",
+          "p2": "<b>Tieto údaje spracúvame výlučne na základe tvojho výslovného súhlasu</b> (čl. 9 ods. 2 písm. a GDPR), ktorý udeľuješ samostatným, vopred nezaškrtnutým políčkom pri vytváraní profilu, a iba na účel fungovania zoznamky. Nikdy ich nepoužívame na reklamu a nezdieľame ich s nikým okrem sprostredkovateľov uvedených v časti 5.",
+          "p3": "Súhlas môžeš kedykoľvek odvolať v Profile → Súkromie a právne. Bez týchto údajov Yorky nemôže fungovať, preto odvolanie súhlasu znamená zmazanie účtu so všetkými údajmi. Odvolanie nemá vplyv na zákonnosť spracúvania pred ním."
+        }
+      },
+      "protection": {
+        "title": "4. Ako tvoje súkromie chránime",
+        "items": {
+          "li1": "<b>Poloha:</b> server ukladá iba polohu zaokrúhlenú na mriežku približne 500 m v časti databázy, ku ktorej nemá prístup žiadna aplikácia ani používateľ. Ostatní vidia iba pásmo vzdialenosti (najmenej „menej ako 1 km“, ďalej po 1 km a nad 10 km po 5 km), nikdy súradnice. Proti zisťovaniu polohy (trilaterácii) chránia aj limity počtu dopytov. Vzdialenosť môžeš úplne skryť.",
+          "li2": "<b>Fotky:</b> pred nahraním ich tvoj prehliadač prekóduje, čím odstráni EXIF metadáta vrátane GPS polohy a typu zariadenia. Fotky ležia v súkromnom úložisku a zobrazujú sa iba cez dočasné podpísané odkazy s krátkou platnosťou. Prijaté fotky v chate sú rozmazané, kým ich neodkryješ.",
+          "li3": "<b>Diskrétne upozornenia:</b> push upozornenie obsahuje iba typ udalosti (napr. nová správa), nikdy meno, text správy ani fotku. Text upozornenia zloží až tvoje zariadenie.",
+          "li4": "<b>Prístup k dátam:</b> každá tabuľka v databáze má pravidlá prístupu na úrovni riadkov; údaje iných ľudí sa dajú čítať iba cez kontrolované funkcie, ktoré rešpektujú blokovanie aj inkognito. Zablokovaní ľudia sa navzájom nevidia.",
+          "li5": "<b>Šifrovanie:</b> komunikácia prebieha iba cez HTTPS (TLS) a dáta sú u poskytovateľa šifrované aj v úložisku. Správy nie sú šifrované end-to-end – na serveri sú uložené, aby si ich videl na každom zariadení.",
+          "li6": "<b>Žiadne sledovanie:</b> žiadne reklamné ani analytické skripty, písmo servujeme z vlastnej domény, filtre v okolí ostávajú iba v pamäti zariadenia.",
+          "li7": "<b>Ďalšie nastavenia:</b> skrytie vzdialenosti, skrytie online stavu a inkognito režim (Prémium)."
+        }
+      },
+      "recipients": {
+        "title": "5. Sprostredkovatelia a prenos mimo EÚ",
+        "items": {
+          "p1": "Údaje spracúvajú iba títo sprostredkovatelia na základe zmlúv o spracúvaní. Databáza a úložisko fotiek sú v EÚ (Írsko). Ak má poskytovateľ sídlo v USA, prenos je chránený rozhodnutím o primeranosti (EU-US Data Privacy Framework) alebo štandardnými zmluvnými doložkami Európskej komisie.",
+          "p2": "Orgánom verejnej moci poskytujeme údaje iba vtedy, keď nám to ukladá zákon."
+        }
+      },
+      "retention": {
+        "title": "6. Ako dlho údaje uchovávame",
+        "items": {
+          "li1": "Údaje účtu, profilu, správy a fotky uchovávame, kým máš účet.",
+          "li2": "<b>Zmazanie účtu</b> jedným tlačidlom v Profile okamžite a natrvalo zmaže účet, profil, polohu, fotky, lajky, zhody, súhlasy aj konverzácie (vrátane fotiek oboch strán v nich) a zruší predplatné v Stripe. Zo záloh databázy zmiznú v rámci ich bežnej rotácie.",
+          "li3": "Účtovné doklady o platbách uchovávame po dobu, ktorú vyžadujú účtovné a daňové predpisy (spravidla 10 rokov).",
+          "li4": "Technické logy poskytovateľov sa mažú automaticky po krátkej dobe."
+        }
+      },
+      "storage": {
+        "title": "7. Cookies a úložisko v prehliadači",
+        "items": {
+          "p1": "Používame iba nevyhnutné technické úložisko, bez ktorého aplikácia nefunguje, preto nepotrebujeme lištu so súhlasom s cookies:",
+          "li1": "<b>Prihlasovacia cookie</b> (sb-…-auth-token) – udrží ťa prihláseného; zmizne odhlásením.",
+          "li2": "<b>Jazyk</b> (NEXT_LOCALE) – zapamätá si zvolený jazyk.",
+          "li3": "<b>Service worker a jeho cache</b> – iba statické súbory aplikácie (kód, ikony), aby fungovala ako nainštalovaná aplikácia (PWA). Nikdy neukladá tvoje správy, profily ani fotky.",
+          "li4": "<b>Push odber</b> – ak zapneš upozornenia, prehliadač si uloží odber.",
+          "p2": "Nepoužívame reklamné ani sledovacie cookies tretích strán a do lokálneho úložiska prehliadača (localStorage) neukladáme osobné údaje ani polohu."
+        }
+      },
+      "rights": {
+        "title": "8. Tvoje práva",
+        "items": {
+          "li1": "<b>Prístup</b> k údajom a kópia údajov (čl. 15).",
+          "li2": "<b>Oprava</b> – profil upravíš priamo v aplikácii (čl. 16).",
+          "li3": "<b>Vymazanie</b> – jedným tlačidlom Zmazať účet v Profile (čl. 17).",
+          "li4": "<b>Prenosnosť</b> – tlačidlo Stiahnuť moje dáta (GDPR) v Profile ti dá ZIP so súborom JSON a tvojimi fotkami, raz za 24 hodín (čl. 20).",
+          "li5": "<b>Obmedzenie spracúvania a námietka</b> proti spracúvaniu na základe oprávneného záujmu (čl. 18 a 21).",
+          "li6": "<b>Odvolanie súhlasu</b> kedykoľvek, bez vplyvu na zákonnosť spracúvania pred odvolaním (čl. 7 ods. 3).",
+          "p1": "Ostatné žiadosti nám pošli na <mail>{supportEmail}</mail> z e-mailu, ktorým sa prihlasuješ. Vybavíme ich bez zbytočného odkladu, najneskôr do jedného mesiaca.",
+          "p2": "Máš právo podať sťažnosť dozornému orgánu: <b>Úrad na ochranu osobných údajov SR</b>, Hraničná 12, 820 07 Bratislava 27, www.dataprotection.gov.sk, alebo <b>Úřad pro ochranu osobních údajů</b>, Pplk. Sochora 27, 170 00 Praha 7, www.uoou.gov.cz."
+        }
+      },
+      "other": {
+        "title": "9. Bezpečnostný incident, vek a zmeny",
+        "items": {
+          "p1": "Ak by došlo k porušeniu ochrany údajov s vysokým rizikom pre teba, bez zbytočného odkladu ťa informujeme a incident oznámime dozornému orgánu.",
+          "p2": "Yorky nie je určené osobám mladším ako 18 rokov a ich údaje vedome nespracúvame.",
+          "p3": "Tieto zásady môžeme aktualizovať. O podstatnej zmene ťa upozorníme v aplikácii a ak sa týka súhlasu, požiadame ťa oň znova."
+        }
+      }
+    }
+  },
+  "legalContact": {
+    "metaTitle": "Kontakt – Yorky",
+    "metaDescription": "Prevádzkovateľ aplikácie Yorky, podpora a nahlasovanie nelegálneho obsahu.",
+    "title": "Kontakt",
+    "sections": {
+      "operator": {
+        "title": "Prevádzkovateľ",
+        "items": {
+          "p1": "<b>{operatorName}</b>",
+          "p2": "Sídlo: {operatorAddress}",
+          "p3": "IČO: {operatorCompanyId} · DIČ / IČ DPH: {operatorTaxId}",
+          "p4": "{operatorRegistration}"
+        }
+      },
+      "support": {
+        "title": "Podpora, Prémium a osobné údaje",
+        "items": {
+          "p1": "Otázky, reklamácie, odstúpenie od zmluvy a žiadosti podľa GDPR: <mail>{supportEmail}</mail>. Odpovedáme po slovensky a česky, spravidla do 3 pracovných dní.",
+          "p2": "Predplatné zrušíš sám v Profile, účet zmažeš a dáta stiahneš v Profile → Súkromie a právne."
+        }
+      },
+      "report": {
+        "title": "Nahlásenie nelegálneho obsahu (DSA)",
+        "items": {
+          "p1": "Najrýchlejšie je nahlásiť profil priamo v aplikácii tlačidlom Nahlásiť. Bez účtu nám napíš na <mail>{supportEmail}</mail> a uveď:",
+          "li1": "prečo je obsah podľa teba nelegálny alebo porušuje <terms>Podmienky používania</terms>;",
+          "li2": "kde presne ho nájdeme (meno v profile, popis, čas správy);",
+          "li3": "svoje meno a e-mail (nie je potrebné pri obsahu so sexuálnym zneužívaním detí);",
+          "li4": "vyhlásenie, že údaje v oznámení sú podľa tvojho najlepšieho vedomia presné a úplné.",
+          "p2": "Prijatie oznámenia potvrdíme a o rozhodnutí ťa informujeme. Obsah so sexuálnym zneužívaním detí okamžite odstránime a nahlásime polícii. Ak hrozí bezprostredné nebezpečenstvo, volaj 112.",
+          "p3": "Jednotné kontaktné miesto pre orgány členských štátov, Európsku komisiu a používateľov podľa čl. 11 a 12 nariadenia (EÚ) 2022/2065 (DSA): <mail>{supportEmail}</mail>; komunikujeme po slovensky, česky a anglicky."
+        }
+      }
+    }
   }
 }

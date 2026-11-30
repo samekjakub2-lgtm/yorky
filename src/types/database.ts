@@ -465,11 +465,46 @@ export type Database = {
         };
         Relationships: [];
       };
+      user_consents: {
+        Row: {
+          created_at: string;
+          id: number;
+          kind: string;
+          user_id: string;
+          version: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: never;
+          kind: string;
+          user_id: string;
+          version: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: never;
+          kind?: string;
+          user_id?: string;
+          version?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
+      accept_legal_consents: {
+        Args: {
+          p_age_18: boolean;
+          p_privacy_version: string;
+          p_sensitive_data: boolean;
+          p_terms_version: string;
+        };
+        Returns: undefined;
+      };
+      begin_data_export: { Args: Record<PropertyKey, never>; Returns: undefined };
       claim_push_outbox: {
         Args: Record<PropertyKey, never>;
         Returns: {

@@ -1,12 +1,15 @@
 import { createServerClient } from '@supabase/ssr';
 import { type NextRequest, NextResponse } from 'next/server';
 
+import { LEGAL_PATHS } from '@/config/legal';
 import { publicEnv } from '@/lib/env';
 
 const CALLBACK_PATH = '/auth/callback';
 const PUBLIC_PATHS = ['/sign-in', CALLBACK_PATH];
 /** Úvodná stránka je verejná; prihláseného presmeruje do aplikácie sama (`src/app/page.tsx`). */
 const LANDING_PATH = '/';
+/** Právne stránky vidí každý – prihlásený aj neprihlásený (Stripe review, odkazy z registrácie). */
+const OPEN_PATHS: string[] = [LANDING_PATH, ...Object.values(LEGAL_PATHS)];
 
 /** Obnoví Supabase session v cookies a chráni rozhranie aplikácie. */
 export async function proxy(request: NextRequest) {
@@ -45,7 +48,7 @@ export async function proxy(request: NextRequest) {
   const isSignedIn = !!data?.claims.sub;
   const isPublic = PUBLIC_PATHS.some((p) => pathname.startsWith(p));
 
-  if (!isSignedIn && !isPublic && pathname !== LANDING_PATH) {
+  if (!isSignedIn && !isPublic && !OPEN_PATHS.includes(pathname)) {
     return NextResponse.redirect(new URL('/sign-in', request.url));
   }
   if (isSignedIn && isPublic) {
@@ -57,6 +60,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // Vynechaj statické súbory, PWA súbory a webhooky.
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|icons/|manifest.webmanifest|serwist/|api/stripe/webhook).*)',
+    '/((?!_next/static|_next/image|favicon.ico|icons/|manifest.webmanifest|robots.txt|sitemap.xml|serwist/|api/stripe/webhook).*)',
   ],
 };

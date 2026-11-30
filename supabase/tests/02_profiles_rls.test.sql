@@ -6,6 +6,10 @@ insert into auth.users (id) values
   ('00000000-0000-0000-0000-00000000000a'), ('00000000-0000-0000-0000-00000000000b');
 insert into public.profiles (id, display_name, birth_date) values
   ('00000000-0000-0000-0000-00000000000b', 'B', '1990-01-01');
+-- Profil vznikne iba so súhlasmi (vek 18+ a čl. 9 GDPR) – viď 15_user_consents.
+insert into public.user_consents (user_id, kind, version) values
+  ('00000000-0000-0000-0000-00000000000a', 'age_18', '2026-12-01'),
+  ('00000000-0000-0000-0000-00000000000a', 'sensitive_data', '2026-12-01');
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000a"}', true);

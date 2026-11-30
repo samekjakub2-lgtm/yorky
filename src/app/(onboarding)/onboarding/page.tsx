@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { BrandMark } from '@/components/brand-mark';
 import { Button } from '@/components/button';
 import { signOut } from '@/features/auth/actions';
+import { LegalLinks } from '@/features/legal/legal-links';
 import { OnboardingView } from '@/features/profile/onboarding-view';
 import { hasMyProfile } from '@/features/profile/queries';
 import { getAuthUser } from '@/lib/supabase/server';
@@ -29,6 +30,7 @@ export default async function OnboardingPage() {
       <h1 className="text-3xl leading-tight font-extrabold tracking-tight">{t('title')}</h1>
       <p className="text-muted">{t('subtitle')}</p>
       <OnboardingView />
+      <LegalLinks className="text-muted" />
       <form action={signOut}>
         <Button type="submit" variant="secondary">
           {tProfile('signOut')}

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { AppNav } from '@/features/navigation/app-nav';
 import { UserIdProvider } from '@/features/auth/user-context';
+import { hasMyCurrentConsents } from '@/features/legal/queries';
 import { ActivityHeartbeat } from '@/features/presence/use-activity-heartbeat';
 import { hasMyProfile } from '@/features/profile/queries';
 import { getAuthUser } from '@/lib/supabase/server';
@@ -15,6 +16,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   if (!user.passwordSet) redirect('/set-password');
   // Bez profilu (prvé prihlásenie) najprv onboarding.
   if (!(await hasMyProfile())) redirect('/onboarding');
+  // Bez súhlasu k aktuálnym verziám VOP a zásad (vrátane čl. 9 GDPR) ďalej nepustíme.
+  if (!(await hasMyCurrentConsents())) redirect('/suhlas');
 
   return (
     <UserIdProvider userId={user.userId}>

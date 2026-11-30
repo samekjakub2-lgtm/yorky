@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { BrandMark } from '@/components/brand-mark';
 import { buttonClassName } from '@/components/button';
 import { CityIllustration } from '@/components/illustrations';
+import { LegalLinks } from '@/features/legal/legal-links';
 
 const FEATURES = [
   { key: 'distance', Icon: MapPin },
@@ -60,6 +61,7 @@ export async function LandingView() {
           ))}
         </ul>
         <p className="mt-2 text-xs text-white/50">{t('ageNotice')}</p>
+        <LegalLinks className="text-white/60" />
       </section>
     </main>
   );
