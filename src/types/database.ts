@@ -405,6 +405,7 @@ export type Database = {
           hide_online: boolean;
           id: string;
           is_incognito: boolean;
+          is_verified: boolean;
           last_active_at: string;
           locale: string;
           looking_for: string[];
@@ -415,6 +416,8 @@ export type Database = {
           status_preset: string | null;
           status_text: string | null;
           updated_at: string;
+          verified_at: string | null;
+          verified_photo_ids: string[] | null;
           weight_kg: number | null;
         };
         ComputedFields: never;
@@ -428,6 +431,7 @@ export type Database = {
           hide_online?: boolean;
           id: string;
           is_incognito?: boolean;
+          is_verified?: boolean;
           last_active_at?: string;
           locale?: string;
           looking_for?: string[];
@@ -438,6 +442,8 @@ export type Database = {
           status_preset?: string | null;
           status_text?: string | null;
           updated_at?: string;
+          verified_at?: string | null;
+          verified_photo_ids?: string[] | null;
           weight_kg?: number | null;
         };
         Update: {
@@ -450,6 +456,7 @@ export type Database = {
           hide_online?: boolean;
           id?: string;
           is_incognito?: boolean;
+          is_verified?: boolean;
           last_active_at?: string;
           locale?: string;
           looking_for?: string[];
@@ -460,6 +467,8 @@ export type Database = {
           status_preset?: string | null;
           status_text?: string | null;
           updated_at?: string;
+          verified_at?: string | null;
+          verified_photo_ids?: string[] | null;
           weight_kg?: number | null;
         };
         Relationships: [];
@@ -682,6 +691,54 @@ export type Database = {
         };
         Relationships: [];
       };
+      verification_requests: {
+        Row: {
+          created_at: string;
+          gesture_code: string;
+          id: string;
+          rejection_code: string | null;
+          rejection_reason: string | null;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          selfie_storage_path: string | null;
+          status: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          gesture_code: string;
+          id?: string;
+          rejection_code?: string | null;
+          rejection_reason?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          selfie_storage_path?: string | null;
+          status?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          gesture_code?: string;
+          id?: string;
+          rejection_code?: string | null;
+          rejection_reason?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          selfie_storage_path?: string | null;
+          status?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'verification_requests_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -696,6 +753,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      admin_approve_verification: { Args: { p_request_id: string }; Returns: string };
       admin_ban_user: {
         Args: { p_reason: string; p_report_id?: string; p_user_id: string };
         Returns: undefined;
@@ -705,6 +763,7 @@ export type Database = {
         Returns: undefined;
       };
       admin_clear_status: { Args: { p_reason: string; p_user_id: string }; Returns: undefined };
+      admin_count_pending_verifications: { Args: Record<PropertyKey, never>; Returns: number };
       admin_dashboard_stats: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -772,6 +831,20 @@ export type Database = {
           weight_kg: number;
         }[];
       };
+      admin_get_verification: {
+        Args: { p_request_id: string };
+        Returns: {
+          age: number;
+          created_at: string;
+          display_name: string;
+          gesture_code: string;
+          id: string;
+          photo_paths: string[];
+          selfie_storage_path: string;
+          status: string;
+          user_id: string;
+        }[];
+      };
       admin_grant_premium: {
         Args: { p_reason: string; p_until: string; p_user_id: string };
         Returns: undefined;
@@ -822,7 +895,27 @@ export type Database = {
           storage_path: string;
         }[];
       };
+      admin_list_verifications: {
+        Args: { p_limit?: number; p_offset?: number };
+        Returns: {
+          age: number;
+          created_at: string;
+          display_name: string;
+          gesture_code: string;
+          id: string;
+          photo_count: number;
+          user_id: string;
+        }[];
+      };
+      admin_reject_verification: {
+        Args: { p_code: string; p_reason?: string; p_request_id: string };
+        Returns: string;
+      };
       admin_revoke_premium: { Args: { p_reason: string; p_user_id: string }; Returns: undefined };
+      admin_revoke_verification: {
+        Args: { p_reason: string; p_user_id: string };
+        Returns: undefined;
+      };
       admin_search_users: {
         Args: { p_query: string };
         Returns: {
@@ -844,7 +937,19 @@ export type Database = {
         Returns: undefined;
       };
       admin_unban_user: { Args: { p_reason: string; p_user_id: string }; Returns: undefined };
+      admin_user_verification: {
+        Args: { p_user_id: string };
+        Returns: {
+          is_verified: boolean;
+          last_reviewed_at: string;
+          last_status: string;
+          pending_request_id: string;
+          verified_at: string;
+        }[];
+      };
       begin_data_export: { Args: Record<PropertyKey, never>; Returns: undefined };
+      begin_verification: { Args: Record<PropertyKey, never>; Returns: string };
+      cancel_verification: { Args: Record<PropertyKey, never>; Returns: undefined };
       claim_push_outbox: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -881,6 +986,7 @@ export type Database = {
           distance_bucket_km: number;
           id: string;
           is_online: boolean;
+          is_verified: boolean;
           looking_for: string[];
           orientation: string;
           primary_photo_path: string;
@@ -903,6 +1009,7 @@ export type Database = {
           height_cm: number;
           id: string;
           is_online: boolean;
+          is_verified: boolean;
           looking_for: string[];
           orientation: string;
           penis_length_cm: number;
@@ -1010,6 +1117,20 @@ export type Database = {
           role: string;
         }[];
       };
+      my_verification_status: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          challenge_gesture: string;
+          has_photos: boolean;
+          is_verified: boolean;
+          rejection_code: string;
+          rejection_reason: string;
+          request_created_at: string;
+          request_status: string;
+          reviewed_at: string;
+          verified_at: string;
+        }[];
+      };
       nearby_profiles: {
         Args: {
           p_age_max?: number;
@@ -1027,6 +1148,7 @@ export type Database = {
           distance_bucket_km: number;
           id: string;
           is_online: boolean;
+          is_verified: boolean;
           looking_for: string[];
           orientation: string;
           primary_photo_path: string;
@@ -1061,6 +1183,7 @@ export type Database = {
         Returns: string;
       };
       start_conversation: { Args: { p_other: string }; Returns: string };
+      submit_verification: { Args: { p_consent_version: string; p_path: string }; Returns: string };
       touch_activity: { Args: Record<PropertyKey, never>; Returns: undefined };
       unsend_message: { Args: { p_message_id: string }; Returns: undefined };
       update_my_location: { Args: { lat: number; lng: number }; Returns: undefined };
