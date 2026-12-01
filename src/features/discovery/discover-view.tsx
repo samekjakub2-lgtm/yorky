@@ -2,79 +2,44 @@
 
 import { SlidersHorizontal } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { Button } from '@/components/button';
 import { EmptyState } from '@/components/empty-state';
-import { PrivacyMapIllustration, QuietStreetIllustration } from '@/components/illustrations';
+import { QuietStreetIllustration } from '@/components/illustrations';
 import { PageHeader } from '@/components/page-header';
-import { useNearbyProfiles, useSyncLocation } from '@/features/discovery/api';
-import {
-  countActiveFilters,
-  type DiscoveryFilters,
-  EMPTY_FILTERS,
-} from '@/features/discovery/filters';
+import { useNearbyProfiles } from '@/features/discovery/api';
+import { countActiveFilters, EMPTY_FILTERS } from '@/features/discovery/filters';
+import { useDiscoveryFilters } from '@/features/discovery/filters-context';
 import { FiltersSheet } from '@/features/discovery/filters-sheet';
+import { LocationPrompt, useLocationGate } from '@/features/discovery/location-gate';
 import { ProfileTile } from '@/features/discovery/profile-tile';
 import { parseRole } from '@/features/profile/attributes';
 import { useSignedPhotoUrls } from '@/features/profile/api';
 import { StatusButton } from '@/features/status/status-button';
 import { useStatusLabel } from '@/features/status/status-label';
 
-type Permission = 'unknown' | 'prompt' | 'granted' | 'denied';
-
 export function DiscoverView() {
   const t = useTranslations('discovery');
   const statusLabel = useStatusLabel();
-  const [permission, setPermission] = useState<Permission>('unknown');
-  const syncLocation = useSyncLocation();
-  // Filtre iba v pamäti (nie v URL ani localStorage) – mohli by prezradiť preferencie.
-  const [filters, setFilters] = useState<DiscoveryFilters>(EMPTY_FILTERS);
+  const location = useLocationGate();
+  // Filtre zdieľané s Kartami, iba v pamäti (nie v URL ani localStorage).
+  const { filters, setFilters } = useDiscoveryFilters();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const activeFilters = countActiveFilters(filters);
-  const nearby = useNearbyProfiles(permission === 'granted' && syncLocation.isSuccess, filters);
+  const nearby = useNearbyProfiles(location.ready, filters);
   // Hlavné fotky všetkých dlaždíc jednou dávkovou požiadavkou na podpísané URL.
   const photoUrls = useSignedPhotoUrls(
     (nearby.data ?? []).flatMap((p) => (p.primary_photo_path ? [p.primary_photo_path] : [])),
   );
 
-  // Ak už je poloha povolená, rovno ju zosynchronizuj (bez ďalšej otázky).
-  useEffect(() => {
-    const state: Promise<PermissionState> =
-      'permissions' in navigator
-        ? navigator.permissions.query({ name: 'geolocation' }).then((status) => status.state)
-        : Promise.resolve('prompt');
-    void state.then((value) => setPermission(value));
-  }, []);
-
-  const { mutate: sync } = syncLocation;
-  useEffect(() => {
-    if (permission === 'granted') sync();
-  }, [permission, sync]);
-
-  const allowLocation = () => {
-    syncLocation.mutate(undefined, {
-      onSuccess: () => setPermission('granted'),
-      onError: (error) => {
-        if (error.message === 'denied') setPermission('denied');
-      },
-    });
-  };
-
-  if (permission !== 'granted') {
+  if (!location.granted) {
     return (
-      <section className="flex min-h-[70dvh] flex-col justify-center gap-4">
-        <PrivacyMapIllustration className="mb-2 w-full" />
-        <h1 className="text-2xl leading-tight font-extrabold tracking-tight">
-          {t('location.permissionTitle')}
-        </h1>
-        <p className="text-muted">
-          {permission === 'denied' ? t('location.denied') : t('location.permissionBody')}
-        </p>
-        <Button onClick={allowLocation} loading={syncLocation.isPending}>
-          {t('location.allow')}
-        </Button>
-      </section>
+      <LocationPrompt
+        denied={location.permission === 'denied'}
+        loading={location.isSyncing}
+        onAllow={location.allowLocation}
+      />
     );
   }
 

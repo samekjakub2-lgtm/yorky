@@ -44,7 +44,7 @@ src/
     (auth)/sign-in/         # prihlásenie e-mailovým OTP kódom
     (public)/               # verejný SEO obsah SK: sprievodca/[slug], mesta/[slug] (bez prihlásenia)
     cs/                     # česká úvodka + (content)/pruvodce/[slug], (content)/mesta/[slug]
-    (app)/                  # chránená časť: discover, likes, chat, profile (+ spodná navigácia)
+    (app)/                  # chránená časť: discover, swipe (Karty), likes, chat, profile (+ spodná navigácia)
     admin/                  # interná správa (404 pre ne-adminov, 2FA, bez odkazu z appky)
     api/stripe/webhook/     # Route Handler pre Stripe webhook (zatiaľ nie je)
     serwist/[path]/route.ts # zostaví a servuje /serwist/sw.js
@@ -56,7 +56,7 @@ src/
     <feature>/actions.ts    #   Server Actions ('use server', Zod) – všetky zápisy
     <feature>/api.ts        #   TanStack Query hooky – čítanie v klientovi
     <feature>/*-view.tsx    #   klientské UI danej obrazovky
-    auth/ discovery/ likes/ profile/ chat/ premium/ safety/ push/ admin/
+    auth/ discovery/ swipe/ likes/ profile/ chat/ premium/ safety/ push/ admin/
     seo/ guide/ cities/     #   verejný obsah: metadata, JSON-LD, cesty, Sprievodca, mestá
   lib/
     supabase/
@@ -199,6 +199,7 @@ Schéma je iba v `supabase/migrations/` (poradie podľa časovej pečiatky v ná
 | `private.user_locations`          | poloha zaokrúhlená na ~500 m                                                                                                                     | nikto z klientov, iba RPC                                                                                                                                        | RPC `update_my_location`                                                                                                    |
 | `private.rate_limits`             | počítadlá rate limitov                                                                                                                           | nikto z klientov                                                                                                                                                 | `private.check_rate_limit`                                                                                                  |
 | `public.likes`                    | like `liker_id → likee_id`                                                                                                                       | odoslané vlastník; prijaté iba s prémiom                                                                                                                         | iba RPC `like_profile`; unlike = `DELETE` vlastného                                                                         |
+| `public.profile_passes`           | preskočený profil (swipe vľavo) na 30 dní, expirované maže pg_cron                                                                               | vlastník; karty iných iba cez RPC `get_swipe_deck` / `rewind_last_swipe` (Prémium)                                                                               | iba RPC `record_swipe`; delete vlastník, `reset_passes`                                                                     |
 | `public.matches`                  | vzájomný like (`user_a < user_b`)                                                                                                                | účastníci bez bloku                                                                                                                                              | iba server (`like_profile`, triggery pri unlike/bloku)                                                                      |
 | `public.conversations`            | 1:1 konverzácia (`user_a < user_b`), chat je otvorený aj bez matchu                                                                              | účastníci bez bloku; zoznam s menom druhej strany cez RPC `list_conversations`                                                                                   | iba RPC `start_conversation`                                                                                                |
 | `public.messages`                 | správy v konverzácii – text alebo fotka (`photo_path` v privátnom buckete `chat-photos`, cesta `<conversation_id>/<sender_id>/<uuid>.jpg`)       | účastníci konverzácie bez bloku (stránkovanie po 50 cez kurzor `(created_at, id)`); súbory fotiek iba účastníci cez Storage politiku                             | odosielateľ v mene seba (fotka: max. 30/hod, súbor musí existovať); príjemca mení iba `read_at`                             |

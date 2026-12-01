@@ -11,6 +11,7 @@ export const SUSPENDED_PATH = '/ucet-pozastaveny';
  */
 export const SIGN_IN_REQUIRED_PREFIXES = [
   '/discover',
+  '/swipe',
   '/likes',
   '/chat',
   '/profile',

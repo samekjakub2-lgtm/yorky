@@ -167,6 +167,7 @@
     },
     "tabs": {
       "discovery": "Objevovat",
+      "swipe": "Karty",
       "likes": "Lajky",
       "chat": "Zprávy",
       "profile": "Profil",
@@ -233,6 +234,40 @@
     "statusLabel": "Status:",
     "verified": "Ověřený profil",
     "verifiedInfo": "Moderátor Yorky ověřil, že fotky v profilu patří tomuto člověku (selfie s náhodným gestem). I tak buď při setkání opatrný."
+  },
+  "swipe": {
+    "title": "Karty",
+    "like": "Líbí se mi",
+    "pass": "Přeskočit",
+    "message": "Napsat zprávu",
+    "rewind": "Vrátit poslední přeskočený profil",
+    "rewindLocked": "Vrátit zpět – součást Prémia",
+    "stampLike": "Líbí se mi",
+    "stampPass": "Přeskočit",
+    "openDetail": "Zobrazit celý profil uživatele {name}",
+    "photoPosition": "Fotka {current} z {total}",
+    "announceLike": "{name} se ti líbí.",
+    "announcePass": "{name} přeskočen.",
+    "keyboardHint": "Na klávesnici: šipka vlevo přeskočí, šipka vpravo označí Líbí se mi, šipka nahoru otevře celý profil.",
+    "nothingToRewind": "Za posledních 24 hodin jsi nikoho nepřeskočil.",
+    "rewindUnavailable": "Tento profil už není dostupný.",
+    "premium": {
+      "title": "Zpět je součástí Prémia",
+      "body": "S Prémiem vrátíš naposledy přeskočený profil z posledních 24 hodin.",
+      "ok": "Rozumím"
+    },
+    "match": {
+      "title": "Máte match!",
+      "body": "Ty a {name} jste se navzájem lajkli.",
+      "message": "Napsat zprávu",
+      "continue": "Pokračovat ve swipování"
+    },
+    "empty": {
+      "title": "Prošel jsi všechny v okolí",
+      "body": "Uprav filtry nebo si znovu prohlédni profily, které jsi přeskočil.",
+      "editFilters": "Upravit filtry",
+      "showPassed": "Zobrazit přeskočené profily znovu"
+    }
   },
   "likes": {
     "title": "Lajky",
@@ -530,7 +565,7 @@
     },
     "export": {
       "fileName": "yorky-moje-data",
-      "readme": "Export osobních údajů z aplikace Yorky (čl. 15 a 20 GDPR)\n\nVytvořen: {date}\n\ndata.json – údaje z tvého účtu ve strojově čitelném formátu JSON: účet, profil, souhlasy, lajky, shody, blokování, nahlášení, předplatné a konverzace se zprávami.\nphotos/profile – tvoje profilové fotky.\nphotos/chat – fotky, které jsi poslal v chatu. Fotky od jiných lidí export neobsahuje.\n\nPřesnou polohu neukládáme. Server drží pouze polohu zaokrouhlenou na přibližně 500 m a nikomu ji nevydává.\nLidi, se kterými sis psal, uvádíme pouze jménem, které měli v profilu.\n\nSoubor obsahuje citlivé údaje. Ulož ho na bezpečné místo a nikomu ho neposílej.\n\nDotazy: {supportEmail}"
+      "readme": "Export osobních údajů z aplikace Yorky (čl. 15 a 20 GDPR)\n\nVytvořen: {date}\n\ndata.json – údaje z tvého účtu ve strojově čitelném formátu JSON: účet, profil, souhlasy, lajky, přeskočené profily (jen čas), shody, blokování, nahlášení, předplatné a konverzace se zprávami.\nphotos/profile – tvoje profilové fotky.\nphotos/chat – fotky, které jsi poslal v chatu. Fotky od jiných lidí export neobsahuje.\n\nPřesnou polohu neukládáme. Server drží pouze polohu zaokrouhlenou na přibližně 500 m a nikomu ji nevydává.\nLidi, se kterými sis psal, uvádíme pouze jménem, které měli v profilu.\n\nSoubor obsahuje citlivé údaje. Ulož ho na bezpečné místo a nikomu ho neposílej.\n\nDotazy: {supportEmail}"
     }
   },
   "legalTerms": {
@@ -694,6 +729,7 @@
           "li10": "<b>Technické záznamy</b> – IP adresa a čas požadavku v lozích poskytovatelů hostingu, počítadla limitů proti zneužití. Účel: bezpečnost a ochrana před útoky. Základ: oprávněný zájem. Do našich logů nikdy nezapisujeme polohu, obsah zpráv, jména, e-maily ani fotky.",
           "li11": "<b>Status „Právě teď“, mrknutí a návštěvy profilu</b> – krátký status, který si sám nastavíš (zmizí po 2 nebo 4 hodinách), mrknutí (kdo, komu, typ, kdy) a záznam, že jsi otevřel cizí profil (kdo, koho, kdy; nejvýše jeden záznam za 6 hodin). Pokud máš zapnuté inkognito, návštěva se vůbec nezaznamená. Kdo si prohlédl tvůj profil, vidí jménem pouze uživatel s Prémiem; ostatní jen počet. Základ: plnění smlouvy.",
           "li12": "<b>Ověření profilu (dobrovolné)</b> – selfie s náhodně přiděleným gestem, gesto, stav žádosti a případný důvod zamítnutí. Účel: ověřit, že fotky v profilu patří tobě, a zobrazit odznak „Ověřený“. Selfie porovnává pouze člověk (moderátor) s tvými profilovými fotkami – nepoužíváme automatické rozpoznávání obličeje ani biometrické šablony. Selfie se nikdy nezveřejní, je v odděleném úložišti, ke kterému nemá přístup žádný uživatel, a moderátor ji vidí jen přes odkaz platný 60 sekund. Základ: tvůj výslovný souhlas (čl. 6 odst. 1 písm. a a čl. 9 odst. 2 písm. a GDPR), který odvoláš zrušením žádosti.",
+          "li13": "<b>Přeskočené profily (Karty)</b> – koho jsi v Kartách přeskočil a kdy, aby se ti stejný profil hned neukazoval znovu. Nikdo jiný to nevidí. Záznam platí 30 dní, pak ho natrvalo smažeme; dříve ho smažeš tlačítkem „Zobrazit přeskočené profily znovu“. Základ: plnění smlouvy.",
           "p1": "Neprofilujeme tě pro reklamu, nepoužíváme analytické ani reklamní nástroje třetích stran a údaje nikomu neprodáváme. Nepřijímáme o tobě automatizovaná rozhodnutí s právními účinky."
         }
       },
@@ -729,12 +765,13 @@
         "title": "6. Jak dlouho údaje uchováváme",
         "items": {
           "li1": "Údaje účtu, profilu, zprávy a fotky uchováváme, dokud máš účet.",
-          "li2": "<b>Smazání účtu</b> jedním tlačítkem v Profilu okamžitě a natrvalo smaže účet, profil, polohu, fotky, lajky, mrknutí, návštěvy profilů, status, shody, souhlasy, soukromá alba, žádosti o ověření včetně selfie i konverzace (včetně fotek obou stran v nich) a zruší předplatné ve Stripe. Ze záloh databáze zmizí v rámci jejich běžné rotace.",
+          "li2": "<b>Smazání účtu</b> jedním tlačítkem v Profilu okamžitě a natrvalo smaže účet, profil, polohu, fotky, lajky, přeskočené profily, mrknutí, návštěvy profilů, status, shody, souhlasy, soukromá alba, žádosti o ověření včetně selfie i konverzace (včetně fotek obou stran v nich) a zruší předplatné ve Stripe. Ze záloh databáze zmizí v rámci jejich běžné rotace.",
           "li3": "Účetní doklady o platbách uchováváme po dobu, kterou vyžadují účetní a daňové předpisy (zpravidla 10 let).",
           "li4": "Technické logy poskytovatelů se mažou automaticky po krátké době.",
           "li5": "<b>Zablokovaný účet:</b> aby si zablokovaný člověk nemohl založit nový účet, uchováváme jen otisk jeho e-mailu (HMAC-SHA-256 s tajným klíčem, ze kterého nelze e-mail zpětně zjistit) nejvýše 5 let; při odblokování ho hned smažeme. Auditní záznamy moderace uchováváme 3 roky; po smazání účtu v nich zůstává jen identifikátor, který už nikam nevede, a anonymní kategorie.",
           "li6": "<b>Status, mrknutí a návštěvy:</b> status se skryje hned po uplynutí času a smaže nejpozději do 24 hodin, mrknutí mažeme po 30 dnech a záznamy o návštěvách profilu po 7 dnech.",
-          "li7": "<b>Ověření profilu:</b> selfie smažeme okamžitě po schválení nebo zamítnutí, při zrušení žádosti a nejpozději po 14 dnech, pokud ji nestihneme posoudit; neodeslanou selfie do 1 hodiny. Záznam o výsledku (gesto, stav, důvod) uchováváme 12 měsíců, rozhodnutí moderátora je v audit logu."
+          "li7": "<b>Ověření profilu:</b> selfie smažeme okamžitě po schválení nebo zamítnutí, při zrušení žádosti a nejpozději po 14 dnech, pokud ji nestihneme posoudit; neodeslanou selfie do 1 hodiny. Záznam o výsledku (gesto, stav, důvod) uchováváme 12 měsíců, rozhodnutí moderátora je v audit logu.",
+          "li8": "<b>Přeskočené profily:</b> záznam o přeskočení profilu v Kartách mažeme po 30 dnech."
         }
       },
       "storage": {

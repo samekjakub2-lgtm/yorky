@@ -43,6 +43,8 @@ export type ExportSource = {
   profilePhotos: ExportPhoto[];
   consents: { kind: string; version: string; created_at: string }[];
   likesSent: { created_at: string }[];
+  /** Preskočené profily v Kartách – iba čas, bez ID druhej strany (údaj o tretej osobe). */
+  profilePasses?: { created_at: string; expires_at: string }[];
   matches: { display_name: string; matched_at: string }[];
   blocks: { created_at: string }[];
   reports: { reason: string; details: string | null; created_at: string; status: string }[];
@@ -159,6 +161,7 @@ export function assembleExport(source: ExportSource): { json: unknown; files: Ex
     },
     consents: source.consents,
     likes_sent: source.likesSent,
+    profile_passes: source.profilePasses ?? [],
     matches: source.matches.map((m) => ({ with: m.display_name, matched_at: m.matched_at })),
     blocks: source.blocks,
     reports_sent: source.reports,
