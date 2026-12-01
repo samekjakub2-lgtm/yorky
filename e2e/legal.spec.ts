@@ -35,7 +35,7 @@ test.describe('právne stránky bez prihlásenia', () => {
     await expect(page.getByRole('link', { name: 'Podmienkami používania' })).toBeVisible();
   });
 
-  test('robots.txt povoľuje iba právne stránky', async ({ request }) => {
+  test('robots.txt povoľuje právne stránky', async ({ request }) => {
     const body = await (await request.get('/robots.txt')).text();
     expect(body).toContain('Allow: /podmienky');
     expect(body).toContain('Disallow: /');

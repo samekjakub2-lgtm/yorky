@@ -7,6 +7,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import { Providers } from '@/app/providers';
+import { SITE_URL } from '@/config/legal';
 
 // Písmo sa pri builde stiahne a servuje z vlastnej domény – prehliadač nevolá Google.
 const jakarta = Plus_Jakarta_Sans({
@@ -18,12 +19,14 @@ const jakarta = Plus_Jakarta_Sans({
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('meta');
   return {
+    metadataBase: new URL(SITE_URL),
     title: t('title'),
     description: t('description'),
     applicationName: t('title'),
     appleWebApp: { capable: true, title: t('title'), statusBarStyle: 'black-translucent' },
     formatDetection: { telephone: false },
     icons: { apple: '/icons/apple-touch-icon.png' },
+    // Predvolene sa neindexuje nič; verejné stránky to prepíšu (features/seo/metadata.ts).
     robots: { index: false, follow: false },
   };
 }

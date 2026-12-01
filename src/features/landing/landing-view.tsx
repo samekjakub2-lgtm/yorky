@@ -1,11 +1,14 @@
 import { BellOff, MapPin, Trash2 } from 'lucide-react';
 import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 
 import { BrandMark } from '@/components/brand-mark';
 import { buttonClassName } from '@/components/button';
 import { CityIllustration } from '@/components/illustrations';
 import { LegalLinks } from '@/features/legal/legal-links';
+import { JsonLd, webApplicationJsonLd } from '@/features/seo/json-ld';
+import { ContentLinks } from '@/features/seo/content-links';
+import { HOME_PATHS } from '@/features/seo/paths';
 
 const FEATURES = [
   { key: 'distance', Icon: MapPin },
@@ -16,6 +19,7 @@ const FEATURES = [
 /** Úvodná stránka pre neprihlásených – slogan, výzva na registráciu a sľub súkromia. */
 export async function LandingView() {
   const t = await getTranslations('landing');
+  const locale = await getLocale();
   return (
     <main className="bg-night mx-auto flex min-h-dvh max-w-md flex-col text-white">
       <section className="flex flex-col">
@@ -61,8 +65,16 @@ export async function LandingView() {
           ))}
         </ul>
         <p className="mt-2 text-xs text-white/50">{t('ageNotice')}</p>
+        <ContentLinks locale={locale} className="text-white/60" />
         <LegalLinks className="text-white/60" />
       </section>
+      <JsonLd
+        data={webApplicationJsonLd({
+          locale,
+          path: HOME_PATHS[locale],
+          description: t('metaDescription'),
+        })}
+      />
     </main>
   );
 }

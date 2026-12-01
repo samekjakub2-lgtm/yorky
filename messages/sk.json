@@ -445,7 +445,10 @@
         "text": "Naozaj zmizne všetko – fotky, správy aj predplatné."
       }
     },
-    "ageNotice": "Aplikácia je určená iba pre osoby staršie ako 18 rokov."
+    "ageNotice": "Aplikácia je určená iba pre osoby staršie ako 18 rokov.",
+    "metaTitle": "Yorky – zoznamka pre gay, bi a queer mužov na Slovensku",
+    "metaDescription": "Diskrétna zoznamka pre gay, bi a queer mužov na Slovensku a v Česku. Ľudia v okolí bez presnej polohy, neutrálna ikona, fotky bez EXIF, bez reklám.",
+    "exploreLabel": "Sprievodca a mestá"
   },
   "attributes": {
     "role": {
@@ -1065,5 +1068,61 @@
     "emptyTitle": "Zatiaľ žiadne návštevy",
     "empty": "Za posledných 7 dní si tvoj profil nikto nepozrel.",
     "retention": "Zobrazujeme návštevy za posledných 7 dní; staršie sa natrvalo mažú. Ľudia v inkognite sa tu neobjavia."
+  },
+  "seo": {
+    "home": "Späť na úvod",
+    "guide": "Sprievodca",
+    "cities": "Mestá",
+    "contentNav": "Sprievodca a mestá",
+    "breadcrumb": "Kde sa nachádzaš",
+    "otherLanguage": "Číst česky",
+    "ogImageAlt": "Yorky – zoznamka pre gay, bi a queer mužov"
+  },
+  "guide": {
+    "metaTitle": "Sprievodca: coming out, bezpečnosť a zoznamovanie",
+    "metaDescription": "Praktické články pre gay, bi a queer mužov: coming out vlastným tempom, bezpečné stretnutia, súkromie fotiek a polohy a profil, na ktorý ľudia odpíšu.",
+    "title": "Sprievodca",
+    "intro": "Poctivé texty o veciach, ktoré pri zoznamovaní naozaj riešime – bez kázania a bez reklamy.",
+    "categories": {
+      "comingOut": {
+        "title": "Coming out & Sebaprijatie",
+        "text": "Kedy, komu a ako – a prečo je v poriadku, ak zatiaľ nikomu."
+      },
+      "safety": {
+        "title": "Súkromie & Bezpečnosť",
+        "text": "Čo o tebe prezrádza telefón a ako sa stretnúť bez zbytočného rizika."
+      },
+      "dating": {
+        "title": "Zoznamovanie v praxi",
+        "text": "Profil, prvá správa a výber aplikácie, ktorá ti sedí."
+      }
+    },
+    "readingTime": "{minutes, plural, one {# minúta čítania} few {# minúty čítania} other {# minút čítania}}",
+    "updated": "Aktualizované {date}",
+    "related": "Mohlo by ťa zaujímať",
+    "allArticles": "Všetky články",
+    "comingSoon": "Ďalšie články pripravujeme.",
+    "cta": {
+      "title": "Zoznamka, ktorá ťa neprezradí",
+      "text": "Yorky je zoznamka pre gay, bi a queer mužov zo Slovenska a Česka.",
+      "pointIcon": "Neutrálna ikona na ploche, bez dúhy a bez nápisu.",
+      "pointExif": "Fotky bez EXIF údajov a nikto nevidí tvoju presnú polohu.",
+      "pointAds": "Bez reklám a bez predaja dát.",
+      "button": "Vytvoriť účet zadarmo"
+    }
+  },
+  "cities": {
+    "breadcrumb": "Mestá",
+    "gridTitle": "Ako funguje mriežka okolia",
+    "gridText": "Yorky nikdy nepošle tvoju presnú polohu iným ľuďom. Server ju uloží zaokrúhlenú na mriežku s okami zhruba 500 × 500 metrov a vzdialenosť vypočíta sám. Ostatní uvidia iba pásmo: menej ako 1 km, potom po kilometroch do 10 km a ďalej po 5 km. Z takých údajov sa tvoja adresa nedá dopočítať ani opakovaným meraním.",
+    "bandsLabel": "Takto vyzerá vzdialenosť v aplikácii",
+    "bandNear": "< 1 km",
+    "band": "{km} km",
+    "hideDistance": "Ak nechceš, aby niekto videl ani to, vzdialenosť si v nastaveniach úplne skryješ.",
+    "faqTitle": "Časté otázky",
+    "cta": "Pozrieť ľudí v okolí",
+    "ctaNote": "Registrácia je zadarmo. Polohu zistíme až v aplikácii a iba s tvojím povolením.",
+    "nearby": "Ďalšie mestá",
+    "readAlso": "Na čítanie"
   }
 }

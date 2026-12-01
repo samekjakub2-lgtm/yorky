@@ -42,6 +42,8 @@ nedobrovoľnému outingu, vydieraniu alebo fyzickému ohrozeniu. Preto:
 src/
   app/
     (auth)/sign-in/         # prihlásenie e-mailovým OTP kódom
+    (public)/               # verejný SEO obsah SK: sprievodca/[slug], mesta/[slug] (bez prihlásenia)
+    cs/                     # česká úvodka + (content)/pruvodce/[slug], (content)/mesta/[slug]
     (app)/                  # chránená časť: discover, likes, chat, profile (+ spodná navigácia)
     admin/                  # interná správa (404 pre ne-adminov, 2FA, bez odkazu z appky)
     api/stripe/webhook/     # Route Handler pre Stripe webhook (zatiaľ nie je)
@@ -55,6 +57,7 @@ src/
     <feature>/api.ts        #   TanStack Query hooky – čítanie v klientovi
     <feature>/*-view.tsx    #   klientské UI danej obrazovky
     auth/ discovery/ likes/ profile/ chat/ premium/ safety/ push/ admin/
+    seo/ guide/ cities/     #   verejný obsah: metadata, JSON-LD, cesty, Sprievodca, mestá
   lib/
     supabase/
       client.ts             # prehliadačový klient (publishable key)
@@ -69,6 +72,9 @@ src/
   types/database.ts         # GENEROVANÉ: `npm run db:types`
 messages/
   sk.json  cs.json          # preklady (namespace = kľúč na najvyššej úrovni)
+content/
+  guide/{sk,cs}/*.ts        # články Sprievodcu (Markdown v TS), zoznam v guide/index.ts
+  cities/*.ts               # stránky miest (SK + CZ text v jednom súbore), zoznam v cities/index.ts
 public/icons/               # ikony PWA
 supabase/
   migrations/               # SQL migrácie – jediný zdroj pravdy pre schému
@@ -150,6 +156,8 @@ s polohou – stráži to `supabase/tests/01_location_privacy.test.sql`.
 - Platí aj pre `<title>`, metadata, manifest, e-maily, texty notifikácií a chybové hlášky.
 - Množné čísla cez ICU syntax (`{count, plural, one {…} few {…} other {…}}`) – SK aj CZ majú tvar pre 2–4.
 - Jazyk: cookie → `Accept-Language` → fallback `sk`. URL bez jazykového prefixu.
+  **Výnimka – verejný SEO obsah:** jazyk určuje URL (SK bez prefixu, CZ pod `/cs`), proxy nastaví
+  hlavičku `x-yorky-locale` (`src/features/seo/paths.ts`) a `src/i18n/request.ts` ju uprednostní pred cookie.
 - Dátumy a čísla cez formátovače `next-intl` podľa aktívneho jazyka.
 
 ### 4. Žiadne tajné kľúče v repe
@@ -243,6 +251,20 @@ Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
 - Po každej migrácii pregeneruj typy (`npm run db:types` lokálne s Dockerom; na vetve ich vygeneruje
   a commitne workflow `DB types`, CI na PR kontroluje, že sedia). `src/types/database.ts` needituj ručne.
 - DB testy: `npm run test:db` (Docker) alebo `npm run test:db:local`; CI ich spúšťa na každom PR.
+
+## Verejný SEO obsah (Sprievodca, mestá)
+
+- Indexuje sa iba `/`, `/cs`, `/sprievodca/*`, `/cs/pruvodce/*`, `/mesta/*`, `/cs/mesta/*` a právne stránky
+  (`isIndexable` v `src/lib/route-access.ts`); každá taká stránka volá `seoMetadata()` (canonical, hreflang, OG).
+- robots.txt je allowlist + `Disallow: /` – **nikdy v ňom nemenuj `/admin`** (prezradil by skrytý panel).
+- Stránky Sprievodcu a miest nevolajú Supabase, nečítajú session a neukazujú dáta používateľov; CTA vedie na `/sign-in?mode=register`.
+- JSON-LD cez `<JsonLd>` (`src/features/seo/json-ld.tsx`, escapuje `<`); FAQPage musí zodpovedať FAQ na stránke.
+- Nový článok: súbor v `content/guide/sk/` aj `content/guide/cs/` + záznam v `content/guide/index.ts`
+  (600–900 slov, odkazy iba v rovnakom jazyku). Nové mesto: súbor v `content/cities/` + `index.ts`.
+  Testy `guide-content` a `cities-content` strážia párovanie, dĺžky a že texty miest nie sú copy-paste.
+- Obsah: žiadne vymyslené štatistiky, počty používateľov ani mená konkrétnych barov a klubov; tvrdenia o Yorky
+  musia zodpovedať architektúre (mriežka ~500 m, pásma, EXIF, inkognito…).
+- Zdieľaný obrázok `public/og/yorky.jpg` (1200×630, bez fotiek ľudí).
 
 ## Právne a GDPR
 
