@@ -24,7 +24,9 @@ async function loadMessages(supabase: Client, conversationId: string) {
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await supabase
       .from('messages')
-      .select('sender_id, body, photo_path, album_id, album_revoked_at, created_at, read_at')
+      .select(
+        'sender_id, body, photo_path, album_id, album_revoked_at, view_once, deleted_at, created_at, read_at',
+      )
       .eq('conversation_id', conversationId)
       .order('created_at', { ascending: true })
       .order('id', { ascending: true })

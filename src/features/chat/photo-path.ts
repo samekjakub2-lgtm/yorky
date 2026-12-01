@@ -10,10 +10,23 @@ export const CHAT_PHOTO_MAX_INPUT_BYTES = 25 * 1024 * 1024;
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const PATH_RE = new RegExp(`^(${UUID})/(${UUID})/${UUID}\\.jpg$`);
+const ONCE_PATH_RE = new RegExp(`^(${UUID})/(${UUID})/once/${UUID}\\.jpg$`);
 
-/** Cesta súboru: "<conversation_id>/<sender_id>/<uuid>.jpg" (rovnako overuje DB aj Storage). */
-export function chatPhotoPath(conversationId: string, senderId: string, fileId: string): string {
-  return `${conversationId}/${senderId}/${fileId}.jpg`;
+/** Jednorazová fotka (Prémium) žije iba krátko: URL na 10 s, prehliadač ju nesmie cachovať. */
+export const VIEW_ONCE_URL_TTL_SECONDS = 10;
+export const VIEW_ONCE_SECONDS = 10;
+
+/**
+ * Cesta súboru: "<conversation_id>/<sender_id>/<uuid>.jpg", jednorazová fotka v podpriečinku
+ * "once/" (rovnako overuje DB aj Storage).
+ */
+export function chatPhotoPath(
+  conversationId: string,
+  senderId: string,
+  fileId: string,
+  viewOnce = false,
+): string {
+  return `${conversationId}/${senderId}/${viewOnce ? 'once/' : ''}${fileId}.jpg`;
 }
 
 /** Patrí cesta danej konverzácii a odosielateľovi? */
@@ -21,7 +34,8 @@ export function isChatPhotoPathFor(
   path: string,
   conversationId: string,
   senderId: string,
+  viewOnce = false,
 ): boolean {
-  const match = PATH_RE.exec(path);
+  const match = (viewOnce ? ONCE_PATH_RE : PATH_RE).exec(path);
   return match !== null && match[1] === conversationId && match[2] === senderId;
 }

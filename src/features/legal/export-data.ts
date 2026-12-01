@@ -14,6 +14,8 @@ export type ExportMessageRow = {
   photo_path: string | null;
   album_id?: string | null;
   album_revoked_at?: string | null;
+  view_once?: boolean;
+  deleted_at?: string | null;
   created_at: string;
   read_at: string | null;
 };
@@ -101,6 +103,8 @@ export function assembleExport(source: ExportSource): { json: unknown; files: Ex
         from: fromMe ? 'me' : 'them',
         text: m.body,
         photo,
+        ...(m.view_once ? { view_once: true } : {}),
+        ...(m.deleted_at ? { deleted_for_both_at: m.deleted_at } : {}),
         ...(m.album_id || m.album_revoked_at
           ? { private_album_card: { access_revoked: Boolean(m.album_revoked_at || !m.album_id) } }
           : {}),

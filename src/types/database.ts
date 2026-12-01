@@ -198,10 +198,13 @@ export type Database = {
           body: string | null;
           conversation_id: string;
           created_at: string;
+          deleted_at: string | null;
           id: string;
           photo_path: string | null;
           read_at: string | null;
           sender_id: string;
+          view_once: boolean;
+          view_once_opened_at: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -211,10 +214,13 @@ export type Database = {
           body?: string | null;
           conversation_id: string;
           created_at?: string;
+          deleted_at?: string | null;
           id?: string;
           photo_path?: string | null;
           read_at?: string | null;
           sender_id: string;
+          view_once?: boolean;
+          view_once_opened_at?: string | null;
         };
         Update: {
           album_expires_at?: string | null;
@@ -223,10 +229,13 @@ export type Database = {
           body?: string | null;
           conversation_id?: string;
           created_at?: string;
+          deleted_at?: string | null;
           id?: string;
           photo_path?: string | null;
           read_at?: string | null;
           sender_id?: string;
+          view_once?: boolean;
+          view_once_opened_at?: string | null;
         };
         Relationships: [
           {
@@ -846,6 +855,10 @@ export type Database = {
           type: string;
         }[];
       };
+      claim_storage_purge: {
+        Args: { p_limit?: number };
+        Returns: { bucket: string; id: number; path: string }[];
+      };
       clear_my_status: { Args: Record<PropertyKey, never>; Returns: undefined };
       discover_nearby: {
         Args: {
@@ -873,6 +886,8 @@ export type Database = {
         }[];
       };
       export_my_engagement: { Args: Record<PropertyKey, never>; Returns: Json };
+      finish_storage_purge: { Args: { p_ids: number[] }; Returns: undefined };
+      finish_view_once: { Args: { p_message_id: string }; Returns: undefined };
       get_profile: {
         Args: { p_user_id: string };
         Returns: {
@@ -1016,6 +1031,7 @@ export type Database = {
           status_text: string;
         }[];
       };
+      open_view_once: { Args: { p_message_id: string }; Returns: string };
       profile_views_summary: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1042,6 +1058,7 @@ export type Database = {
       };
       start_conversation: { Args: { p_other: string }; Returns: string };
       touch_activity: { Args: Record<PropertyKey, never>; Returns: undefined };
+      unsend_message: { Args: { p_message_id: string }; Returns: undefined };
       update_my_location: { Args: { lat: number; lng: number }; Returns: undefined };
     };
     Enums: {

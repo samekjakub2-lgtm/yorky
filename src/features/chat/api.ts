@@ -4,10 +4,12 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { useEffect } from 'react';
 
 import {
+  type ChatError,
   markConversationRead,
   sendMessage,
   sendPhotoMessage,
   startConversation,
+  unsendMessage,
 } from '@/features/chat/actions';
 import {
   type ChatMessage,
@@ -190,28 +192,56 @@ export function useSendMessage(conversationId: string) {
   });
 }
 
-export type SendPhotoError = 'rateLimited' | 'failed';
+export type SendPhotoError = 'rateLimited' | 'premiumRequired' | 'failed';
 
 /**
  * Odošle už prekódovanú fotku (bez EXIF): upload do privátneho bucketu, potom správa.
+ * Jednorazová fotka (Prémium) ide do podpriečinka once/ a prehliadač ju nesmie cachovať.
  * Ak sa správu nepodarí uložiť, nahraný súbor sa hneď zmaže.
  */
 export function useSendPhoto(conversationId: string, userId: string) {
   const append = useAppendSentMessage(conversationId);
-  return useMutation<ChatMessage, Error & { code?: SendPhotoError }, Blob>({
-    mutationFn: async (clean: Blob) => {
+  return useMutation<
+    ChatMessage,
+    Error & { code?: SendPhotoError },
+    { clean: Blob; viewOnce: boolean }
+  >({
+    mutationFn: async ({ clean, viewOnce }) => {
       const supabase = createClient();
-      const path = chatPhotoPath(conversationId, userId, crypto.randomUUID());
+      const path = chatPhotoPath(conversationId, userId, crypto.randomUUID(), viewOnce);
       const { error: uploadError } = await supabase.storage
         .from(CHAT_PHOTOS_BUCKET)
-        .upload(path, clean, { contentType: 'image/jpeg', upsert: false });
-      if (uploadError) throw sendPhotoError('failed');
+        .upload(path, clean, {
+          contentType: 'image/jpeg',
+          upsert: false,
+          ...(viewOnce ? { cacheControl: '0' } : {}),
+        });
+      if (uploadError) throw sendPhotoError(viewOnce ? 'premiumRequired' : 'failed');
 
-      const result = await sendPhotoMessage({ conversationId, photoPath: path });
+      const result = await sendPhotoMessage({ conversationId, photoPath: path, viewOnce });
       if (!result.ok) {
         await supabase.storage.from(CHAT_PHOTOS_BUCKET).remove([path]);
-        throw sendPhotoError(result.error === 'rate_limited' ? 'rateLimited' : 'failed');
+        throw sendPhotoError(
+          result.error === 'rate_limited'
+            ? 'rateLimited'
+            : result.error === 'premium_required'
+              ? 'premiumRequired'
+              : 'failed',
+        );
       }
+      return result.data;
+    },
+    onSuccess: append,
+  });
+}
+
+/** Unsend (Prémium) – neutrálny záznam vloží do cache hneď, druhej strane príde cez Realtime. */
+export function useUnsendMessage(conversationId: string) {
+  const append = useAppendSentMessage(conversationId);
+  return useMutation<ChatMessage, Error & { code?: ChatError }, string>({
+    mutationFn: async (messageId) => {
+      const result = await unsendMessage(messageId);
+      if (!result.ok) throw Object.assign(new Error(result.error), { code: result.error });
       return result.data;
     },
     onSuccess: append,
