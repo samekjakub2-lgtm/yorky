@@ -1,6 +1,6 @@
 // Úplné zmazanie účtu – spoločné pre delete-account (používateľ sám) a admin-delete-user
 // (admin pri bane s okamžitým zmazaním dát): Stripe zákazník (zruší predplatné), chatové
-// fotky OBOCH strán každej konverzácie, profilové fotky, súkromné albumy a auth.users (zvyšok – profil,
+// fotky OBOCH strán každej konverzácie (aj jednorazové v once/), profilové fotky, súkromné albumy a auth.users (zvyšok – profil,
 // poloha, správy, lajky, nahlásenia, push odbery… – zmaže ON DELETE CASCADE).
 //
 // Secrets: STRIPE_SECRET_KEY (voliteľné – bez neho sa krok Stripe preskočí, ak účet nemá zákazníka).
@@ -14,12 +14,21 @@ type AdminClient = ReturnType<typeof createAdminClient>;
 
 export type DeleteUserResult = { ok: true } | { ok: false; error: string; status: number };
 
-/** Zmaže všetky súbory v priečinku (po dávkach po 100). false = chyba. */
+/**
+ * Zmaže všetky súbory v priečinku vrátane podpriečinkov (po dávkach po 100). Storage `list`
+ * nie je rekurzívny: podpriečinok (napr. once/ s jednorazovými fotkami) má `id` null.
+ * false = chyba.
+ */
 async function emptyFolder(admin: AdminClient, bucket: string, folder: string): Promise<boolean> {
   for (;;) {
-    const { data: files, error } = await admin.storage.from(bucket).list(folder, { limit: 100 });
+    const { data: entries, error } = await admin.storage.from(bucket).list(folder, { limit: 100 });
     if (error) return false;
-    if (!files || files.length === 0) return true;
+    const files = (entries ?? []).filter((e) => e.id !== null);
+    const folders = (entries ?? []).filter((e) => e.id === null);
+    for (const sub of folders) {
+      if (!(await emptyFolder(admin, bucket, `${folder}/${sub.name}`))) return false;
+    }
+    if (files.length === 0) return true;
     const { error: removeError } = await admin.storage
       .from(bucket)
       .remove(files.map((f) => `${folder}/${f.name}`));
@@ -69,16 +78,9 @@ export async function deleteUserCompletely(
     return { ok: false, error: 'storage_remove_failed', status: 500 };
   }
 
-  // 4) Súkromné albumy – "<user_id>/<album_id>/<uuid>.jpg". Storage list nie je rekurzívny,
-  //    preto po priečinkoch albumov (aj tých, ktoré už v DB nie sú – osirelé súbory).
-  const { data: albumFolders, error: albumListError } = await admin.storage
-    .from(ALBUM_BUCKET)
-    .list(userId, { limit: 100 });
-  if (albumListError) return { ok: false, error: 'album_storage_list_failed', status: 500 };
-  for (const folder of albumFolders ?? []) {
-    if (!(await emptyFolder(admin, ALBUM_BUCKET, `${userId}/${folder.name}`))) {
-      return { ok: false, error: 'album_storage_remove_failed', status: 500 };
-    }
+  // 4) Súkromné albumy – "<user_id>/<album_id>/<uuid>.jpg" (aj osirelé súbory).
+  if (!(await emptyFolder(admin, ALBUM_BUCKET, userId))) {
+    return { ok: false, error: 'album_storage_remove_failed', status: 500 };
   }
 
   // 5) Používateľ – kaskádovo zmaže profil, polohu, správy, blokácie, nároky, push odbery,

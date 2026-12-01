@@ -24,3 +24,14 @@ describe('cesta fotky v chate', () => {
     expect(isChatPhotoPathFor(`${CONV}/${ME}/../${FILE}.jpg`, CONV, ME)).toBe(false);
   });
 });
+
+describe('cesta jednorazovej fotky', () => {
+  it('leží v podpriečinku once/ a overuje sa oddelene od bežnej', () => {
+    const once = chatPhotoPath(CONV, ME, FILE, true);
+    expect(once).toBe(`${CONV}/${ME}/once/${FILE}.jpg`);
+    expect(isChatPhotoPathFor(once, CONV, ME, true)).toBe(true);
+    expect(isChatPhotoPathFor(once, CONV, ME)).toBe(false);
+    expect(isChatPhotoPathFor(chatPhotoPath(CONV, ME, FILE), CONV, ME, true)).toBe(false);
+    expect(isChatPhotoPathFor(chatPhotoPath(CONV, OTHER, FILE, true), CONV, ME, true)).toBe(false);
+  });
+});

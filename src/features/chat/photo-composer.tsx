@@ -1,13 +1,16 @@
 'use client';
 
+import { Lock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type ChangeEvent, useEffect, useRef, useState } from 'react';
 
 import { useSendPhoto } from '@/features/chat/api';
-import { CHAT_PHOTO_MAX_INPUT_BYTES } from '@/features/chat/photo-path';
+import { CHAT_PHOTO_MAX_INPUT_BYTES, VIEW_ONCE_SECONDS } from '@/features/chat/photo-path';
+import { usePremium } from '@/features/premium/use-premium';
 import { stripMetadataAndResize } from '@/lib/platform/images';
 
-type PhotoError = 'notImage' | 'unsupported' | 'tooLarge' | 'rateLimited' | 'failed';
+type PhotoError =
+  'notImage' | 'unsupported' | 'tooLarge' | 'rateLimited' | 'premiumRequired' | 'failed';
 
 const MAX_INPUT_MB = CHAT_PHOTO_MAX_INPUT_BYTES / 1024 / 1024;
 
@@ -25,11 +28,15 @@ export function PhotoComposer({
   disabled: boolean;
 }) {
   const t = useTranslations('chat.photo');
+  const tOnce = useTranslations('chat.viewOnce');
   const inputRef = useRef<HTMLInputElement>(null);
   const send = useSendPhoto(conversationId, userId);
   const [preparing, setPreparing] = useState(false);
   const [clean, setClean] = useState<Blob | null>(null);
   const [error, setError] = useState<PhotoError | null>(null);
+  const [viewOnce, setViewOnce] = useState(false);
+  const premium = usePremium();
+  const isPremium = premium.data === true;
   const previewUrl = useObjectUrl(clean);
 
   const onFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -51,14 +58,21 @@ export function PhotoComposer({
 
   const onSend = () => {
     if (!clean) return;
-    send.mutate(clean, {
-      onSuccess: () => setClean(null),
-      onError: (e) => setError(e.code ?? 'failed'),
-    });
+    send.mutate(
+      { clean, viewOnce: isPremium && viewOnce },
+      {
+        onSuccess: () => {
+          setClean(null);
+          setViewOnce(false);
+        },
+        onError: (e) => setError(e.code ?? 'failed'),
+      },
+    );
   };
 
   const onCancel = () => {
     setClean(null);
+    setViewOnce(false);
     send.reset();
   };
 
@@ -114,7 +128,27 @@ export function PhotoComposer({
               {t(`errors.${send.error.code ?? 'failed'}`, { max: MAX_INPUT_MB })}
             </p>
           ) : null}
-          <p className="pb-3 text-xs text-white/70">{t('privacyHint')}</p>
+          <label className="flex min-h-12 items-center justify-between gap-4 pb-1">
+            <span className="flex items-center gap-2 font-semibold">
+              {isPremium ? null : <Lock aria-hidden className="size-4" />}
+              {tOnce('toggle', { seconds: VIEW_ONCE_SECONDS })}
+            </span>
+            <input
+              type="checkbox"
+              role="switch"
+              className="accent-accent size-6"
+              checked={isPremium && viewOnce}
+              disabled={!isPremium || send.isPending}
+              onChange={(event) => setViewOnce(event.target.checked)}
+            />
+          </label>
+          <p className="pb-3 text-xs text-white/70">
+            {isPremium
+              ? viewOnce
+                ? tOnce('screenshotHint')
+                : t('privacyHint')
+              : tOnce('premiumHint')}
+          </p>
           <div className="flex gap-2">
             <button
               type="button"

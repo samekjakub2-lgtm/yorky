@@ -6,7 +6,7 @@ export const MESSAGES_PAGE_SIZE = 50;
 
 /** Stĺpce správy, ktoré klient číta (RLS: iba účastníci konverzácie bez bloku). */
 export const MESSAGE_COLUMNS =
-  'id, sender_id, body, photo_path, album_id, album_expires_at, album_revoked_at, created_at, read_at';
+  'id, sender_id, body, photo_path, album_id, album_expires_at, album_revoked_at, view_once, view_once_opened_at, deleted_at, created_at, read_at';
 
 export const ChatMessageSchema = z.object({
   id: z.uuid(),
@@ -18,6 +18,10 @@ export const ChatMessageSchema = z.object({
   album_id: z.string().nullable().default(null),
   album_expires_at: z.string().nullable().default(null),
   album_revoked_at: z.string().nullable().default(null),
+  // Jednorazová fotka (Prémium) a Unsend – „Fotka zmizla“ / „Správa bola zmazaná“.
+  view_once: z.boolean().default(false),
+  view_once_opened_at: z.string().nullable().default(null),
+  deleted_at: z.string().nullable().default(null),
   created_at: z.string(),
   read_at: z.string().nullable(),
 });

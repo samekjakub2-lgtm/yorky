@@ -2,9 +2,20 @@
 
 import { z } from 'zod';
 
-import { type ActionResult, fail, fromDbError, ok, UuidSchema } from '@/lib/action-result';
+import {
+  type ActionError,
+  type ActionResult,
+  fail,
+  fromDbError,
+  ok,
+  UuidSchema,
+} from '@/lib/action-result';
 import { type ChatMessage, MESSAGE_COLUMNS } from '@/features/chat/messages-cache';
-import { isChatPhotoPathFor } from '@/features/chat/photo-path';
+import {
+  CHAT_PHOTOS_BUCKET,
+  isChatPhotoPathFor,
+  VIEW_ONCE_URL_TTL_SECONDS,
+} from '@/features/chat/photo-path';
 import { createClient, getUserId } from '@/lib/supabase/server';
 
 const MessageSchema = z.object({
@@ -15,7 +26,18 @@ const MessageSchema = z.object({
 const PhotoMessageSchema = z.object({
   conversationId: z.uuid(),
   photoPath: z.string().max(200),
+  viewOnce: z.boolean().default(false),
 });
+
+/** Chyby prémiových funkcií chatu: P0402 = treba Prémium, P0410 = jednorazová fotka už otvorená. */
+export type ChatError = ActionError | 'premium_required' | 'already_viewed';
+export type ChatResult<T = undefined> = { ok: true; data: T } | { ok: false; error: ChatError };
+
+function chatFail(error: { code?: string } | null): { ok: false; error: ChatError } {
+  if (error?.code === 'P0402') return { ok: false, error: 'premium_required' };
+  if (error?.code === 'P0410') return { ok: false, error: 'already_viewed' };
+  return { ok: false, error: fromDbError(error) };
+}
 
 /** Odošle textovú správu a vráti uložený riadok (klient ho vloží do cache). */
 export async function sendMessage(input: unknown): Promise<ActionResult<ChatMessage>> {
@@ -39,23 +61,82 @@ export async function sendMessage(input: unknown): Promise<ActionResult<ChatMess
 
 /**
  * Odošle fotku, ktorú klient už nahral (bez EXIF) do bucketu chat-photos.
- * Cestu overuje aj DB (konverzácia + odosielateľ, súbor musí existovať, rate limit).
+ * Cestu overuje aj DB (konverzácia + odosielateľ, súbor musí existovať, rate limit);
+ * jednorazovú fotku (once/) iba s Prémiom – overí to databáza, nie klient.
  */
-export async function sendPhotoMessage(input: unknown): Promise<ActionResult<ChatMessage>> {
+export async function sendPhotoMessage(input: unknown): Promise<ChatResult<ChatMessage>> {
   const parsed = PhotoMessageSchema.safeParse(input);
   if (!parsed.success) return fail('invalid_input');
   const userId = await getUserId();
   if (!userId) return fail('not_authenticated');
-  const { conversationId, photoPath } = parsed.data;
-  if (!isChatPhotoPathFor(photoPath, conversationId, userId)) return fail('invalid_input');
+  const { conversationId, photoPath, viewOnce } = parsed.data;
+  if (!isChatPhotoPathFor(photoPath, conversationId, userId, viewOnce)) {
+    return fail('invalid_input');
+  }
 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('messages')
-    .insert({ conversation_id: conversationId, sender_id: userId, photo_path: photoPath })
+    .insert({
+      conversation_id: conversationId,
+      sender_id: userId,
+      photo_path: photoPath,
+      view_once: viewOnce,
+    })
     .select(MESSAGE_COLUMNS)
     .single();
-  return error || !data ? fail(fromDbError(error)) : ok(data);
+  return error || !data ? chatFail(error) : ok(data);
+}
+
+/**
+ * Príjemca otvorí jednorazovú fotku: RPC ju označí ako otvorenú (dá sa iba raz) a podpíše
+ * URL na 10 s – s reláciou používateľa, takže o prístupe rozhoduje Storage politika.
+ */
+export async function openViewOnce(messageId: unknown): Promise<ChatResult<string>> {
+  const parsed = UuidSchema.safeParse(messageId);
+  if (!parsed.success) return fail('invalid_input');
+  if (!(await getUserId())) return fail('not_authenticated');
+
+  const supabase = await createClient();
+  const { data: path, error } = await supabase.rpc('open_view_once', {
+    p_message_id: parsed.data,
+  });
+  if (error || !path) return chatFail(error);
+  const { data: signed, error: signError } = await supabase.storage
+    .from(CHAT_PHOTOS_BUCKET)
+    .createSignedUrl(path, VIEW_ONCE_URL_TTL_SECONDS);
+  return signError || !signed ? fail('generic') : ok(signed.signedUrl);
+}
+
+/** Po 10 s alebo zatvorení náhľadu: fotka zmizne (súbor zmaže fronta purge-storage). */
+export async function finishViewOnce(messageId: unknown): Promise<ChatResult> {
+  const parsed = UuidSchema.safeParse(messageId);
+  if (!parsed.success) return fail('invalid_input');
+  if (!(await getUserId())) return fail('not_authenticated');
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('finish_view_once', { p_message_id: parsed.data });
+  return error ? chatFail(error) : ok(undefined);
+}
+
+/**
+ * Zmazať pre oboch (Prémium): server overí vlastníctvo a Prémium, vymaže text/prílohu
+ * a vráti neutrálny záznam (druhej strane príde cez Realtime).
+ */
+export async function unsendMessage(messageId: unknown): Promise<ChatResult<ChatMessage>> {
+  const parsed = UuidSchema.safeParse(messageId);
+  if (!parsed.success) return fail('invalid_input');
+  if (!(await getUserId())) return fail('not_authenticated');
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('unsend_message', { p_message_id: parsed.data });
+  if (error) return chatFail(error);
+  const { data, error: readError } = await supabase
+    .from('messages')
+    .select(MESSAGE_COLUMNS)
+    .eq('id', parsed.data)
+    .single();
+  return readError || !data ? chatFail(readError) : ok(data);
 }
 
 /** Začne (alebo vráti existujúcu) konverzáciu. */

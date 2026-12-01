@@ -87,7 +87,8 @@
         "tooLarge": "Fotka je příliš velká (max. {max} MB).",
         "rateLimited": "Poslal jsi hodně fotek. Zkus to za chvíli.",
         "failed": "Fotku se nepodařilo odeslat. Zkus to znovu.",
-        "loadFailed": "Fotku se nepodařilo načíst."
+        "loadFailed": "Fotku se nepodařilo načíst.",
+        "premiumRequired": "Jednorázové fotky jsou součástí Prémia."
       }
     },
     "viewProfile": "Zobrazit profil",
@@ -123,6 +124,35 @@
       "errors": {
         "failed": "Album se nepodařilo načíst. Zkus to znovu."
       }
+    },
+    "viewOnce": {
+      "toggle": "Jednorázová fotka ({seconds} s)",
+      "premiumHint": "Jednorázové fotky jsou součástí Prémia.",
+      "screenshotHint": "Druhá strana fotku uvidí jednou na {seconds} sekund, pak zmizí. Screenshotu ani vyfocení displeje ale zabránit neumíme – posílej jen to, co bys ukázal i jinak.",
+      "preview": "Jednorázová fotka",
+      "locked": "Jednorázová fotka",
+      "tapToView": "Ťukni pro zobrazení · {seconds} s",
+      "gone": "Fotka zmizela",
+      "sentUnopened": "Jednorázová · zatím neotevřená",
+      "sentOpened": "Jednorázová fotka byla zobrazena",
+      "viewerLabel": "Jednorázová fotka",
+      "countdown": "Zmizí za {seconds, plural, one {# sekundu} few {# sekundy} other {# sekund}}",
+      "close": "Zavřít fotku",
+      "alt": "Jednorázová fotka",
+      "errors": {
+        "failed": "Fotku se nepodařilo otevřít."
+      }
+    },
+    "unsend": {
+      "menu": "Možnosti zprávy",
+      "title": "Smazat pro oba",
+      "close": "Zavřít",
+      "explain": "Zpráva a její příloha se smažou u tebe i u druhé strany. V konverzaci zůstane jen „Zpráva byla smazána“. Krok nelze vrátit.",
+      "confirm": "Smazat pro oba",
+      "cancel": "Zrušit",
+      "premiumHint": "Mazání zpráv pro oba je součástí Prémia.",
+      "failed": "Zprávu se nepodařilo smazat. Zkus to znovu.",
+      "deleted": "Zpráva byla smazána"
     }
   },
   "common": {
@@ -671,7 +701,7 @@
         "title": "4. Jak tvoje soukromí chráníme",
         "items": {
           "li1": "<b>Poloha:</b> server ukládá pouze polohu zaokrouhlenou na mřížku přibližně 500 m v části databáze, ke které nemá přístup žádná aplikace ani uživatel. Ostatní vidí pouze pásmo vzdálenosti (nejméně „méně než 1 km“, dále po 1 km a nad 10 km po 5 km), nikdy souřadnice. Proti zjišťování polohy (trilateraci) chrání i limity počtu dotazů. Vzdálenost můžeš úplně skrýt.",
-          "li2": "<b>Fotky:</b> před nahráním je tvůj prohlížeč překóduje, čímž odstraní EXIF metadata včetně GPS polohy a typu zařízení. Fotky leží v soukromém úložišti a zobrazují se pouze přes dočasné podepsané odkazy s krátkou platností. Přijaté fotky v chatu jsou rozmazané, dokud je neodkryješ. Fotky ze soukromého alba může otevřít jen ten, komu jsi album poslal, a jen dokud má platný přístup; po odebrání nebo vypršení mu server další odkaz nevydá.",
+          "li2": "<b>Fotky:</b> před nahráním je tvůj prohlížeč překóduje, čímž odstraní EXIF metadata včetně GPS polohy a typu zařízení. Fotky leží v soukromém úložišti a zobrazují se pouze přes dočasné podepsané odkazy s krátkou platností. Přijaté fotky v chatu jsou rozmazané, dokud je neodkryješ. Fotky ze soukromého alba může otevřít jen ten, komu jsi album poslal, a jen dokud má platný přístup; po odebrání nebo vypršení mu server další odkaz nevydá. Jednorázovou fotku (Prémium) může příjemce otevřít jen jednou na 10 sekund; poté ji server z úložiště smaže. Při „Smazat pro oba“ server vymaže text i přílohu a zůstane jen záznam, že zpráva byla smazána. Screenshotu nebo vyfocení displeje druhou stranou ale technicky zabránit neumíme.",
           "li3": "<b>Diskrétní upozornění:</b> push upozornění obsahuje pouze typ události (např. nová zpráva), nikdy jméno, text zprávy ani fotku. Text upozornění sestaví až tvoje zařízení.",
           "li4": "<b>Přístup k datům:</b> každá tabulka v databázi má pravidla přístupu na úrovni řádků; údaje jiných lidí lze číst pouze přes kontrolované funkce, které respektují blokování i inkognito. Zablokovaní lidé se navzájem nevidí.",
           "li5": "<b>Šifrování:</b> komunikace probíhá pouze přes HTTPS (TLS) a data jsou u poskytovatele šifrovaná i v úložišti. Zprávy nejsou šifrované end-to-end – na serveru jsou uložené, abys je viděl na každém zařízení.",

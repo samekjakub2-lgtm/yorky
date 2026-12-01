@@ -92,10 +92,12 @@ select is((select count(*)::int from storage.objects where name = '20000000-0000
 
 -- B
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000b"}', true);
-select is((select count(*)::int from storage.objects where bucket_id = 'chat-photos'), 3,
-  'B vidí fotky v konverzácii');
+select is((select count(*)::int from storage.objects where bucket_id = 'chat-photos'), 2,
+  'B vidí fotky v správach konverzácie a svoje vlastné (nie cudziu nepoužitú „sirotu“)');
 delete from storage.objects where name = '20000000-0000-0000-0000-0000000000ab/00000000-0000-0000-0000-00000000000a/30000000-0000-0000-0000-0000000000a2.jpg';
+reset role;
 select is((select count(*)::int from storage.objects where name = '20000000-0000-0000-0000-0000000000ab/00000000-0000-0000-0000-00000000000a/30000000-0000-0000-0000-0000000000a2.jpg'), 1, 'B nezmaže súbor A');
+set local role authenticated;
 select is((select last_message_is_photo from public.list_conversations()), false,
   'posledná správa (text) nie je fotka');
 

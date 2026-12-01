@@ -216,6 +216,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                     message={m}
                     mine={m.sender_id === userId}
                     partnerId={conversation.data?.user_id ?? null}
+                    conversationId={conversationId}
                     meta={
                       index === lastReadOwnIndex
                         ? `${formatTime(m.created_at)} · ${t('read')}`
