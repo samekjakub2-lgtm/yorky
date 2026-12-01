@@ -16,13 +16,13 @@ select is(
   'anon nemá práva na žiadnu tabuľku v public'
 );
 
--- Každá tabuľka v public (okrem stripe_customers a reports so stĺpcovými právami) je pre
+-- Každá tabuľka v public (okrem stripe_customers, reports a verification_requests so stĺpcovými právami) je pre
 -- authenticated čitateľná (riadky stráži RLS).
 select is(
   (select array_agg(c.relname::text order by 1)
      from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public' and c.relkind = 'r'
-      and c.relname not in ('stripe_customers', 'reports')
+      and c.relname not in ('stripe_customers', 'reports', 'verification_requests')
       and not has_table_privilege('authenticated', c.oid, 'select')),
   null,
   'authenticated má SELECT na tabuľky v public (okrem stripe_customers)'

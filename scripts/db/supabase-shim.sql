@@ -77,7 +77,8 @@ create table storage.objects (
   id uuid primary key default gen_random_uuid(),
   bucket_id text references storage.buckets (id),
   name text not null,
-  owner uuid
+  owner uuid,
+  created_at timestamptz not null default now()
 );
 alter table storage.objects enable row level security;
 -- Ako v Supabase: priamy DELETE je zakázaný, Storage API nastaví storage.allow_delete_query.
