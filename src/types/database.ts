@@ -857,7 +857,11 @@ export type Database = {
       };
       claim_storage_purge: {
         Args: { p_limit?: number };
-        Returns: { bucket: string; id: number; path: string }[];
+        Returns: {
+          bucket: string;
+          id: number;
+          path: string;
+        }[];
       };
       clear_my_status: { Args: Record<PropertyKey, never>; Returns: undefined };
       discover_nearby: {
