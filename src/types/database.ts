@@ -361,6 +361,43 @@ export type Database = {
           },
         ];
       };
+      profile_passes: {
+        Row: {
+          created_at: string;
+          expires_at: string;
+          passed_user_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          expires_at?: string;
+          passed_user_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          expires_at?: string;
+          passed_user_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'profile_passes_passed_user_id_fkey';
+            columns: ['passed_user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'profile_passes_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profile_photos: {
         Row: {
           created_at: string;
@@ -1031,6 +1068,33 @@ export type Database = {
           title: string;
         }[];
       };
+      get_swipe_deck: {
+        Args: {
+          p_age_max?: number;
+          p_age_min?: number;
+          p_exclude?: string[];
+          p_limit?: number;
+          p_looking_for?: string[];
+          p_online_only?: boolean;
+          p_roles?: string[];
+          p_with_photo?: boolean;
+        };
+        Returns: {
+          age: number;
+          bio_preview: string;
+          display_name: string;
+          distance_bucket_km: number;
+          id: string;
+          is_online: boolean;
+          is_verified: boolean;
+          looking_for: string[];
+          orientation: string;
+          photo_paths: string[];
+          role: string;
+          status_preset: string;
+          status_text: string;
+        }[];
+      };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       like_profile: { Args: { p_user_id: string }; Returns: string };
       list_album_grants: {
@@ -1165,7 +1229,33 @@ export type Database = {
         }[];
       };
       record_profile_view: { Args: { p_user_id: string }; Returns: undefined };
+      record_swipe: {
+        Args: { p_direction: string; p_target: string };
+        Returns: {
+          is_match: boolean;
+          match_id: string;
+        }[];
+      };
+      reset_passes: { Args: Record<PropertyKey, never>; Returns: number };
       revoke_album_access: { Args: { p_album_id: string; p_user_id: string }; Returns: undefined };
+      rewind_last_swipe: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          age: number;
+          bio_preview: string;
+          display_name: string;
+          distance_bucket_km: number;
+          id: string;
+          is_online: boolean;
+          is_verified: boolean;
+          looking_for: string[];
+          orientation: string;
+          photo_paths: string[];
+          role: string;
+          status_preset: string;
+          status_text: string;
+        }[];
+      };
       save_push_subscription: {
         Args: { p_auth: string; p_endpoint: string; p_p256dh: string };
         Returns: undefined;
