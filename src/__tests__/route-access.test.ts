@@ -5,6 +5,7 @@ import { isIndexable, requiresSignIn } from '@/lib/route-access';
 describe('requiresSignIn', () => {
   it.each([
     '/discover',
+    '/swipe',
     '/likes',
     '/chat/abc',
     '/profile/sukromie',
@@ -13,7 +14,7 @@ describe('requiresSignIn', () => {
     '/api/me/export',
   ])('presmeruje neprihláseného z %s', (path) => expect(requiresSignIn(path)).toBe(true));
 
-  it.each(['/admin', '/admin/reports', '/neexistuje', '/discovery-x', '/chatbot', '/'])(
+  it.each(['/admin', '/admin/reports', '/neexistuje', '/discovery-x', '/chatbot', '/swiper', '/'])(
     '%s nepresmeruje (dostane bežnú stránku alebo 404)',
     (path) => expect(requiresSignIn(path)).toBe(false),
   );

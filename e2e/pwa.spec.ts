@@ -15,6 +15,11 @@ test.describe('bez prihlásenia', () => {
     await expect(page).toHaveURL(/\/sign-in$/);
   });
 
+  test('Karty (/swipe) bez prihlásenia presmerujú na prihlásenie', async ({ page }) => {
+    await page.goto('/swipe');
+    await expect(page).toHaveURL(/\/sign-in$/);
+  });
+
   test('onboarding bez prihlásenia presmeruje na prihlásenie', async ({ page }) => {
     await page.goto('/onboarding');
     await expect(page).toHaveURL(/\/sign-in$/);

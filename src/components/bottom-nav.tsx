@@ -1,16 +1,17 @@
 'use client';
 
-import { Compass, Heart, type LucideIcon, MessageCircle, UserRound } from 'lucide-react';
+import { Compass, Heart, Layers, type LucideIcon, MessageCircle, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 const ITEMS: readonly {
   href: string;
-  key: 'discovery' | 'likes' | 'chat' | 'profile';
+  key: 'discovery' | 'swipe' | 'likes' | 'chat' | 'profile';
   Icon: LucideIcon;
 }[] = [
   { href: '/discover', key: 'discovery', Icon: Compass },
+  { href: '/swipe', key: 'swipe', Icon: Layers },
   { href: '/likes', key: 'likes', Icon: Heart },
   { href: '/chat', key: 'chat', Icon: MessageCircle },
   { href: '/profile', key: 'profile', Icon: UserRound },

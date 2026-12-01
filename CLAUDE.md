@@ -44,7 +44,7 @@ src/
     (auth)/sign-in/         # prihlásenie e-mailovým OTP kódom
     (public)/               # verejný SEO obsah SK: sprievodca/[slug], mesta/[slug] (bez prihlásenia)
     cs/                     # česká úvodka + (content)/pruvodce/[slug], (content)/mesta/[slug]
-    (app)/                  # chránená časť: discover, likes, chat, profile (+ spodná navigácia)
+    (app)/                  # chránená časť: discover, swipe (Karty), likes, chat, profile (+ spodná navigácia)
     admin/                  # interná správa (404 pre ne-adminov, 2FA, bez odkazu z appky)
     api/stripe/webhook/     # Route Handler pre Stripe webhook (zatiaľ nie je)
     serwist/[path]/route.ts # zostaví a servuje /serwist/sw.js
@@ -56,7 +56,7 @@ src/
     <feature>/actions.ts    #   Server Actions ('use server', Zod) – všetky zápisy
     <feature>/api.ts        #   TanStack Query hooky – čítanie v klientovi
     <feature>/*-view.tsx    #   klientské UI danej obrazovky
-    auth/ discovery/ likes/ profile/ chat/ premium/ safety/ push/ admin/
+    auth/ discovery/ swipe/ likes/ profile/ chat/ premium/ safety/ push/ admin/
     seo/ guide/ cities/     #   verejný obsah: metadata, JSON-LD, cesty, Sprievodca, mestá
   lib/
     supabase/

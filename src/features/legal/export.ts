@@ -88,6 +88,7 @@ export async function buildMyDataExport(): Promise<DataExportResult> {
       photos,
       consents,
       likes,
+      passes,
       matches,
       conversations,
       blocks,
@@ -107,6 +108,7 @@ export async function buildMyDataExport(): Promise<DataExportResult> {
         .select('kind, version, created_at')
         .order('created_at', { ascending: true }),
       supabase.from('likes').select('created_at').eq('liker_id', user.id),
+      supabase.from('profile_passes').select('created_at, expires_at').eq('user_id', user.id),
       supabase.rpc('list_matches'),
       supabase.rpc('list_conversations'),
       supabase.from('blocks').select('created_at').eq('blocker_id', user.id),
@@ -149,6 +151,7 @@ export async function buildMyDataExport(): Promise<DataExportResult> {
       profilePhotos: must(photos, 'photos'),
       consents: must(consents, 'consents'),
       likesSent: must(likes, 'likes'),
+      profilePasses: must(passes, 'passes'),
       matches: must(matches, 'matches'),
       blocks: must(blocks, 'blocks'),
       reports: must(reports, 'reports'),

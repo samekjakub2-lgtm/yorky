@@ -87,6 +87,7 @@ describe('GDPR export', () => {
     ],
     consents: [],
     likesSent: [],
+    profilePasses: [{ created_at: '6', expires_at: '7' }],
     matches: [{ display_name: 'B', matched_at: 'z' }],
     blocks: [],
     reports: [],
@@ -170,5 +171,12 @@ describe('GDPR export', () => {
       profile_views_made: [{ viewed_at: '5', display_name: 'B' }],
       profile_views_received_count: 3,
     });
+  });
+
+  it('preskočené profily iba s časom, bez ID druhej strany', () => {
+    const { json } = assembleExport(source);
+    expect((json as { profile_passes: unknown }).profile_passes).toEqual([
+      { created_at: '6', expires_at: '7' },
+    ]);
   });
 });
