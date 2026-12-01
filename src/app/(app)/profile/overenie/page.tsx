@@ -1,0 +1,13 @@
+import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
+
+import { VerifyView } from '@/features/verification/verify-view';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('verification');
+  return { title: t('title') };
+}
+
+export default function VerifyProfilePage() {
+  return <VerifyView />;
+}

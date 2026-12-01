@@ -10,7 +10,15 @@ import {
   SearchQuerySchema,
   UserActionSchema,
 } from '@/features/admin/schemas';
-import { type ActionResult, fail, fromDbError, ok } from '@/lib/action-result';
+import { RejectSchema, VERIFICATION_BUCKET } from '@/features/verification/schemas';
+import {
+  type ActionError,
+  type ActionResult,
+  fail,
+  fromDbError,
+  ok,
+  UuidSchema,
+} from '@/lib/action-result';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 
@@ -249,4 +257,85 @@ export async function searchUsers(query: unknown): Promise<ActionResult<UserSear
       createdAt: u.created_at,
     })),
   );
+}
+
+// -----------------------------------------------------------------------------
+// Overenia profilu
+// -----------------------------------------------------------------------------
+
+export type VerificationDecisionError = ActionError | 'photo_required';
+export type VerificationDecisionResult =
+  { ok: true; data: { nextId: string | null } } | { ok: false; error: VerificationDecisionError };
+
+/**
+ * Selfie po rozhodnutí hneď natrvalo zmažeme cez service_role. RPC ju v tej istej transakcii
+ * zaradila aj do private.storage_purge_queue – ak by tento krok zlyhal, zmaže ju purge-storage.
+ */
+async function removeSelfie(path: string | null) {
+  if (!path) return;
+  const { error } = await createAdminClient().storage.from(VERIFICATION_BUCKET).remove([path]);
+  if (error) logFailure('remove_selfie', error.name);
+}
+
+/** Ďalšia čakajúca žiadosť (najstaršia), aby moderátor mohol pokračovať. */
+async function nextPendingVerification(): Promise<string | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc('admin_list_verifications', { p_limit: 1, p_offset: 0 });
+  return data?.[0]?.id ?? null;
+}
+
+export async function approveVerification(requestId: unknown): Promise<VerificationDecisionResult> {
+  const parsed = UuidSchema.safeParse(requestId);
+  if (!parsed.success) return { ok: false, error: 'invalid_input' };
+  if (!(await requireStaffAction('moderator'))) return { ok: false, error: 'not_allowed' };
+
+  const supabase = await createClient();
+  const { data: path, error } = await supabase.rpc('admin_approve_verification', {
+    p_request_id: parsed.data,
+  });
+  if (error) {
+    logFailure('approve_verification', error.code);
+    return { ok: false, error: error.code === 'P0420' ? 'photo_required' : fromDbError(error) };
+  }
+  await removeSelfie(path);
+  revalidateAdmin();
+  return { ok: true, data: { nextId: await nextPendingVerification() } };
+}
+
+export async function rejectVerification(input: unknown): Promise<VerificationDecisionResult> {
+  const parsed = RejectSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: 'invalid_input' };
+  if (!(await requireStaffAction('moderator'))) return { ok: false, error: 'not_allowed' };
+
+  const supabase = await createClient();
+  const { data: path, error } = await supabase.rpc('admin_reject_verification', {
+    p_request_id: parsed.data.requestId,
+    p_code: parsed.data.code,
+    p_reason: parsed.data.reason || undefined,
+  });
+  if (error) {
+    logFailure('reject_verification', error.code);
+    return { ok: false, error: fromDbError(error) };
+  }
+  await removeSelfie(path);
+  revalidateAdmin();
+  return { ok: true, data: { nextId: await nextPendingVerification() } };
+}
+
+export async function revokeVerification(input: unknown): Promise<ActionResult> {
+  const parsed = UserActionSchema.safeParse(input);
+  if (!parsed.success) return fail('invalid_input');
+  if (!(await requireStaffAction('moderator'))) return fail('not_allowed');
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('admin_revoke_verification', {
+    p_user_id: parsed.data.userId,
+    p_reason: parsed.data.reason,
+  });
+  if (error) {
+    logFailure('revoke_verification', error.code);
+    return fail(fromDbError(error));
+  }
+  revalidateAdmin();
+  return ok(undefined);
 }

@@ -230,7 +230,9 @@
       "emptyTitle": "Nikto nespĺňa filtre.",
       "emptyBody": "Skús ich zmierniť alebo zrušiť."
     },
-    "statusLabel": "Status:"
+    "statusLabel": "Status:",
+    "verified": "Overený profil",
+    "verifiedInfo": "Moderátor Yorky overil, že fotky v profile patria tomuto človeku (selfie s náhodným gestom). Aj tak buď pri stretnutí opatrný."
   },
   "likes": {
     "title": "Lajky",
@@ -408,7 +410,9 @@
     "disable": "Vypnúť upozornenia",
     "denied": "Upozornenia máš zablokované v nastaveniach prehliadača. Povoľ ich tam pre Yorky a skús znova.",
     "newTapTitle": "Yorky",
-    "newTapBody": "Niekto na teba žmurkol."
+    "newTapBody": "Niekto na teba žmurkol.",
+    "verificationTitle": "Yorky",
+    "verificationBody": "Tvoja žiadosť o overenie bola posúdená."
   },
   "onboarding": {
     "title": "Vytvor si profil",
@@ -689,6 +693,7 @@
           "li9": "<b>Súhlasy</b> – ktorý súhlas, k akej verzii dokumentu a kedy si ho udelil (bez IP adresy). Základ: právna povinnosť preukázať súhlas (čl. 7 ods. 1 GDPR).",
           "li10": "<b>Technické záznamy</b> – IP adresa a čas požiadavky v logoch poskytovateľov hostingu, počítadlá limitov proti zneužitiu. Účel: bezpečnosť a ochrana pred útokmi. Základ: oprávnený záujem. Do našich logov nikdy nezapisujeme polohu, obsah správ, mená, e-maily ani fotky.",
           "li11": "<b>Status „Práve teraz“, žmurknutia a návštevy profilu</b> – krátky status, ktorý si sám nastavíš (zmizne po 2 alebo 4 hodinách), žmurknutia (kto, komu, typ, kedy) a záznam, že si otvoril cudzí profil (kto, koho, kedy; najviac jeden záznam za 6 hodín). Ak máš zapnuté inkognito, návšteva sa vôbec nezaznamená. Kto si pozrel tvoj profil, vidí po menách iba používateľ s Prémiom; ostatní iba počet. Základ: plnenie zmluvy.",
+          "li12": "<b>Overenie profilu (dobrovoľné)</b> – selfie s náhodne prideleným gestom, gesto, stav žiadosti a prípadný dôvod zamietnutia. Účel: overiť, že fotky v profile patria tebe, a zobraziť odznak „Overený“. Selfie porovnáva iba človek (moderátor) s tvojimi profilovými fotkami – nepoužívame automatické rozpoznávanie tváre ani biometrické šablóny. Selfie sa nikdy nezverejní, je v oddelenom úložisku, ku ktorému nemá prístup žiadny používateľ, a moderátor ju vidí iba cez odkaz platný 60 sekúnd. Základ: tvoj výslovný súhlas (čl. 6 ods. 1 písm. a a čl. 9 ods. 2 písm. a GDPR), ktorý odvoláš zrušením žiadosti.",
           "p1": "Neprofilujeme ťa na reklamu, nepoužívame analytické ani reklamné nástroje tretích strán a údaje nikomu nepredávame. Neprijímame o tebe automatizované rozhodnutia s právnymi účinkami."
         }
       },
@@ -710,7 +715,7 @@
           "li5": "<b>Šifrovanie:</b> komunikácia prebieha iba cez HTTPS (TLS) a dáta sú u poskytovateľa šifrované aj v úložisku. Správy nie sú šifrované end-to-end – na serveri sú uložené, aby si ich videl na každom zariadení.",
           "li6": "<b>Žiadne sledovanie:</b> žiadne reklamné ani analytické skripty, písmo servujeme z vlastnej domény, filtre v okolí ostávajú iba v pamäti zariadenia.",
           "li7": "<b>Ďalšie nastavenia:</b> skrytie vzdialenosti, skrytie online stavu a inkognito režim (Prémium).",
-          "li8": "<b>Prístup moderátorov:</b> do správy sa dá vstúpiť iba s overením v dvoch krokoch a iba s rolou pridelenou priamo v databáze. Moderátori vidia iba profil a fotky nahláseného, celý e-mail iba správca, obsah správ nikto. Fotky sa zobrazujú cez odkazy platné 60 sekúnd."
+          "li8": "<b>Prístup moderátorov:</b> do správy sa dá vstúpiť iba s overením v dvoch krokoch a iba s rolou pridelenou priamo v databáze. Moderátori vidia iba profil a fotky nahláseného, celý e-mail iba správca, obsah správ nikto. Fotky sa zobrazujú cez odkazy platné 60 sekúnd. Overovaciu selfie vidí moderátor iba pri posudzovaní žiadosti a hneď potom ju zmažeme."
         }
       },
       "recipients": {
@@ -724,11 +729,12 @@
         "title": "6. Ako dlho údaje uchovávame",
         "items": {
           "li1": "Údaje účtu, profilu, správy a fotky uchovávame, kým máš účet.",
-          "li2": "<b>Zmazanie účtu</b> jedným tlačidlom v Profile okamžite a natrvalo zmaže účet, profil, polohu, fotky, lajky, žmurknutia, návštevy profilov, status, zhody, súhlasy, súkromné albumy aj konverzácie (vrátane fotiek oboch strán v nich) a zruší predplatné v Stripe. Zo záloh databázy zmiznú v rámci ich bežnej rotácie.",
+          "li2": "<b>Zmazanie účtu</b> jedným tlačidlom v Profile okamžite a natrvalo zmaže účet, profil, polohu, fotky, lajky, žmurknutia, návštevy profilov, status, zhody, súhlasy, súkromné albumy, žiadosti o overenie vrátane selfie aj konverzácie (vrátane fotiek oboch strán v nich) a zruší predplatné v Stripe. Zo záloh databázy zmiznú v rámci ich bežnej rotácie.",
           "li3": "Účtovné doklady o platbách uchovávame po dobu, ktorú vyžadujú účtovné a daňové predpisy (spravidla 10 rokov).",
           "li4": "Technické logy poskytovateľov sa mažú automaticky po krátkej dobe.",
           "li5": "<b>Zablokovaný účet:</b> aby si zablokovaný človek nemohol založiť nový účet, uchovávame iba odtlačok jeho e-mailu (HMAC-SHA-256 s tajným kľúčom, z ktorého sa e-mail nedá spätne zistiť) najviac 5 rokov; pri odblokovaní ho hneď zmažeme. Auditné záznamy moderácie uchovávame 3 roky; po zmazaní účtu v nich ostáva iba identifikátor, ktorý už nikam nevedie, a anonymné kategórie.",
-          "li6": "<b>Status, žmurknutia a návštevy:</b> status sa skryje hneď po uplynutí času a zmaže najneskôr do 24 hodín, žmurknutia mažeme po 30 dňoch a záznamy o návštevách profilu po 7 dňoch."
+          "li6": "<b>Status, žmurknutia a návštevy:</b> status sa skryje hneď po uplynutí času a zmaže najneskôr do 24 hodín, žmurknutia mažeme po 30 dňoch a záznamy o návštevách profilu po 7 dňoch.",
+          "li7": "<b>Overenie profilu:</b> selfie zmažeme okamžite po schválení alebo zamietnutí, pri zrušení žiadosti a najneskôr po 14 dňoch, ak ju nestihneme posúdiť; neodoslanú selfie do 1 hodiny. Záznam o výsledku (gesto, stav, dôvod) uchovávame 12 mesiacov, rozhodnutie moderátora je v audit logu."
         }
       },
       "storage": {
@@ -813,7 +819,9 @@
       "reports": "Nahlásenia",
       "users": "Používatelia",
       "audit": "Audit log",
-      "backToApp": "Späť do aplikácie"
+      "backToApp": "Späť do aplikácie",
+      "verifications": "Overenia",
+      "pendingCount": "{count, plural, one {# čakajúca žiadosť} few {# čakajúce žiadosti} other {# čakajúcich žiadostí}}"
     },
     "pagination": {
       "prev": "Novšie",
@@ -837,7 +845,8 @@
       "banned": "Zabanované účty",
       "underage": "{count, plural, one {# nahlásenie: neplnoletá osoba} few {# nahlásenia: neplnoletá osoba} other {# nahlásení: neplnoletá osoba}}",
       "underageAction": "Riešiť hneď",
-      "noUnderage": "Žiadne otvorené nahlásenie neplnoletej osoby."
+      "noUnderage": "Žiadne otvorené nahlásenie neplnoletej osoby.",
+      "pendingVerifications": "Čakajúce overenia"
     },
     "reports": {
       "title": "Nahlásenia",
@@ -990,7 +999,9 @@
         "rate_limited": "Príliš veľa pokusov. Chvíľu počkaj.",
         "generic": "Akcia sa nepodarila. Skús to znova."
       },
-      "cancel": "Zrušiť"
+      "cancel": "Zrušiť",
+      "revokeVerification": "Odobrať overenie",
+      "revokeVerificationHint": "Odznak „Overený“ okamžite zmizne. Používateľ si môže požiadať o nové overenie."
     },
     "mfa": {
       "title": "Overenie v dvoch krokoch",
@@ -1002,6 +1013,42 @@
       "verify": "Overiť",
       "invalidCode": "Kód nie je správny alebo vypršal.",
       "error": "Overenie sa nepodarilo. Obnov stránku a skús to znova."
+    },
+    "verifications": {
+      "title": "Overenia profilu",
+      "intro": "Porovnaj selfie s profilovými fotkami a skontroluj gesto. Selfie sa po rozhodnutí hneď zmaže.",
+      "empty": "Žiadne čakajúce žiadosti.",
+      "photoCount": "{count, plural, one {# fotka} few {# fotky} other {# fotiek}}",
+      "back": "← Späť na overenia",
+      "status": {
+        "pending": "Čaká",
+        "closed": "Uzavreté"
+      },
+      "created": "Odoslané {date}",
+      "userDetail": "Detail používateľa",
+      "profilePhotos": "Profilové fotky",
+      "gesture": "Požadované gesto",
+      "selfie": "Overovacia selfie",
+      "selfieAlt": "Overovacia selfie",
+      "selfieExpired": "Odkaz na selfie vypršal alebo sa ju nepodarilo načítať. Obnov stránku.",
+      "selfieDeleted": "Selfie je už zmazaná.",
+      "selfieNote": "Odkaz platí 60 sekúnd a každé otvorenie je v audit logu. Selfie nesťahuj ani nefoť.",
+      "decision": "Rozhodnutie",
+      "decisionHint": "Schválenie aj zamietnutie sa zapíše do audit logu a selfie sa okamžite natrvalo zmaže.",
+      "approve": "Schváliť",
+      "reject": "Zamietnuť",
+      "approveConfirm": "Na selfie je ten istý človek ako na profilových fotkách a ukazuje požadované gesto?",
+      "rejectReason": "Dôvod zamietnutia (uvidí ho používateľ)",
+      "noteRequired": "Doplň dôvod (povinné, uvidí ho používateľ)",
+      "noteOptional": "Poznámka pre používateľa (nepovinná)",
+      "notePlaceholder": "Max. 200 znakov, bez osobných údajov",
+      "photoRequired": "Používateľ medzitým zmazal všetky profilové fotky – žiadosť zamietni.",
+      "verifiedBadge": "Overený",
+      "field": "Overenie",
+      "verifiedSince": "Overený od {date}",
+      "pendingLink": "Žiadosť čaká na posúdenie.",
+      "notVerified": "Neoverený",
+      "open": "Otvoriť"
     }
   },
   "status": {
@@ -1124,5 +1171,96 @@
     "ctaNote": "Registrácia je zadarmo. Polohu zistíme až v aplikácii a iba s tvojím povolením.",
     "nearby": "Ďalšie mestá",
     "readAlso": "Na čítanie"
+  },
+  "verification": {
+    "title": "Overenie profilu",
+    "back": "Späť na profil",
+    "loading": "Načítavam…",
+    "badge": "Overený profil",
+    "privacyNote": "Overovacia fotka sa nikdy nezverejní. Uvidí ju iba náš moderátor a po posúdení ju okamžite natrvalo zmažeme.",
+    "verifiedTitle": "Tvoj profil je overený",
+    "verifiedSince": "Overený od {date}.",
+    "verifiedBody": "Pri tvojom mene sa ostatným zobrazuje fajka „Overený“.",
+    "verifiedKeep": "Ak zmažeš všetky fotky, ktoré moderátor pri overení videl, odznak zmizne a overenie bude treba zopakovať.",
+    "pendingTitle": "Čaká na overenie",
+    "pendingBody": "Žiadosť sme dostali {date}. Moderátor ju zvyčajne posúdi do 24 hodín.",
+    "cancel": "Zrušiť žiadosť",
+    "cancelHint": "Zrušením sa selfie hneď natrvalo zmaže.",
+    "photoRequired": "Na overenie potrebuješ aspoň jednu profilovú fotku, na ktorej je vidieť tvoju tvár.",
+    "addPhoto": "Pridať fotku v profile",
+    "rejectedTitle": "Overenie bolo zamietnuté",
+    "rejectedRetry": "Môžeš to skúsiť znova s novým gestom.",
+    "expiredNote": "Predchádzajúcu žiadosť sme nestihli posúdiť, preto sme ju aj so selfie zmazali. Prepáč – skús to prosím znova.",
+    "howTitle": "Ako to funguje",
+    "how1": "Pridelíme ti jednoduché gesto.",
+    "how2": "Odfotíš sa s ním (selfie, tvár musí byť dobre vidieť).",
+    "how3": "Moderátor porovná selfie s tvojimi profilovými fotkami a selfie potom hneď zmaže.",
+    "gestureTitle": "Tvoje gesto",
+    "gestureValidity": "Gesto platí 30 minút.",
+    "start": "Overiť profil",
+    "previewAlt": "Náhľad tvojej selfie",
+    "takePhoto": "Odfotiť",
+    "retake": "Odfotiť znova",
+    "upload": "Nahrať z galérie",
+    "consent": "Súhlasím, aby Yorky spracoval moju selfie výhradne na overenie profilu. Fotku uvidí iba moderátor a po rozhodnutí sa zmaže. Viac v <link>zásadách ochrany súkromia</link>.",
+    "submit": "Odoslať na overenie",
+    "errors": {
+      "notImage": "Vyber obrázok.",
+      "tooLarge": "Fotka je príliš veľká.",
+      "photo_required": "Najprv si pridaj profilovú fotku.",
+      "already": "Žiadosť už čaká na posúdenie alebo je profil overený.",
+      "expired": "Gesto vypršalo. Začni overenie znova.",
+      "rate_limited": "Dnes si to skúšal príliš veľakrát. Skús to zajtra.",
+      "decode_failed": "Tento formát fotky prehliadač nevie spracovať. Skús inú fotku.",
+      "failed": "Nepodarilo sa to. Skús to znova."
+    },
+    "cardTitle": "Overiť profil",
+    "cardTitleVerified": "Profil je overený",
+    "cardHint": "Získaj odznak „Overený“ – stačí jedna selfie",
+    "cardVerified": "Ostatní pri tebe vidia fajku „Overený“",
+    "cardPending": "Čaká na overenie",
+    "cardRejected": "Zamietnuté – môžeš to skúsiť znova",
+    "gestures": {
+      "peace_sign": {
+        "title": "Ukáž dva prsty (V)",
+        "hint": "Ukazovák a prostredník do tvaru V, dlaň smerom k fotoaparátu."
+      },
+      "thumbs_up": {
+        "title": "Ukáž palec hore",
+        "hint": "Zdvihni palec vedľa tváre."
+      },
+      "palm_cheek": {
+        "title": "Prilož dlaň k tvári",
+        "hint": "Otvorenú dlaň polož na líce."
+      },
+      "point_up": {
+        "title": "Ukáž ukazovákom hore",
+        "hint": "Zdvihni ukazovák nad hlavu."
+      },
+      "ok_sign": {
+        "title": "Ukáž znak OK",
+        "hint": "Spoj palec a ukazovák do krúžku, ostatné prsty vystri."
+      },
+      "three_fingers": {
+        "title": "Ukáž tri prsty",
+        "hint": "Zdvihni tri prsty vedľa tváre."
+      },
+      "hand_on_head": {
+        "title": "Polož ruku na hlavu",
+        "hint": "Dlaň polož na temeno hlavy."
+      },
+      "wave": {
+        "title": "Zamávaj",
+        "hint": "Otvorenú dlaň zdvihni vedľa tváre, ako keď mávaš."
+      }
+    },
+    "rejection": {
+      "unclear_gesture": "Gesto nie je zreteľné",
+      "wrong_gesture": "Na fotke je iné gesto, než sme žiadali",
+      "photos_mismatch": "Selfie nesedí s profilovými fotkami",
+      "face_not_visible": "Tvár nie je dobre vidieť",
+      "multiple_people": "Na fotke je viac ľudí",
+      "other": "Iný dôvod"
+    }
   }
 }

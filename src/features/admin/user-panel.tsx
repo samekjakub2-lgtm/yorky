@@ -1,10 +1,11 @@
+import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
 
 import { Photo } from '@/components/photo';
 import { DATE } from '@/features/admin/format';
 import { GrantPremiumForm } from '@/features/admin/grant-premium-form';
 import { ModerationAction } from '@/features/admin/moderation-action';
-import { getUser, listUserPhotos } from '@/features/admin/queries';
+import { getUser, getUserVerification, listUserPhotos } from '@/features/admin/queries';
 import type { StaffRole } from '@/features/admin/roles';
 import { Badge, Card, Field } from '@/features/admin/ui';
 import { LOOKING_FOR, ORIENTATIONS, ROLES } from '@/features/profile/attributes';
@@ -31,7 +32,11 @@ export async function UserPanel({
   const tAttr = await getTranslations('attributes');
   const tStatus = await getTranslations('status.presets');
   const format = await getFormatter();
-  const [user, photos] = await Promise.all([getUser(userId), listUserPhotos(userId)]);
+  const [user, photos, verification] = await Promise.all([
+    getUser(userId),
+    listUserPhotos(userId),
+    getUserVerification(userId),
+  ]);
   const isAdmin = role === 'admin';
   const date = (value: string) => format.dateTime(new Date(value), DATE);
   const none = t('user.none');
@@ -64,6 +69,9 @@ export async function UserPanel({
             <Badge>{t('user.active')}</Badge>
           )}
           {user.premium_source ? <Badge tone="accent">{t('user.premium')}</Badge> : null}
+          {verification?.is_verified ? (
+            <Badge tone="accent">{t('verifications.verifiedBadge')}</Badge>
+          ) : null}
         </h2>
         <dl className="flex flex-col gap-2">
           <Field label={t('user.id')}>
@@ -105,6 +113,23 @@ export async function UserPanel({
             {status && user.status_expires_at
               ? t('user.statusUntil', { status, date: date(user.status_expires_at) })
               : none}
+          </Field>
+          <Field label={t('verifications.field')}>
+            {verification?.is_verified && verification.verified_at
+              ? t('verifications.verifiedSince', { date: date(verification.verified_at) })
+              : verification?.pending_request_id
+                ? t('verifications.pendingLink')
+                : t('verifications.notVerified')}
+            {verification?.pending_request_id ? (
+              <>
+                {' '}
+                <Link
+                  href={`/admin/verifications/${verification.pending_request_id}`}
+                  className="underline">
+                  {t('verifications.open')}
+                </Link>
+              </>
+            ) : null}
           </Field>
           <Field label={t('user.reports')}>
             {t('user.reportsSummary', {
@@ -159,6 +184,9 @@ export async function UserPanel({
         <Card className="flex flex-col gap-3">
           <h2 className="text-lg font-bold">{t('actions.title')}</h2>
           {status ? <ModerationAction kind="clearStatus" target={{ userId, reportId }} /> : null}
+          {verification?.is_verified ? (
+            <ModerationAction kind="revokeVerification" target={{ userId }} />
+          ) : null}
           {!user.is_banned ? <ModerationAction kind="ban" target={{ userId, reportId }} /> : null}
           {isAdmin ? (
             <>

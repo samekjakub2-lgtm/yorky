@@ -12,6 +12,7 @@ import {
   decideReport,
   deletePhoto,
   revokePremium,
+  revokeVerification,
   unbanUser,
 } from '@/features/admin/actions';
 import type { ActionError } from '@/lib/action-result';
@@ -24,7 +25,8 @@ export type ModerationKind =
   | 'ban'
   | 'wipe'
   | 'unban'
-  | 'revokePremium';
+  | 'revokePremium'
+  | 'revokeVerification';
 
 type Target = { userId?: string; reportId?: string; photoId?: string };
 
@@ -37,6 +39,11 @@ const LABELS = {
   wipe: { label: 'wipe', hint: 'wipeHint', variant: 'danger' },
   unban: { label: 'unban', hint: 'unbanHint', variant: 'secondary' },
   revokePremium: { label: 'revokePremium', hint: 'revokeHint', variant: 'secondary' },
+  revokeVerification: {
+    label: 'revokeVerification',
+    hint: 'revokeVerificationHint',
+    variant: 'secondary',
+  },
 } as const;
 
 type Outcome =
@@ -77,6 +84,10 @@ async function run(kind: ModerationKind, target: Target, reason: string): Promis
     }
     case 'revokePremium': {
       const r = await revokePremium({ userId, reason });
+      return r.ok ? { ok: true, message: 'done' } : r;
+    }
+    case 'revokeVerification': {
+      const r = await revokeVerification({ userId, reason });
       return r.ok ? { ok: true, message: 'done' } : r;
     }
   }

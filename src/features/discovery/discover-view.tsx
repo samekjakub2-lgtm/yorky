@@ -160,6 +160,7 @@ export function DiscoverView() {
                     isOnline={person.is_online}
                     role={parseRole(person.role)}
                     status={statusLabel(person.status_preset, person.status_text)}
+                    isVerified={person.is_verified}
                     photoUrl={
                       person.primary_photo_path
                         ? photoUrls.data?.get(person.primary_photo_path)

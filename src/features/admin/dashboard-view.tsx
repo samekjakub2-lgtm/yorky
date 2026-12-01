@@ -1,13 +1,16 @@
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
 
-import { getDashboardStats } from '@/features/admin/queries';
+import { countPendingVerifications, getDashboardStats } from '@/features/admin/queries';
 import { AdminHeading, Card } from '@/features/admin/ui';
 
 export async function DashboardView() {
   const t = await getTranslations('admin.dashboard');
   const format = await getFormatter();
-  const stats = await getDashboardStats();
+  const [stats, pendingVerifications] = await Promise.all([
+    getDashboardStats(),
+    countPendingVerifications(),
+  ]);
   const underage = Number(stats.open_underage_reports);
 
   const tiles = [
@@ -17,6 +20,11 @@ export async function DashboardView() {
     { label: t('active24h'), value: stats.active_24h },
     { label: t('premium'), value: stats.premium_active },
     { label: t('openReports'), value: stats.open_reports, href: '/admin/reports' },
+    {
+      label: t('pendingVerifications'),
+      value: pendingVerifications,
+      href: '/admin/verifications',
+    },
     { label: t('banned'), value: stats.banned_users },
   ];
 
