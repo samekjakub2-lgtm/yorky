@@ -89,7 +89,9 @@
         "failed": "Fotku sa nepodarilo odoslať. Skús to znova.",
         "loadFailed": "Fotku sa nepodarilo načítať."
       }
-    }
+    },
+    "viewProfile": "Zobraziť profil",
+    "openProfile": "Otvoriť profil používateľa {name}"
   },
   "common": {
     "appName": "Yorky",

@@ -17,6 +17,7 @@ import { chronological } from '@/features/chat/messages-cache';
 import { PhotoComposer } from '@/features/chat/photo-composer';
 import { useMessageTime } from '@/features/chat/use-message-time';
 import { useTyping } from '@/features/chat/use-typing';
+import { useSignedPhotoUrls } from '@/features/profile/api';
 
 const MAX_LENGTH = 2000;
 /** Do akej vzdialenosti od spodku (px) sa počíta „som dole“ – nová správa vtedy posunie zoznam. */
@@ -32,6 +33,9 @@ export function ConversationView({ conversationId }: { conversationId: string })
   const markRead = useMarkConversationRead(conversationId);
   const typing = useTyping(conversationId);
   const formatTime = useMessageTime();
+  const partnerPhotoPath = conversation.data?.primary_photo_path;
+  const partnerPhotos = useSignedPhotoUrls(partnerPhotoPath ? [partnerPhotoPath] : []);
+  const partnerPhotoUrl = partnerPhotoPath ? partnerPhotos.data?.get(partnerPhotoPath) : undefined;
   const [draft, setDraft] = useState('');
   const [showNewPill, setShowNewPill] = useState(false);
 
@@ -159,21 +163,11 @@ export function ConversationView({ conversationId }: { conversationId: string })
           <span aria-hidden>‹</span>
         </Link>
         {conversation.data ? (
-          <>
-            <Avatar
-              name={conversation.data.display_name}
-              seed={conversation.data.user_id}
-              size="sm"
-            />
-            <div className="flex min-w-0 flex-col">
-              <h1 className="truncate text-lg leading-tight font-semibold">
-                {conversation.data.display_name}
-              </h1>
-              <p aria-live="polite" className="text-accent h-4 text-xs leading-4">
-                {typing.isOtherTyping ? t('typing') : null}
-              </p>
-            </div>
-          </>
+          <ConversationPartner
+            partner={conversation.data}
+            photoUrl={partnerPhotoUrl}
+            typingLabel={typing.isOtherTyping ? t('typing') : null}
+          />
         ) : null}
       </header>
 
@@ -279,6 +273,55 @@ export function ConversationView({ conversationId }: { conversationId: string })
           </button>
         </div>
       </form>
+    </div>
+  );
+}
+
+/**
+ * Hlavička konverzácie: fotka a meno druhej strany. Klik otvorí jeho profil – iba ak ho
+ * server dovolí zobraziť (nie inkognito); inak iba text.
+ */
+function ConversationPartner({
+  partner,
+  photoUrl,
+  typingLabel,
+}: {
+  partner: { user_id: string; display_name: string; profile_visible: boolean };
+  photoUrl: string | undefined;
+  typingLabel: string | null;
+}) {
+  const t = useTranslations('chat');
+  const content = (
+    <>
+      <Avatar name={partner.display_name} seed={partner.user_id} size="sm" photoUrl={photoUrl} />
+      <span className="flex min-w-0 flex-col">
+        <span className="truncate text-lg leading-tight font-semibold">{partner.display_name}</span>
+        {/* „Píše…“ má prednosť pred nápovedou „Zobraziť profil“. */}
+        <span
+          aria-hidden
+          className={`h-4 text-xs leading-4 ${typingLabel ? 'text-accent' : 'text-muted'}`}>
+          {typingLabel ?? (partner.profile_visible ? t('viewProfile') : null)}
+        </span>
+      </span>
+    </>
+  );
+
+  return (
+    <div className="flex min-w-0 flex-1 flex-col">
+      <h1 className="sr-only">{partner.display_name}</h1>
+      {partner.profile_visible ? (
+        <Link
+          href={`/discover/${partner.user_id}`}
+          aria-label={t('openProfile', { name: partner.display_name })}
+          className="flex min-h-11 min-w-0 items-center gap-2 self-start rounded-xl pr-2 active:opacity-70">
+          {content}
+        </Link>
+      ) : (
+        <div className="flex min-h-11 min-w-0 items-center gap-2">{content}</div>
+      )}
+      <p aria-live="polite" className="sr-only">
+        {typingLabel}
+      </p>
     </div>
   );
 }

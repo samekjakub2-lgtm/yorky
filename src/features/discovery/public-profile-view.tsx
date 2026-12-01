@@ -59,9 +59,17 @@ export function PublicProfileView({ userId }: { userId: string }) {
   // Návštevu zapíše server až po úspešnom načítaní cudzieho profilu (inkognito = nič).
   useRecordProfileView(userId, profile.isSuccess && !!profile.data && userId !== myId);
 
+  // Späť tam, odkiaľ používateľ prišiel (Okolie, chat, žmurknutia…); priamo otvorený
+  // odkaz bez histórie vedie do Okolia.
   const backLink = (
     <Link
       href="/discover"
+      onClick={(event) => {
+        if (window.history.length > 1) {
+          event.preventDefault();
+          router.back();
+        }
+      }}
       aria-label={tProfile('back')}
       className="flex size-11 shrink-0 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur-sm">
       <ChevronLeft aria-hidden className="size-6" />
