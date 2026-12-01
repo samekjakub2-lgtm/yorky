@@ -91,7 +91,39 @@
       }
     },
     "viewProfile": "Zobraziť profil",
-    "openProfile": "Otvoriť profil používateľa {name}"
+    "openProfile": "Otvoriť profil používateľa {name}",
+    "album": {
+      "share": "Zdieľať súkromný album",
+      "sheetTitle": "Zdieľať súkromný album",
+      "close": "Zavrieť",
+      "choose": "Album",
+      "duration": "Prístup na",
+      "durations": {
+        "forever": "Navždy",
+        "1h": "1 hodinu",
+        "24h": "24 hodín"
+      },
+      "timerPremium": "Časovač prístupu je súčasťou Prémia.",
+      "shareHint": "Prístup môžeš kedykoľvek odobrať priamo na karte v chate.",
+      "noAlbums": "Najprv si v Profile vytvor album a pridaj doň aspoň jednu fotku.",
+      "createLink": "Vytvoriť album",
+      "send": "Zdieľať album",
+      "cardTitle": "Súkromný album",
+      "active": "{count, plural, one {# fotka} few {# fotky} other {# fotiek}} · prístup navždy",
+      "activeUntil": "{count, plural, one {# fotka} few {# fotky} other {# fotiek}} · prístup do {time}",
+      "revoked": "Prístup bol odobratý",
+      "open": "Otvoriť album",
+      "revoke": "Odobrať prístup",
+      "preview": "Súkromný album",
+      "position": "{index} / {count}",
+      "photoAlt": "Fotka {index} z {count}",
+      "reveal": "Zobraziť fotku",
+      "previous": "Predchádzajúca fotka",
+      "next": "Ďalšia fotka",
+      "errors": {
+        "failed": "Album sa nepodarilo načítať. Skús to znova."
+      }
+    }
   },
   "common": {
     "appName": "Yorky",
@@ -259,6 +291,56 @@
       "lookingFor": "Čo hľadám"
     },
     "incognitoViewsHint": "V inkognite nezanechávaš stopu v návštevách profilov."
+  },
+  "albums": {
+    "title": "Súkromné albumy",
+    "linkHint": "Fotky, ktoré ukážeš iba vybraným ľuďom v chate",
+    "backToProfile": "Späť na profil",
+    "back": "Späť na albumy",
+    "intro": "Album neuvidí nikto v okolí. Ukážeš ho iba tomu, komu ho pošleš v chate, a prístup môžeš kedykoľvek odobrať.",
+    "empty": "Zatiaľ nemáš žiadny album.",
+    "newTitleLabel": "Názov albumu",
+    "newTitlePlaceholder": "Napr. Iba pre teba",
+    "create": "Vytvoriť album",
+    "photoCount": "{count, plural, one {# fotka} few {# fotky} other {# fotiek}}",
+    "locked": "Zamknutý – s Prémiom bude znova aktívny",
+    "limitReached": "Máš maximálny počet albumov.",
+    "limits": "Limit: {albums, plural, one {# album} few {# albumy} other {# albumov}}, v každom {photos, plural, one {# fotka} few {# fotky} other {# fotiek}}.",
+    "premiumHint": "S Prémiom 3 albumy po 6 fotiek a časovač prístupu.",
+    "detail": {
+      "photosTitle": "Fotky",
+      "photosCount": "{count}/{max}",
+      "add": "Pridať",
+      "alt": "Fotka v albume {index}",
+      "deletePhoto": "Zmazať fotku {index}",
+      "lockedPhoto": "Zamknutá – s Prémiom bude znova aktívna",
+      "privacyHint": "Pred nahraním z fotky odstránime polohu a ďalšie metadáta. Fotky vidíš iba ty a ľudia, ktorým album pošleš.",
+      "accessTitle": "Má prístup",
+      "accessEmpty": "Album zatiaľ nikto nevidí. Pošleš ho v chate tlačidlom so zámkom.",
+      "forever": "Navždy",
+      "expiresAt": "Do {time}",
+      "revoke": "Odobrať",
+      "revokeLabel": "Odobrať prístup používateľovi {name}",
+      "rename": "Uložiť názov",
+      "delete": "Zmazať album",
+      "deleteConfirm": "Album, jeho fotky a všetky prístupy sa natrvalo zmažú. Karty v chate sa zmenia na „Prístup bol odobratý“.",
+      "deleteConfirmButton": "Áno, zmazať",
+      "cancel": "Zrušiť",
+      "notFound": "Tento album neexistuje."
+    },
+    "errors": {
+      "limit_reached": "Dosiahol si limit. S Prémiom môžeš mať 3 albumy po 6 fotiek.",
+      "premium_required": "Táto funkcia je súčasťou Prémia.",
+      "invalid_input": "Skontroluj zadané údaje.",
+      "not_authenticated": "Prihlás sa znova.",
+      "not_allowed": "Toto nemôžeš urobiť.",
+      "rate_limited": "Príliš veľa pokusov. Skús to o chvíľu.",
+      "generic": "Niečo sa pokazilo. Skús to znova.",
+      "upload_failed": "Fotku sa nepodarilo nahrať. Skús to znova.",
+      "decode_failed": "Tento formát fotky sa nedá nahrať. Skús JPEG alebo PNG.",
+      "notImage": "Vyber obrázok.",
+      "tooLarge": "Fotka je príliš veľká (max. 25 MB)."
+    }
   },
   "safety": {
     "block": "Blokovať",
@@ -567,7 +649,7 @@
           "li2": "<b>Profil</b> – meno alebo prezývka, dátum narodenia (ostatní vidia iba vek), popis, výška, fotky, jazyk; voliteľne hmotnosť, dĺžka penisu, pozícia, orientácia a čo hľadáš. Účel: fungovanie zoznamky. Základ: plnenie zmluvy a pri údajoch o orientácii, sexuálnom živote a preferenciách výslovný súhlas (časť 3).",
           "li3": "<b>Poloha</b> – iba keď ju v prehliadači povolíš a aplikáciu máš otvorenú. Na server posielame súradnice zaokrúhlené na 3 desatinné miesta a server ich uloží zaokrúhlené na mriežku približne 500 m. Účel: zobrazenie ľudí v okolí. Základ: plnenie zmluvy.",
           "li4": "<b>Aktivita</b> – čas poslednej aktivity (najviac raz za 4 minúty) na zobrazenie zelenej bodky „online“. Ostatní nikdy nevidia čas, iba či si bol aktívny za posledných 10 minút, a online stav môžeš skryť. Základ: plnenie zmluvy.",
-          "li5": "<b>Lajky, zhody, konverzácie a správy</b> vrátane fotiek v chate. Základ: plnenie zmluvy.",
+          "li5": "<b>Lajky, zhody, konverzácie a správy</b> vrátane fotiek v chate a <b>súkromných albumov</b> (názov, fotky a komu a do kedy si dal prístup). Základ: plnenie zmluvy.",
           "li6": "<b>Bezpečnosť a moderácia</b> – blokovania a nahlásenia (dôvod, voliteľný popis, stav riešenia). Nahlásený profil a jeho fotky (nie správy) môže posúdiť poverený moderátor; každý jeho krok sa zapisuje do nemenného auditného záznamu (kto, kedy, aká akcia, dôvod). Pri porušení podmienok môžeme zmazať fotku alebo účet zablokovať. Účel: ochrana používateľov a plnenie povinností podľa nariadenia o digitálnych službách (DSA). Základ: oprávnený záujem a právna povinnosť (čl. 6 ods. 1 písm. f a c).",
           "li7": "<b>Prémium</b> – identifikátor zákazníka v Stripe, stav a dátum konca predplatného. Čísla kariet nevidíme ani neukladáme. Základ: plnenie zmluvy; účtovné doklady uchovávame podľa účtovných a daňových predpisov (právna povinnosť).",
           "li8": "<b>Push upozornenia</b> – adresa odberu a šifrovacie kľúče tvojho prehliadača, iba ak upozornenia zapneš. Základ: súhlas (čl. 6 ods. 1 písm. a), ktorý odvoláš ich vypnutím.",
@@ -589,7 +671,7 @@
         "title": "4. Ako tvoje súkromie chránime",
         "items": {
           "li1": "<b>Poloha:</b> server ukladá iba polohu zaokrúhlenú na mriežku približne 500 m v časti databázy, ku ktorej nemá prístup žiadna aplikácia ani používateľ. Ostatní vidia iba pásmo vzdialenosti (najmenej „menej ako 1 km“, ďalej po 1 km a nad 10 km po 5 km), nikdy súradnice. Proti zisťovaniu polohy (trilaterácii) chránia aj limity počtu dopytov. Vzdialenosť môžeš úplne skryť.",
-          "li2": "<b>Fotky:</b> pred nahraním ich tvoj prehliadač prekóduje, čím odstráni EXIF metadáta vrátane GPS polohy a typu zariadenia. Fotky ležia v súkromnom úložisku a zobrazujú sa iba cez dočasné podpísané odkazy s krátkou platnosťou. Prijaté fotky v chate sú rozmazané, kým ich neodkryješ.",
+          "li2": "<b>Fotky:</b> pred nahraním ich tvoj prehliadač prekóduje, čím odstráni EXIF metadáta vrátane GPS polohy a typu zariadenia. Fotky ležia v súkromnom úložisku a zobrazujú sa iba cez dočasné podpísané odkazy s krátkou platnosťou. Prijaté fotky v chate sú rozmazané, kým ich neodkryješ. Fotky zo súkromného albumu môže otvoriť iba ten, komu si album poslal, a iba kým má platný prístup; po odobratí alebo vypršaní mu server ďalší odkaz nevydá.",
           "li3": "<b>Diskrétne upozornenia:</b> push upozornenie obsahuje iba typ udalosti (napr. nová správa), nikdy meno, text správy ani fotku. Text upozornenia zloží až tvoje zariadenie.",
           "li4": "<b>Prístup k dátam:</b> každá tabuľka v databáze má pravidlá prístupu na úrovni riadkov; údaje iných ľudí sa dajú čítať iba cez kontrolované funkcie, ktoré rešpektujú blokovanie aj inkognito. Zablokovaní ľudia sa navzájom nevidia.",
           "li5": "<b>Šifrovanie:</b> komunikácia prebieha iba cez HTTPS (TLS) a dáta sú u poskytovateľa šifrované aj v úložisku. Správy nie sú šifrované end-to-end – na serveri sú uložené, aby si ich videl na každom zariadení.",
@@ -609,7 +691,7 @@
         "title": "6. Ako dlho údaje uchovávame",
         "items": {
           "li1": "Údaje účtu, profilu, správy a fotky uchovávame, kým máš účet.",
-          "li2": "<b>Zmazanie účtu</b> jedným tlačidlom v Profile okamžite a natrvalo zmaže účet, profil, polohu, fotky, lajky, žmurknutia, návštevy profilov, status, zhody, súhlasy aj konverzácie (vrátane fotiek oboch strán v nich) a zruší predplatné v Stripe. Zo záloh databázy zmiznú v rámci ich bežnej rotácie.",
+          "li2": "<b>Zmazanie účtu</b> jedným tlačidlom v Profile okamžite a natrvalo zmaže účet, profil, polohu, fotky, lajky, žmurknutia, návštevy profilov, status, zhody, súhlasy, súkromné albumy aj konverzácie (vrátane fotiek oboch strán v nich) a zruší predplatné v Stripe. Zo záloh databázy zmiznú v rámci ich bežnej rotácie.",
           "li3": "Účtovné doklady o platbách uchovávame po dobu, ktorú vyžadujú účtovné a daňové predpisy (spravidla 10 rokov).",
           "li4": "Technické logy poskytovateľov sa mažú automaticky po krátkej dobe.",
           "li5": "<b>Zablokovaný účet:</b> aby si zablokovaný človek nemohol založiť nový účet, uchovávame iba odtlačok jeho e-mailu (HMAC-SHA-256 s tajným kľúčom, z ktorého sa e-mail nedá spätne zistiť) najviac 5 rokov; pri odblokovaní ho hneď zmažeme. Auditné záznamy moderácie uchovávame 3 roky; po zmazaní účtu v nich ostáva iba identifikátor, ktorý už nikam nevedie, a anonymné kategórie.",

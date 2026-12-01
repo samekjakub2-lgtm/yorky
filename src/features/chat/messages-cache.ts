@@ -5,13 +5,19 @@ import { z } from 'zod';
 export const MESSAGES_PAGE_SIZE = 50;
 
 /** Stĺpce správy, ktoré klient číta (RLS: iba účastníci konverzácie bez bloku). */
-export const MESSAGE_COLUMNS = 'id, sender_id, body, photo_path, created_at, read_at';
+export const MESSAGE_COLUMNS =
+  'id, sender_id, body, photo_path, album_id, album_expires_at, album_revoked_at, created_at, read_at';
 
 export const ChatMessageSchema = z.object({
   id: z.uuid(),
   sender_id: z.uuid(),
   body: z.string().nullable(),
   photo_path: z.string().nullable(),
+  // Karta súkromného albumu (vkladá iba RPC share_album). Staršie riadky z Realtime
+  // ich môžu mať vynechané – preto default null.
+  album_id: z.string().nullable().default(null),
+  album_expires_at: z.string().nullable().default(null),
+  album_revoked_at: z.string().nullable().default(null),
   created_at: z.string(),
   read_at: z.string().nullable(),
 });

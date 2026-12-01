@@ -3,7 +3,11 @@ import 'server-only';
 import { getFormatter, getTranslations } from 'next-intl/server';
 
 import { CONTACT } from '@/config/legal';
-import { assembleExport, type ExportConversation } from '@/features/legal/export-data';
+import {
+  assembleExport,
+  type ExportAlbum,
+  type ExportConversation,
+} from '@/features/legal/export-data';
 import { createClient } from '@/lib/supabase/server';
 import { createZip, type ZipEntry } from '@/lib/zip';
 
@@ -20,7 +24,7 @@ async function loadMessages(supabase: Client, conversationId: string) {
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await supabase
       .from('messages')
-      .select('sender_id, body, photo_path, created_at, read_at')
+      .select('sender_id, body, photo_path, album_id, album_revoked_at, created_at, read_at')
       .eq('conversation_id', conversationId)
       .order('created_at', { ascending: true })
       .order('id', { ascending: true })
@@ -29,6 +33,31 @@ async function loadMessages(supabase: Client, conversationId: string) {
     rows.push(...data);
     if (data.length < PAGE) return rows;
   }
+}
+
+/** Moje súkromné albumy s fotkami a s tým, komu som dal prístup (mená iba cez RPC). */
+async function loadAlbums(supabase: Client): Promise<ExportAlbum[]> {
+  const { data, error } = await supabase
+    .from('private_albums')
+    .select('id, title, created_at, private_album_photos (storage_path, position, created_at)')
+    .order('created_at');
+  if (error) throw new Error('export_albums_failed');
+  const albums: ExportAlbum[] = [];
+  for (const album of data) {
+    const grants = await supabase.rpc('list_album_grants', { p_album_id: album.id });
+    if (grants.error) throw new Error('export_album_grants_failed');
+    albums.push({
+      title: album.title,
+      created_at: album.created_at,
+      photos: album.private_album_photos,
+      grants: grants.data.map((g) => ({
+        display_name: g.display_name,
+        granted_at: g.granted_at,
+        expires_at: g.expires_at,
+      })),
+    });
+  }
+  return albums;
 }
 
 /** Vyhodí chybu bez detailov – do logu nesmú ísť osobné údaje (pravidlo 7). */
@@ -65,6 +94,8 @@ export async function buildMyDataExport(): Promise<DataExportResult> {
       subscriptions,
       push,
       engagement,
+      albums,
+      albumAccessReceived,
     ] = await Promise.all([
       supabase.from('profiles').select('*').maybeSingle(),
       supabase.from('profile_photos').select('storage_path, position, created_at'),
@@ -86,6 +117,11 @@ export async function buildMyDataExport(): Promise<DataExportResult> {
         .select('store, period_type, purchased_at, expires_at, will_renew, updated_at'),
       supabase.from('push_subscriptions').select('created_at'),
       supabase.rpc('export_my_engagement'),
+      loadAlbums(supabase),
+      supabase
+        .from('private_album_grants')
+        .select('granted_at, expires_at')
+        .eq('granted_to_user_id', user.id),
     ]);
     if (profile.error || entitlement.error) throw new Error('export_profile_failed');
 
@@ -114,6 +150,8 @@ export async function buildMyDataExport(): Promise<DataExportResult> {
       pushSubscriptions: must(push, 'push'),
       conversations: withMessages,
       engagement: must(engagement, 'engagement'),
+      albums,
+      albumAccessReceived: must(albumAccessReceived, 'album_access'),
     });
 
     const entries: ZipEntry[] = [];

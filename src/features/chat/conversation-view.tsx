@@ -12,6 +12,7 @@ import {
   useMessages,
   useSendMessage,
 } from '@/features/chat/api';
+import { ShareAlbumButton } from '@/features/albums/share-album-button';
 import { MessageBubble } from '@/features/chat/message-bubble';
 import { chronological } from '@/features/chat/messages-cache';
 import { PhotoComposer } from '@/features/chat/photo-composer';
@@ -214,6 +215,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                     key={m.id}
                     message={m}
                     mine={m.sender_id === userId}
+                    partnerId={conversation.data?.user_id ?? null}
                     meta={
                       index === lastReadOwnIndex
                         ? `${formatTime(m.created_at)} · ${t('read')}`
@@ -250,6 +252,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
             userId={userId}
             disabled={!conversation.data}
           />
+          <ShareAlbumButton conversationId={conversationId} disabled={!conversation.data} />
           <label className="sr-only" htmlFor="chat-message">
             {t('messageLabel')}
           </label>

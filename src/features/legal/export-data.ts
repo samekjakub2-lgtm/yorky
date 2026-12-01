@@ -4,7 +4,7 @@
  *
  * Zásady (schválené 2026-11-30):
  * - iné osoby uvádzame iba menom z profilu, bez ich ID,
- * - fotky iba tie, ktoré nahral sám používateľ (profilové a odoslané v chate),
+ * - fotky iba tie, ktoré nahral sám používateľ (profilové, odoslané v chate, súkromné albumy),
  * - žiadne súradnice polohy, žiadne kľúče push odberov.
  */
 
@@ -12,6 +12,8 @@ export type ExportMessageRow = {
   sender_id: string;
   body: string | null;
   photo_path: string | null;
+  album_id?: string | null;
+  album_revoked_at?: string | null;
   created_at: string;
   read_at: string | null;
 };
@@ -22,6 +24,14 @@ export type ExportConversation = {
 };
 
 export type ExportPhoto = { storage_path: string; position: number; created_at: string };
+
+/** Vlastný súkromný album: fotky (súbory do ZIP) a komu som dal prístup (iba meno). */
+export type ExportAlbum = {
+  title: string;
+  created_at: string;
+  photos: ExportPhoto[];
+  grants: { display_name: string; granted_at: string; expires_at: string | null }[];
+};
 
 export type ExportSource = {
   userId: string;
@@ -38,13 +48,17 @@ export type ExportSource = {
   subscriptions: Record<string, unknown>[];
   pushSubscriptions: { created_at: string }[];
   conversations: ExportConversation[];
+  /** Moje súkromné albumy. */
+  albums?: ExportAlbum[];
+  /** Prístupy k cudzím albumom, ktoré som dostal (bez mena a fotiek vlastníka). */
+  albumAccessReceived?: { granted_at: string; expires_at: string | null }[];
   /** Výstup RPC export_my_engagement (žmurknutia, moje návštevy, počet návštev môjho profilu). */
   engagement: unknown;
 };
 
 /** Súbor, ktorý treba do ZIP stiahnuť zo Storage. */
 export type ExportFile = {
-  bucket: 'profile-photos' | 'chat-photos';
+  bucket: 'profile-photos' | 'chat-photos' | 'album-photos';
   path: string;
   zipName: string;
 };
@@ -87,10 +101,30 @@ export function assembleExport(source: ExportSource): { json: unknown; files: Ex
         from: fromMe ? 'me' : 'them',
         text: m.body,
         photo,
+        ...(m.album_id || m.album_revoked_at
+          ? { private_album_card: { access_revoked: Boolean(m.album_revoked_at || !m.album_id) } }
+          : {}),
         sent_at: m.created_at,
         read_at: m.read_at,
       };
     }),
+  }));
+
+  const albums = (source.albums ?? []).map((album, albumIndex) => ({
+    title: album.title,
+    created_at: album.created_at,
+    photos: [...album.photos]
+      .sort((a, b) => a.position - b.position)
+      .map((photo, index) => {
+        const zipName = `photos/albums/${albumIndex + 1}/${index + 1}.${extension(photo.storage_path)}`;
+        files.push({ bucket: 'album-photos', path: photo.storage_path, zipName });
+        return { file: zipName, uploaded_at: photo.created_at };
+      }),
+    access_granted_to: album.grants.map((g) => ({
+      with: g.display_name,
+      granted_at: g.granted_at,
+      expires_at: g.expires_at,
+    })),
   }));
 
   const profile = source.profile
@@ -115,6 +149,8 @@ export function assembleExport(source: ExportSource): { json: unknown; files: Ex
     premium: { entitlement: source.entitlement, subscriptions: source.subscriptions },
     push_subscriptions: source.pushSubscriptions,
     conversations,
+    private_albums: albums,
+    private_album_access_received: source.albumAccessReceived ?? [],
     // Žmurknutia (odoslané aj prijaté, druhá strana iba menom), návštevy cudzích profilov
     // a iba POČET návštev môjho profilu (kto si ho pozrel, je údaj o tretej osobe).
     engagement: source.engagement ?? null,
