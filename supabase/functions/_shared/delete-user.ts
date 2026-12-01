@@ -1,6 +1,6 @@
 // Úplné zmazanie účtu – spoločné pre delete-account (používateľ sám) a admin-delete-user
 // (admin pri bane s okamžitým zmazaním dát): Stripe zákazník (zruší predplatné), chatové
-// fotky OBOCH strán každej konverzácie, profilové fotky a auth.users (zvyšok – profil,
+// fotky OBOCH strán každej konverzácie, profilové fotky, súkromné albumy a auth.users (zvyšok – profil,
 // poloha, správy, lajky, nahlásenia, push odbery… – zmaže ON DELETE CASCADE).
 //
 // Secrets: STRIPE_SECRET_KEY (voliteľné – bez neho sa krok Stripe preskočí, ak účet nemá zákazníka).
@@ -8,6 +8,7 @@ import type { createAdminClient } from './supabase-admin.ts';
 
 const BUCKET = 'profile-photos';
 const CHAT_BUCKET = 'chat-photos';
+const ALBUM_BUCKET = 'album-photos';
 
 type AdminClient = ReturnType<typeof createAdminClient>;
 
@@ -68,7 +69,20 @@ export async function deleteUserCompletely(
     return { ok: false, error: 'storage_remove_failed', status: 500 };
   }
 
-  // 4) Používateľ – kaskádovo zmaže profil, polohu, správy, blokácie, nároky, push odbery.
+  // 4) Súkromné albumy – "<user_id>/<album_id>/<uuid>.jpg". Storage list nie je rekurzívny,
+  //    preto po priečinkoch albumov (aj tých, ktoré už v DB nie sú – osirelé súbory).
+  const { data: albumFolders, error: albumListError } = await admin.storage
+    .from(ALBUM_BUCKET)
+    .list(userId, { limit: 100 });
+  if (albumListError) return { ok: false, error: 'album_storage_list_failed', status: 500 };
+  for (const folder of albumFolders ?? []) {
+    if (!(await emptyFolder(admin, ALBUM_BUCKET, `${userId}/${folder.name}`))) {
+      return { ok: false, error: 'album_storage_remove_failed', status: 500 };
+    }
+  }
+
+  // 5) Používateľ – kaskádovo zmaže profil, polohu, správy, blokácie, nároky, push odbery,
+  //    albumy, ich fotky a prístupy (karty albumov u druhých sa ukončia triggerom).
   const { error: deleteError } = await admin.auth.admin.deleteUser(userId);
   if (deleteError) return { ok: false, error: 'delete_failed', status: 500 };
 

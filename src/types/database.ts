@@ -192,6 +192,9 @@ export type Database = {
       };
       messages: {
         Row: {
+          album_expires_at: string | null;
+          album_id: string | null;
+          album_revoked_at: string | null;
           body: string | null;
           conversation_id: string;
           created_at: string;
@@ -202,6 +205,9 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          album_expires_at?: string | null;
+          album_id?: string | null;
+          album_revoked_at?: string | null;
           body?: string | null;
           conversation_id: string;
           created_at?: string;
@@ -211,6 +217,9 @@ export type Database = {
           sender_id: string;
         };
         Update: {
+          album_expires_at?: string | null;
+          album_id?: string | null;
+          album_revoked_at?: string | null;
           body?: string | null;
           conversation_id?: string;
           created_at?: string;
@@ -221,6 +230,13 @@ export type Database = {
         };
         Relationships: [
           {
+            foreignKeyName: 'messages_album_id_fkey';
+            columns: ['album_id'];
+            isOneToOne: false;
+            referencedRelation: 'private_albums';
+            referencedColumns: ['id'];
+          },
+          {
             foreignKeyName: 'messages_conversation_id_fkey';
             columns: ['conversation_id'];
             isOneToOne: false;
@@ -230,6 +246,106 @@ export type Database = {
           {
             foreignKeyName: 'messages_sender_id_fkey';
             columns: ['sender_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      private_album_grants: {
+        Row: {
+          album_id: string;
+          expires_at: string | null;
+          granted_at: string;
+          granted_to_user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          album_id: string;
+          expires_at?: string | null;
+          granted_at?: string;
+          granted_to_user_id: string;
+        };
+        Update: {
+          album_id?: string;
+          expires_at?: string | null;
+          granted_at?: string;
+          granted_to_user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'private_album_grants_album_id_fkey';
+            columns: ['album_id'];
+            isOneToOne: false;
+            referencedRelation: 'private_albums';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'private_album_grants_granted_to_user_id_fkey';
+            columns: ['granted_to_user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      private_album_photos: {
+        Row: {
+          album_id: string;
+          created_at: string;
+          id: string;
+          position: number;
+          storage_path: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          album_id: string;
+          created_at?: string;
+          id?: string;
+          position?: number;
+          storage_path: string;
+        };
+        Update: {
+          album_id?: string;
+          created_at?: string;
+          id?: string;
+          position?: number;
+          storage_path?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'private_album_photos_album_id_fkey';
+            columns: ['album_id'];
+            isOneToOne: false;
+            referencedRelation: 'private_albums';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      private_albums: {
+        Row: {
+          created_at: string;
+          id: string;
+          title: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          title: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          title?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'private_albums_user_id_fkey';
+            columns: ['user_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
@@ -778,8 +894,28 @@ export type Database = {
           weight_kg: number;
         }[];
       };
+      get_shared_album: {
+        Args: { p_message_id: string };
+        Returns: {
+          album_id: string;
+          expires_at: string;
+          photo_count: number;
+          photo_paths: string[];
+          status: string;
+          title: string;
+        }[];
+      };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       like_profile: { Args: { p_user_id: string }; Returns: string };
+      list_album_grants: {
+        Args: { p_album_id: string };
+        Returns: {
+          display_name: string;
+          expires_at: string;
+          granted_at: string;
+          user_id: string;
+        }[];
+      };
       list_conversations: {
         Args: { p_conversation_id?: string };
         Returns: {
@@ -789,6 +925,7 @@ export type Database = {
           last_message_body: string;
           last_message_from_me: boolean;
           last_message_is_photo: boolean;
+          last_message_kind: string;
           primary_photo_path: string;
           profile_visible: boolean;
           unread_count: number;
@@ -886,6 +1023,10 @@ export type Database = {
         }[];
       };
       record_profile_view: { Args: { p_user_id: string }; Returns: undefined };
+      revoke_album_access: {
+        Args: { p_album_id: string; p_user_id: string };
+        Returns: undefined;
+      };
       save_push_subscription: {
         Args: { p_auth: string; p_endpoint: string; p_p256dh: string };
         Returns: undefined;
@@ -896,6 +1037,10 @@ export type Database = {
       };
       set_my_status: {
         Args: { p_hours?: number; p_preset?: string; p_text?: string };
+        Returns: string;
+      };
+      share_album: {
+        Args: { p_album_id: string; p_conversation_id: string; p_duration?: string };
         Returns: string;
       };
       start_conversation: { Args: { p_other: string }; Returns: string };

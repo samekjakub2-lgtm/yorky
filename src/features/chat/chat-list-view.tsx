@@ -55,7 +55,12 @@ export function ChatListView() {
     return (
       <ul className="-mx-4 flex flex-col">
         {conversations.data.map((c) => {
-          const lastBody = c.last_message_is_photo ? t('photo.preview') : c.last_message_body;
+          const lastBody =
+            c.last_message_kind === 'album'
+              ? t('album.preview')
+              : c.last_message_is_photo
+                ? t('photo.preview')
+                : c.last_message_body;
           const preview = lastBody
             ? c.last_message_from_me
               ? t('you', { body: lastBody })

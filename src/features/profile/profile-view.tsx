@@ -1,7 +1,7 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { ChevronRight, ShieldCheck } from 'lucide-react';
+import { ChevronRight, Lock, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
@@ -48,6 +48,7 @@ function Toggle({
 export function ProfileView() {
   const t = useTranslations('profile');
   const tPrivacy = useTranslations('legal.privacySection');
+  const tAlbums = useTranslations('albums');
   const queryClient = useQueryClient();
   const profile = useMyProfile();
   const premium = usePremium();
@@ -77,6 +78,16 @@ export function ProfileView() {
       {profile.data ? (
         <div className="mb-8 flex flex-col gap-8">
           <PhotoManager />
+          <Link
+            href="/profile/albumy"
+            className="bg-surface -mt-4 flex min-h-14 items-center gap-3 rounded-2xl px-4 py-3">
+            <Lock aria-hidden className="text-accent size-6 shrink-0" />
+            <span className="flex flex-1 flex-col">
+              <span className="font-semibold">{tAlbums('title')}</span>
+              <span className="text-muted text-xs">{tAlbums('linkHint')}</span>
+            </span>
+            <ChevronRight aria-hidden className="text-muted size-5 shrink-0" />
+          </Link>
           <StatusSection />
           <section aria-labelledby="details-title" className="flex flex-col gap-3">
             <h2 id="details-title" className="text-lg font-semibold">
