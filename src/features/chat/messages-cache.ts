@@ -1,5 +1,5 @@
 import type { InfiniteData } from '@tanstack/react-query';
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 /** Počet správ na jednu stránku (prvé načítanie aj každé dočítanie starších). */
 export const MESSAGES_PAGE_SIZE = 50;

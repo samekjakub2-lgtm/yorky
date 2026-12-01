@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 export type ActionError =
   'invalid_input' | 'not_authenticated' | 'not_allowed' | 'rate_limited' | 'generic';

@@ -1,4 +1,4 @@
-import { seededGradient } from '@/components/gradient-seed';
+import { seededGradientClass } from '@/components/gradient-seed';
 import { Photo } from '@/components/photo';
 
 /**
@@ -21,8 +21,7 @@ export function Avatar({
   return (
     <span
       aria-hidden
-      style={{ backgroundImage: seededGradient(seed ?? name) }}
-      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full font-bold text-white ${
+      className={`${seededGradientClass(seed ?? name)} flex shrink-0 items-center justify-center overflow-hidden rounded-full font-bold text-white ${
         size === 'sm' ? 'size-9 text-sm' : 'size-12 text-lg'
       }`}>
       {photoUrl ? <Photo src={photoUrl} alt="" /> : name.trim().charAt(0).toUpperCase()}

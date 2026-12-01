@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 /** Súkromný bucket – klienti doň iba nahrávajú, čítať ho nesmie nikto (iba server pre admina). */
 export const VERIFICATION_BUCKET = 'verification-selfies';

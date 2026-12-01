@@ -1299,5 +1299,15 @@
       "multiple_people": "Na fotce je více lidí",
       "other": "Jiný důvod"
     }
+  },
+  "language": {
+    "label": "Jazyk",
+    "switcherLabel": "Jazyk aplikace",
+    "sk": "SK",
+    "cs": "CZ",
+    "skName": "Slovenčina",
+    "csName": "Čeština",
+    "hint": "Jazyk se uloží do účtu – použije se i v upozorněních a e-mailech.",
+    "error": "Jazyk se nepodařilo uložit. Zkus to znovu."
   }
 }

@@ -25,3 +25,45 @@ export function localeFromAcceptLanguage(header: string | null | undefined): Loc
   }
   return null;
 }
+
+/** Ručná voľba platí rok; prepínač ju pri každej zmene obnoví. */
+export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+
+/**
+ * Výber jazyka (CLAUDE.md, pravidlo 3): URL verejného obsahu (hreflang) → ručná voľba
+ * z prepínača (cookie, na prihlásenom zariadení zosynchronizovaná s profiles.preferred_language)
+ * → jazyk prehliadača (Accept-Language) → slovenčina.
+ */
+export function resolveLocale({
+  contentLocale,
+  cookie,
+  acceptLanguage,
+}: {
+  contentLocale?: string | null;
+  cookie?: string | null;
+  acceptLanguage?: string | null;
+}): Locale {
+  if (isLocale(contentLocale)) return contentLocale;
+  if (isLocale(cookie)) return cookie;
+  return localeFromAcceptLanguage(acceptLanguage) ?? defaultLocale;
+}
+
+/**
+ * Zosúladenie jazyka po prihlásení: uložená voľba účtu vyhráva (prihlásenie na novom
+ * zariadení), a ak ju účet ešte nemá, prevezme ručnú voľbu z tohto zariadenia.
+ */
+export function planLanguageSync({
+  accountPreference,
+  deviceCookie,
+}: {
+  accountPreference: string | null | undefined;
+  deviceCookie: string | null | undefined;
+}): { setCookie: Locale | null; saveToAccount: Locale | null } {
+  if (isLocale(accountPreference)) {
+    return {
+      setCookie: accountPreference === deviceCookie ? null : accountPreference,
+      saveToAccount: null,
+    };
+  }
+  return { setCookie: null, saveToAccount: isLocale(deviceCookie) ? deviceCookie : null };
+}

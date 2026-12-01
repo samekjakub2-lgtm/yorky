@@ -155,7 +155,10 @@ s polohou – stráži to `supabase/tests/01_location_privacy.test.sql`.
 - Každý kľúč musí existovať v `messages/sk.json` aj `messages/cs.json` – kontroluje test parity; kľúče sú typovo kontrolované.
 - Platí aj pre `<title>`, metadata, manifest, e-maily, texty notifikácií a chybové hlášky.
 - Množné čísla cez ICU syntax (`{count, plural, one {…} few {…} other {…}}`) – SK aj CZ majú tvar pre 2–4.
-- Jazyk: cookie → `Accept-Language` → fallback `sk`. URL bez jazykového prefixu.
+- Jazyk: ručná voľba (cookie `NEXT_LOCALE` z prepínača SK | CZ) → `Accept-Language` → fallback `sk`
+  (`resolveLocale` v `src/i18n/config.ts`). URL bez jazykového prefixu. Prepínač (`src/features/locale/`) uloží voľbu
+  do cookie a prihlásenému aj do `profiles.preferred_language` + `user_metadata.locale` (e-maily); po prihlásení
+  vyhráva jazyk z účtu. Zmena bez reloadu cez `router.refresh()`. Žiadny localStorage.
   **Výnimka – verejný SEO obsah:** jazyk určuje URL (SK bez prefixu, CZ pod `/cs`), proxy nastaví
   hlavičku `x-yorky-locale` (`src/features/seo/paths.ts`) a `src/i18n/request.ts` ju uprednostní pred cookie.
 - Dátumy a čísla cez formátovače `next-intl` podľa aktívneho jazyka.
@@ -177,8 +180,10 @@ s polohou – stráži to `supabase/tests/01_location_privacy.test.sql`.
 
 ### 6. Notifikácie nikdy neobsahujú text správ ani mená
 
-- Payload Web Push obsahuje iba typ udalosti (napr. `{ "type": "message" }`) – žiadny text, meno, fotku ani ID používateľa.
-- Text notifikácie skladá service worker z prekladov (napr. „Nová správa“ / „Nová zpráva“).
+- Payload Web Push obsahuje iba typ udalosti a jazyk príjemcu (napr. `{ "type": "message", "lang": "cs" }`) – žiadny text,
+  meno, fotku ani ID používateľa. Payload je šifrovaný pre konkrétne zariadenie (RFC 8291).
+- Text notifikácie skladá service worker z prekladov v jazyku z payloadu, inak podľa jazyka zariadenia
+  (`src/features/push/push-texts.ts`, napr. „Nová správa“ / „Nová zpráva“).
 - Ikona a názov notifikácie sú neutrálne. Po kliknutí sa otvorí aplikácia, obsah sa načíta až po prihlásení.
 
 ### 7. Nikdy nelogovať osobné údaje
@@ -283,6 +288,13 @@ Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
 - Fotky v **privátnom** Storage buckete, prístup iba cez podpísané URL s krátkou platnosťou.
 - Service worker cachuje iba statické súbory aplikácie – **nikdy** odpovede API, stránky s osobnými údajmi ani podpísané URL fotiek.
 - Bezpečnostné hlavičky: CSP, `Referrer-Policy: no-referrer`, `Permissions-Policy` (geolokácia iba pre vlastnú doménu).
+  - CSP je prísna s nonce pre každú požiadavku (`src/lib/security/csp.ts`, nastavuje `src/proxy.ts`): bez `'unsafe-inline'`
+    a `'unsafe-eval'`, mimo vlastnej domény iba presný Supabase host (`https` + `wss`). Novú externú doménu pridaj iba tam
+    a do `csp.test.ts`; e2e `security-headers.spec.ts` zlyhá pri akomkoľvek porušení CSP.
+  - Žiadne `style={{…}}` (atribút `style` v HTML zo servera CSP zablokuje) – statické hodnoty cez triedy Tailwindu,
+    dynamické cez ref (`element.style`). Stráži ESLint `react/forbid-dom-props`.
+  - Zod iba cez `@/lib/zod` (režim `jitless`, inak skúša `new Function`) – stráži ESLint `no-restricted-imports`.
+  - Stripe Checkout/Portal sú presmerovania (`window.location.assign`), nie formulár – `form-action 'self'` by ich zablokoval.
 - Zmazanie účtu skutočne maže dáta (vrátane Storage) a zruší predplatné v Stripe; nie iba soft-delete.
 - Stripe webhook overuje podpis; stav predplatného berie zo Stripe API, nie z tela udalosti.
 - „Píše…“ = Realtime Broadcast na **súkromnom** kanáli `conversation:<id>` (RLS na `realtime.messages`:
@@ -296,4 +308,4 @@ Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
 - Stripe: Checkout + Customer Portal, Route Handler `api/stripe/webhook` (podpis, stav zo Stripe API → `entitlements`, `subscriptions`, `stripe_customers`).
 - Fotky: upload v profile a zobrazenie cez podpísané URL; obrazovka premium.
 - Doplniť údaje prevádzkovateľa v `src/config/legal.ts` (build varuje, kým sú tam `[DOPLNIŤ: …]`); pred Stripe checkoutom pridať súhlas so začatím plnenia (strata práva na odstúpenie).
-- CSP hlavička (s nonce) a ikony podľa dizajnu.
+- Ikony podľa dizajnu.

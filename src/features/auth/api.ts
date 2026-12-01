@@ -1,10 +1,12 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { z } from 'zod';
+import { useLocale } from 'next-intl';
 
 import { PASSWORD_SET_KEY, PasswordSchema } from '@/features/auth/password';
+import { syncLanguageAfterSignIn } from '@/features/locale/actions';
 import { createClient } from '@/lib/supabase/client';
+import { z } from '@/lib/zod';
 
 export const EmailSchema = z.email();
 // Supabase vie posielať kód s 6 až 10 číslicami (nastavenie „Email OTP Length“).
@@ -23,12 +25,15 @@ export function usePasswordSignIn() {
         password,
       });
       if (error) throw error;
+      // Jazyk uložený v účte (napr. zvolený na inom zariadení) prepíše cookie.
+      await syncLanguageAfterSignIn();
     },
   });
 }
 
 /** Kód z e-mailu – iba pri registrácii a pri zabudnutom hesle. */
 export function useSendOtp() {
+  const locale = useLocale();
   return useMutation({
     mutationFn: async (email: string) => {
       const { error } = await createClient().auth.signInWithOtp({
@@ -37,6 +42,8 @@ export function useSendOtp() {
           shouldCreateUser: true,
           // Ak e-mail obsahuje odkaz namiesto kódu, vráti používateľa sem (PKCE).
           emailRedirectTo: `${window.location.origin}/auth/callback`,
+          // Jazyk e-mailu: šablóny Supabase Auth čítajú {{ .Data.locale }} (iba pri novom účte).
+          data: { locale },
         },
       });
       if (error) throw error;
@@ -53,6 +60,7 @@ export function useVerifyOtp() {
         type: 'email',
       });
       if (error) throw error;
+      await syncLanguageAfterSignIn();
     },
   });
 }
