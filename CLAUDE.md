@@ -283,6 +283,13 @@ Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
 - Fotky v **privátnom** Storage buckete, prístup iba cez podpísané URL s krátkou platnosťou.
 - Service worker cachuje iba statické súbory aplikácie – **nikdy** odpovede API, stránky s osobnými údajmi ani podpísané URL fotiek.
 - Bezpečnostné hlavičky: CSP, `Referrer-Policy: no-referrer`, `Permissions-Policy` (geolokácia iba pre vlastnú doménu).
+  - CSP je prísna s nonce pre každú požiadavku (`src/lib/security/csp.ts`, nastavuje `src/proxy.ts`): bez `'unsafe-inline'`
+    a `'unsafe-eval'`, mimo vlastnej domény iba presný Supabase host (`https` + `wss`). Novú externú doménu pridaj iba tam
+    a do `csp.test.ts`; e2e `security-headers.spec.ts` zlyhá pri akomkoľvek porušení CSP.
+  - Žiadne `style={{…}}` (atribút `style` v HTML zo servera CSP zablokuje) – statické hodnoty cez triedy Tailwindu,
+    dynamické cez ref (`element.style`). Stráži ESLint `react/forbid-dom-props`.
+  - Zod iba cez `@/lib/zod` (režim `jitless`, inak skúša `new Function`) – stráži ESLint `no-restricted-imports`.
+  - Stripe Checkout/Portal sú presmerovania (`window.location.assign`), nie formulár – `form-action 'self'` by ich zablokoval.
 - Zmazanie účtu skutočne maže dáta (vrátane Storage) a zruší predplatné v Stripe; nie iba soft-delete.
 - Stripe webhook overuje podpis; stav predplatného berie zo Stripe API, nie z tela udalosti.
 - „Píše…“ = Realtime Broadcast na **súkromnom** kanáli `conversation:<id>` (RLS na `realtime.messages`:
@@ -296,4 +303,4 @@ Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
 - Stripe: Checkout + Customer Portal, Route Handler `api/stripe/webhook` (podpis, stav zo Stripe API → `entitlements`, `subscriptions`, `stripe_customers`).
 - Fotky: upload v profile a zobrazenie cez podpísané URL; obrazovka premium.
 - Doplniť údaje prevádzkovateľa v `src/config/legal.ts` (build varuje, kým sú tam `[DOPLNIŤ: …]`); pred Stripe checkoutom pridať súhlas so začatím plnenia (strata práva na odstúpenie).
-- CSP hlavička (s nonce) a ikony podľa dizajnu.
+- Ikony podľa dizajnu.

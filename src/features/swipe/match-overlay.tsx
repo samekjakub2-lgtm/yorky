@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 
 import { buttonClassName } from '@/components/button';
-import { seededGradient } from '@/components/gradient-seed';
+import { seededGradientClass } from '@/components/gradient-seed';
 import { Photo } from '@/components/photo';
 
 type Person = { id: string; name: string; photoUrl?: string };
@@ -18,8 +18,7 @@ function Portrait({ person, className }: { person: Person; className: string }) 
         <Photo src={person.photoUrl} alt="" />
       ) : (
         <div
-          style={{ backgroundImage: seededGradient(person.id) }}
-          className="flex size-full items-center justify-center text-4xl font-extrabold text-white/90">
+          className={`${seededGradientClass(person.id)} flex size-full items-center justify-center text-4xl font-extrabold text-white/90`}>
           <span aria-hidden>{person.name.trim().charAt(0).toUpperCase()}</span>
         </div>
       )}

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 /** Ako často najviac posielame „píše“ počas písania. */
 export const TYPING_SEND_INTERVAL_MS = 2000;

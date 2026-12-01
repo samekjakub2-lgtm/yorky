@@ -17,7 +17,7 @@ import { useState } from 'react';
 
 import { Button } from '@/components/button';
 import { OnlineDot, Tag } from '@/components/chip';
-import { seededGradient } from '@/components/gradient-seed';
+import { seededGradientClass } from '@/components/gradient-seed';
 import { Photo } from '@/components/photo';
 import { VerifiedBadge } from '@/components/verified-badge';
 import { useUserId } from '@/features/auth/user-context';
@@ -169,8 +169,7 @@ export function PublicProfileView({ userId }: { userId: string }) {
           </ul>
         ) : (
           <div
-            style={{ backgroundImage: seededGradient(person.id) }}
-            className="flex aspect-[3/4] items-center justify-center text-7xl font-extrabold text-white/90">
+            className={`${seededGradientClass(person.id)} flex aspect-[3/4] items-center justify-center text-7xl font-extrabold text-white/90`}>
             <span aria-hidden>{person.display_name.trim().charAt(0).toUpperCase()}</span>
           </div>
         )}

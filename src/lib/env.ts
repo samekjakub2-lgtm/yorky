@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 /**
  * Verejné premenné (prefix NEXT_PUBLIC_ – dostanú sa do prehliadača).

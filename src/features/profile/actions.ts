@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { getLocale } from 'next-intl/server';
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 import { recordMyConsents } from '@/features/legal/actions';
 import { ConsentInputSchema } from '@/features/legal/schemas';

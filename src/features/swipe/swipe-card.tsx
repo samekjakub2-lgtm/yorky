@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { type Ref, useImperativeHandle, useState } from 'react';
 
 import { OnlineDot, Tag } from '@/components/chip';
-import { seededGradient } from '@/components/gradient-seed';
+import { seededGradientClass } from '@/components/gradient-seed';
 import { Photo } from '@/components/photo';
 import { VerifiedBadge } from '@/components/verified-badge';
 import { formatDistanceBucket } from '@/features/discovery/distance';
@@ -81,8 +81,7 @@ export function SwipeCard({ card, photoUrls, isTop, onSwiped, onOpenDetail, ref 
         <div className="size-full animate-pulse bg-white/5" />
       ) : (
         <div
-          style={{ backgroundImage: seededGradient(card.id) }}
-          className="flex size-full items-center justify-center text-8xl font-extrabold text-white/90">
+          className={`${seededGradientClass(card.id)} flex size-full items-center justify-center text-8xl font-extrabold text-white/90`}>
           <span aria-hidden>{card.display_name.trim().charAt(0).toUpperCase()}</span>
         </div>
       )}
@@ -106,15 +105,13 @@ export function SwipeCard({ card, photoUrls, isTop, onSwiped, onOpenDetail, ref 
       <div
         ref={likeLabelRef}
         aria-hidden
-        style={{ opacity: 0 }}
-        className="absolute top-10 left-5 -rotate-12 rounded-xl border-4 border-emerald-400 px-3 py-1 text-2xl font-extrabold tracking-wider text-emerald-400 uppercase">
+        className="absolute top-10 left-5 -rotate-12 rounded-xl border-4 border-emerald-400 px-3 py-1 text-2xl font-extrabold tracking-wider text-emerald-400 uppercase opacity-0">
         {t('stampLike')}
       </div>
       <div
         ref={passLabelRef}
         aria-hidden
-        style={{ opacity: 0 }}
-        className="absolute top-10 right-5 rotate-12 rounded-xl border-4 border-rose-500 px-3 py-1 text-2xl font-extrabold tracking-wider text-rose-500 uppercase">
+        className="absolute top-10 right-5 rotate-12 rounded-xl border-4 border-rose-500 px-3 py-1 text-2xl font-extrabold tracking-wider text-rose-500 uppercase opacity-0">
         {t('stampPass')}
       </div>
 

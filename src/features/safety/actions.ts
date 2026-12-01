@@ -1,6 +1,6 @@
 'use server';
 
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 import { type ActionResult, fail, fromDbError, ok, UuidSchema } from '@/lib/action-result';
 import { createClient, getUserId } from '@/lib/supabase/server';

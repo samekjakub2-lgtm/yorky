@@ -7,7 +7,7 @@ import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { Avatar } from '@/components/avatar';
 import { EmptyState } from '@/components/empty-state';
 import { QuietStreetIllustration } from '@/components/illustrations';
-import { seededGradient } from '@/components/gradient-seed';
+import { seededGradientClass } from '@/components/gradient-seed';
 import { useProfileViews, useProfileViewsSummary } from '@/features/profile-views/api';
 
 /** Zástupné „rozmazané“ dlaždice pre Free – iba farby z indexu, žiadne skutočné údaje. */
@@ -38,8 +38,7 @@ export function ProfileViewsSection({ isPremium }: { isPremium: boolean }) {
             {PLACEHOLDER_SEEDS.slice(0, Math.min(count, PLACEHOLDER_SEEDS.length)).map((seed) => (
               <li
                 key={seed}
-                style={{ backgroundImage: seededGradient(seed) }}
-                className="aspect-square rounded-2xl opacity-80 blur-[6px]"
+                className={`${seededGradientClass(seed)} aspect-square rounded-2xl opacity-80 blur-[6px]`}
               />
             ))}
           </ul>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 import { PASSWORD_SET_KEY, PasswordSchema } from '@/features/auth/password';
 import { createClient } from '@/lib/supabase/client';

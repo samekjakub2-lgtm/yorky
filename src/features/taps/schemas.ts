@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 export const TAP_TYPES = ['wave', 'fire', 'eyes'] as const;
 export type TapType = (typeof TAP_TYPES)[number];

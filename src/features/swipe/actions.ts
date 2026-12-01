@@ -1,6 +1,6 @@
 'use server';
 
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 import { fromDbError } from '@/lib/action-result';
 import type { SwipeCard, SwipeErrorCode, SwipeResult } from '@/features/swipe/types';

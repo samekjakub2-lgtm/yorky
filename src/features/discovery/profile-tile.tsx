@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { OnlineDot, Tag } from '@/components/chip';
-import { seededGradient } from '@/components/gradient-seed';
+import { seededGradientClass } from '@/components/gradient-seed';
 import { Photo } from '@/components/photo';
 import { VerifiedBadge } from '@/components/verified-badge';
 import { formatDistanceBucket } from '@/features/discovery/distance';
@@ -48,8 +48,7 @@ export function ProfileTile({
 
   return (
     <article
-      style={photoUrl ? undefined : { backgroundImage: seededGradient(userId) }}
-      className="bg-surface relative flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-2xl p-2 text-white">
+      className={`${photoUrl ? '' : seededGradientClass(userId)} bg-surface relative flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-2xl p-2 text-white`}>
       {photoUrl ? (
         <div className="absolute inset-0">
           <Photo src={photoUrl} alt={t('photoAlt', { name: displayName })} />

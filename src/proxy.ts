@@ -3,6 +3,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 
 import { publicEnv } from '@/lib/env';
 import { CONTENT_LOCALE_HEADER, contentLocaleForPath } from '@/features/seo/paths';
+import { buildCsp, createNonce, CSP_HEADER } from '@/lib/security/csp';
 import { isIndexable, NOINDEX_HEADER, requiresSignIn, SIGN_IN_PATH } from '@/lib/route-access';
 
 const CALLBACK_PATH = '/auth/callback';
@@ -18,6 +19,15 @@ export async function proxy(request: NextRequest) {
   const contentLocale = contentLocaleForPath(request.nextUrl.pathname);
   if (contentLocale) request.headers.set(CONTENT_LOCALE_HEADER, contentLocale);
   else request.headers.delete(CONTENT_LOCALE_HEADER);
+
+  // Prísna CSP s nonce pre túto požiadavku. Next.js ju prečíta z hlavičky požiadavky
+  // a nonce pridá k svojim skriptom a inline štýlom (src/lib/security/csp.ts).
+  const csp = buildCsp({
+    nonce: createNonce(),
+    supabaseUrl: publicEnv.NEXT_PUBLIC_SUPABASE_URL,
+    isDev: process.env.NODE_ENV === 'development',
+  });
+  request.headers.set(CSP_HEADER, csp);
 
   let response = NextResponse.next({ request });
 
@@ -47,7 +57,7 @@ export async function proxy(request: NextRequest) {
   if (pathname !== CALLBACK_PATH && (searchParams.has('code') || searchParams.has('error_code'))) {
     const url = request.nextUrl.clone();
     url.pathname = CALLBACK_PATH;
-    return NextResponse.redirect(url);
+    return finalize(NextResponse.redirect(url), pathname, csp);
   }
 
   const { data } = await supabase.auth.getClaims();
@@ -55,15 +65,16 @@ export async function proxy(request: NextRequest) {
   const isPublic = PUBLIC_PATHS.some((p) => pathname.startsWith(p));
 
   if (!isSignedIn && requiresSignIn(pathname)) {
-    return withRobots(NextResponse.redirect(new URL(SIGN_IN_PATH, request.url)), pathname);
+    return finalize(NextResponse.redirect(new URL(SIGN_IN_PATH, request.url)), pathname, csp);
   }
   if (isSignedIn && isPublic) {
-    return withRobots(NextResponse.redirect(new URL('/discover', request.url)), pathname);
+    return finalize(NextResponse.redirect(new URL('/discover', request.url)), pathname, csp);
   }
-  return withRobots(response, pathname);
+  return finalize(response, pathname, csp);
 }
 
-function withRobots(response: NextResponse, pathname: string): NextResponse {
+function finalize(response: NextResponse, pathname: string, csp: string): NextResponse {
+  response.headers.set(CSP_HEADER, csp);
   if (!isIndexable(pathname)) response.headers.set(NOINDEX_HEADER.name, NOINDEX_HEADER.value);
   return response;
 }

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 /** Povolené hodnoty profilových atribútov – musia sedieť s check obmedzeniami v DB. */
 export const ROLES = ['top', 'bottom', 'versatile', 'side'] as const;

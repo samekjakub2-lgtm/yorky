@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 /** Predvoľby statusu „Práve teraz“ – kľúče; text je v prekladoch (status.presets.*). */
 export const STATUS_PRESETS = ['free_place', 'drinks', 'chat', 'gym', 'walk', 'coffee'] as const;

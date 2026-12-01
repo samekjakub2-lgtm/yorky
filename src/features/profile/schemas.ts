@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 export const MAX_PHOTOS = 6; // profile_photos.position je 0–5
 export const MIN_AGE = 18;

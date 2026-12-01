@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 // bcrypt v Supabase Auth berie najviac 72 bajtov; minimum je prísnejšie ako predvolené v Supabase.
 export const PasswordSchema = z

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 /** Oba súhlasy pri registrácii sú povinné – server ich overí znova (aj DB v RPC). */
 export const ConsentInputSchema = z.object({

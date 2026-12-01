@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 /** Privátny bucket súkromných albumov (oddelený od profilových fotiek, ktoré vidí okolie). */
 export const ALBUM_PHOTOS_BUCKET = 'album-photos';
