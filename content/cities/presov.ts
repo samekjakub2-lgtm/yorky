@@ -4,7 +4,7 @@ export const presov: City = {
   slug: 'presov',
   country: 'sk',
   nearby: ['kosice', 'banska-bystrica'],
-  guide: ['first-date', 'photos-location'],
+  guide: ['coming-out', 'first-date'],
   texts: {
     sk: {
       name: 'Prešov',

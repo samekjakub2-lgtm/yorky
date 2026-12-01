@@ -4,7 +4,7 @@ export const kosice: City = {
   slug: 'kosice',
   country: 'sk',
   nearby: ['presov', 'banska-bystrica'],
-  guide: ['photos-location', 'first-date'],
+  guide: ['alternative', 'first-date'],
   texts: {
     sk: {
       name: 'Košice',

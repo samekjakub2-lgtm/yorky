@@ -4,7 +4,7 @@ export const olomouc: City = {
   slug: 'olomouc',
   country: 'cz',
   nearby: ['brno', 'ostrava', 'praha'],
-  guide: ['photos-location', 'first-date'],
+  guide: ['bisexuality', 'photos-location'],
   texts: {
     sk: {
       name: 'Olomouc',

@@ -29,7 +29,7 @@ export async function articleMetadata(locale: Locale, slug: string): Promise<Met
       sk: guidePath('sk', article.texts.sk.slug),
       cs: guidePath('cs', article.texts.cs.slug),
     },
-    title: text.title,
+    title: text.seoTitle ?? text.title,
     description: text.description,
     imageAlt: tSeo('ogImageAlt'),
     article: { publishedTime: article.publishedAt, modifiedTime: article.updatedAt },

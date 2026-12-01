@@ -4,7 +4,7 @@ export const trencin: City = {
   slug: 'trencin',
   country: 'sk',
   nearby: ['zilina', 'trnava', 'brno'],
-  guide: ['photos-location', 'first-date'],
+  guide: ['bisexuality', 'first-date'],
   texts: {
     sk: {
       name: 'Trenčín',

@@ -131,6 +131,8 @@ test.describe('SEO stránky bez prihlásenia', () => {
     await page.setViewportSize({ width: 360, height: 780 });
     for (const path of [
       '/sprievodca/bezpecne-prve-stretnutie-checklist',
+      '/sprievodca/alternativa-ku-grindru',
+      '/cs/pruvodce/coming-out-vlastnim-tempem',
       '/mesta/banska-bystrica',
     ]) {
       await page.goto(path);

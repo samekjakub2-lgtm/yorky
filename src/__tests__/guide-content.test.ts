@@ -37,7 +37,8 @@ describe('obsah Sprievodcu', () => {
   it.each(ARTICLES.flatMap((a) => LOCALES.map((l) => [a.id, l, a.texts[l]] as const)))(
     '%s (%s): titulok, popis a dĺžka textu',
     (_, locale, text) => {
-      expect(text.title.length).toBeLessThanOrEqual(62);
+      expect((text.seoTitle ?? text.title).length).toBeLessThanOrEqual(62);
+      expect(text.title.length).toBeLessThanOrEqual(80);
       expect(text.description.length).toBeGreaterThanOrEqual(80);
       expect(text.description.length).toBeLessThanOrEqual(170);
       const words = wordCount(text.body);

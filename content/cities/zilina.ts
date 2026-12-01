@@ -4,7 +4,7 @@ export const zilina: City = {
   slug: 'zilina',
   country: 'sk',
   nearby: ['trencin', 'banska-bystrica', 'ostrava'],
-  guide: ['photos-location', 'first-date'],
+  guide: ['profile', 'photos-location'],
   texts: {
     sk: {
       name: 'Žilina',

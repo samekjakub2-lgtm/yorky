@@ -4,7 +4,7 @@ export const brno: City = {
   slug: 'brno',
   country: 'cz',
   nearby: ['olomouc', 'bratislava', 'praha'],
-  guide: ['first-date', 'photos-location'],
+  guide: ['profile', 'first-date'],
   texts: {
     sk: {
       name: 'Brno',

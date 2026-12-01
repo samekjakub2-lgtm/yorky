@@ -9,6 +9,8 @@ export type ArticleText = {
   slug: string;
   /** Nadpis H1 a základ `<title>` (do ~60 znakov). */
   title: string;
+  /** Kratší `<title>`, ak je nadpis H1 pre vyhľadávače príliš dlhý. */
+  seoTitle?: string;
   /** `<meta name="description">` a perex (do ~160 znakov). */
   description: string;
   body: string;
