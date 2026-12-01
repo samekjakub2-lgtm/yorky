@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { OnlineDot, Tag } from '@/components/chip';
 import { seededGradient } from '@/components/gradient-seed';
 import { Photo } from '@/components/photo';
+import { VerifiedBadge } from '@/components/verified-badge';
 import { formatDistanceBucket } from '@/features/discovery/distance';
 import { useToggleLike } from '@/features/likes/api';
 import { useAttributeLabels } from '@/features/profile/attribute-labels';
@@ -22,6 +23,8 @@ type ProfileTileProps = {
   role: Role | null;
   /** Aktívny status „Práve teraz“ (už preložený); null = žiadny. */
   status?: string | null;
+  /** Moderátor overil, že fotky patria tomuto človeku (odznak „Overený“). */
+  isVerified?: boolean;
   /** Podpísané URL hlavnej fotky (krátka platnosť); bez fotky farebný prechod s iniciálou. */
   photoUrl?: string;
 };
@@ -34,6 +37,7 @@ export function ProfileTile({
   isOnline,
   role,
   status,
+  isVerified = false,
   photoUrl,
 }: ProfileTileProps) {
   const labels = useAttributeLabels();
@@ -100,8 +104,9 @@ export function ProfileTile({
           <Tag tone="onPhoto">{labels.roleShort(role)}</Tag>
         </span>
       ) : null}
-      <p className="pointer-events-none relative truncate text-sm font-bold">
-        {tCommon('nameAge', { name: displayName, age })}
+      <p className="pointer-events-none relative flex items-center gap-1 text-sm font-bold">
+        <span className="truncate">{tCommon('nameAge', { name: displayName, age })}</span>
+        {isVerified ? <VerifiedBadge label={t('verified')} size="sm" /> : null}
       </p>
       <p className="pointer-events-none relative flex items-center gap-0.5 text-xs text-white/85">
         <MapPin aria-hidden className="size-3 shrink-0" />

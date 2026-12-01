@@ -18,6 +18,7 @@ import { ProfileAttributesForm } from '@/features/profile/profile-attributes-for
 import { ProfileDetailsForm } from '@/features/profile/profile-details-form';
 import { PushToggle } from '@/features/push/push-toggle';
 import { StatusSection } from '@/features/status/status-button';
+import { VerificationCard } from '@/features/verification/verification-card';
 
 function Toggle({
   label,
@@ -88,6 +89,7 @@ export function ProfileView() {
             </span>
             <ChevronRight aria-hidden className="text-muted size-5 shrink-0" />
           </Link>
+          <VerificationCard />
           <StatusSection />
           <section aria-labelledby="details-title" className="flex flex-col gap-3">
             <h2 id="details-title" className="text-lg font-semibold">

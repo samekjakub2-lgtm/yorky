@@ -13,6 +13,11 @@
  */
 export const TERMS_VERSION = '2026-12-01';
 export const PRIVACY_VERSION = '2026-12-02';
+/**
+ * Verzia textu súhlasu so spracovaním overovacej selfie (obrazovka Overiť profil). Zapisuje sa
+ * do user_consents (druh verification_selfie) pri každej žiadosti. Zvýš pri zmene textu súhlasu.
+ */
+export const VERIFICATION_CONSENT_VERSION = '2026-12-01';
 
 const PLACEHOLDER_PREFIX = '[DOPLNIŤ:';
 

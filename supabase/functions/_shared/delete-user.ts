@@ -1,6 +1,6 @@
 // Úplné zmazanie účtu – spoločné pre delete-account (používateľ sám) a admin-delete-user
 // (admin pri bane s okamžitým zmazaním dát): Stripe zákazník (zruší predplatné), chatové
-// fotky OBOCH strán každej konverzácie (aj jednorazové v once/), profilové fotky, súkromné albumy a auth.users (zvyšok – profil,
+// fotky OBOCH strán každej konverzácie (aj jednorazové v once/), profilové fotky, súkromné albumy, overovacie selfie a auth.users (zvyšok – profil,
 // poloha, správy, lajky, nahlásenia, push odbery… – zmaže ON DELETE CASCADE).
 //
 // Secrets: STRIPE_SECRET_KEY (voliteľné – bez neho sa krok Stripe preskočí, ak účet nemá zákazníka).
@@ -9,6 +9,7 @@ import type { createAdminClient } from './supabase-admin.ts';
 const BUCKET = 'profile-photos';
 const CHAT_BUCKET = 'chat-photos';
 const ALBUM_BUCKET = 'album-photos';
+const VERIFICATION_BUCKET = 'verification-selfies';
 
 type AdminClient = ReturnType<typeof createAdminClient>;
 
@@ -83,8 +84,13 @@ export async function deleteUserCompletely(
     return { ok: false, error: 'album_storage_remove_failed', status: 500 };
   }
 
-  // 5) Používateľ – kaskádovo zmaže profil, polohu, správy, blokácie, nároky, push odbery,
-  //    albumy, ich fotky a prístupy (karty albumov u druhých sa ukončia triggerom).
+  // 5) Overovacie selfie – "<user_id>/<uuid>.jpg" (čakajúca žiadosť alebo neodoslaný súbor).
+  if (!(await emptyFolder(admin, VERIFICATION_BUCKET, userId))) {
+    return { ok: false, error: 'verification_storage_remove_failed', status: 500 };
+  }
+
+  // 6) Používateľ – kaskádovo zmaže profil, polohu, správy, blokácie, nároky, push odbery,
+  //    albumy, ich fotky a prístupy, žiadosti o overenie (karty albumov u druhých sa ukončia triggerom).
   const { error: deleteError } = await admin.auth.admin.deleteUser(userId);
   if (deleteError) return { ok: false, error: 'delete_failed', status: 500 };
 

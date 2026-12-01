@@ -19,6 +19,7 @@ import { Button } from '@/components/button';
 import { OnlineDot, Tag } from '@/components/chip';
 import { seededGradient } from '@/components/gradient-seed';
 import { Photo } from '@/components/photo';
+import { VerifiedBadge } from '@/components/verified-badge';
 import { useUserId } from '@/features/auth/user-context';
 import { useStartConversation } from '@/features/chat/api';
 import { formatDistanceBucket } from '@/features/discovery/distance';
@@ -54,6 +55,7 @@ export function PublicProfileView({ userId }: { userId: string }) {
   const [confirmBlock, setConfirmBlock] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [photoIndex, setPhotoIndex] = useState(0);
+  const [showVerifiedInfo, setShowVerifiedInfo] = useState(false);
   const statusLabel = useStatusLabel();
   const tTaps = useTranslations('taps');
   // Návštevu zapíše server až po úspešnom načítaní cudzieho profilu (inkognito = nič).
@@ -190,9 +192,26 @@ export function PublicProfileView({ userId }: { userId: string }) {
       </div>
 
       <header className="flex flex-col gap-1">
-        <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-tight">
-          {tCommon('nameAge', { name: person.display_name, age: person.age })}
-        </h1>
+        <div className="flex items-center gap-1">
+          <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-tight">
+            {tCommon('nameAge', { name: person.display_name, age: person.age })}
+          </h1>
+          {person.is_verified ? (
+            <button
+              type="button"
+              onClick={() => setShowVerifiedInfo((v) => !v)}
+              aria-expanded={showVerifiedInfo}
+              aria-controls="verified-info"
+              className="flex size-11 items-center justify-center">
+              <VerifiedBadge label={t('verified')} />
+            </button>
+          ) : null}
+        </div>
+        {person.is_verified && showVerifiedInfo ? (
+          <p id="verified-info" className="bg-surface rounded-xl px-3 py-2 text-sm">
+            {t('verifiedInfo')}
+          </p>
+        ) : null}
         <p className="text-muted flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           {person.is_online ? (
             <span className="text-foreground flex items-center gap-1.5 font-semibold">

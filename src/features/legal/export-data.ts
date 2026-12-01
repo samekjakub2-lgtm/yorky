@@ -54,6 +54,18 @@ export type ExportSource = {
   albums?: ExportAlbum[];
   /** Prístupy k cudzím albumom, ktoré som dostal (bez mena a fotiek vlastníka). */
   albumAccessReceived?: { granted_at: string; expires_at: string | null }[];
+  /**
+   * Žiadosti o overenie profilu (gesto, stav, dôvod zamietnutia). Selfie sa neexportuje – po
+   * rozhodnutí neexistuje a čakajúcu žiadosť môže používateľ zrušiť.
+   */
+  verificationRequests?: {
+    gesture_code: string;
+    status: string;
+    created_at: string;
+    reviewed_at: string | null;
+    rejection_code: string | null;
+    rejection_reason: string | null;
+  }[];
   /** Výstup RPC export_my_engagement (žmurknutia, moje návštevy, počet návštev môjho profilu). */
   engagement: unknown;
 };
@@ -155,6 +167,7 @@ export function assembleExport(source: ExportSource): { json: unknown; files: Ex
     conversations,
     private_albums: albums,
     private_album_access_received: source.albumAccessReceived ?? [],
+    verification_requests: source.verificationRequests ?? [],
     // Žmurknutia (odoslané aj prijaté, druhá strana iba menom), návštevy cudzích profilov
     // a iba POČET návštev môjho profilu (kto si ho pozrel, je údaj o tretej osobe).
     engagement: source.engagement ?? null,

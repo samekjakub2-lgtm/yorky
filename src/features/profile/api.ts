@@ -115,7 +115,12 @@ export function useDeletePhoto() {
       const result = await deleteMyPhoto(photoId);
       if (!result.ok) throw new Error(result.error);
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: profileKeys.myPhotos }),
+    // Zmazanie overených fotiek môže odobrať odznak (trigger v DB) – obnov aj stav overenia.
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: profileKeys.myPhotos }),
+        queryClient.invalidateQueries({ queryKey: ['verification'] }),
+      ]),
   });
 }
 

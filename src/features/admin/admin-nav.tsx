@@ -7,12 +7,13 @@ import { useTranslations } from 'next-intl';
 const ITEMS = [
   { href: '/admin', key: 'dashboard' },
   { href: '/admin/reports', key: 'reports' },
+  { href: '/admin/verifications', key: 'verifications' },
   { href: '/admin/users', key: 'users' },
   { href: '/admin/audit', key: 'audit' },
 ] as const;
 
 /** Na mobile vodorovné záložky, na desktope bočné menu. */
-export function AdminNav() {
+export function AdminNav({ pendingVerifications }: { pendingVerifications: number }) {
   const t = useTranslations('admin.nav');
   const pathname = usePathname();
   return (
@@ -30,6 +31,15 @@ export function AdminNav() {
                   active ? 'bg-brand text-white' : 'bg-surface md:bg-transparent'
                 }`}>
                 {t(item.key)}
+                {item.key === 'verifications' && pendingVerifications > 0 ? (
+                  <span
+                    aria-label={t('pendingCount', { count: pendingVerifications })}
+                    className={`ml-2 rounded-full px-2 py-0.5 text-xs ${
+                      active ? 'bg-white/25' : 'bg-accent text-white'
+                    }`}>
+                    {pendingVerifications}
+                  </span>
+                ) : null}
               </Link>
             </li>
           );

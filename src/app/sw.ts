@@ -40,19 +40,22 @@ serwist.addEventListeners();
 // Text skladáme tu z prekladov; nikdy neobsahuje text správy, meno ani fotku.
 // -----------------------------------------------------------------------------
 
-type PushType = 'message' | 'like' | 'match' | 'tap';
+type PushType = 'message' | 'like' | 'match' | 'tap' | 'verification';
 
 const TARGETS: Record<PushType, string> = {
   message: '/chat',
   like: '/likes',
   match: '/likes',
   tap: '/likes?tab=taps',
+  verification: '/profile/overenie',
 };
 
 function parsePushType(data: PushMessageData | null): PushType {
   try {
     const type: unknown = data?.json()?.type;
-    return type === 'match' || type === 'like' || type === 'tap' ? type : 'message';
+    return type === 'match' || type === 'like' || type === 'tap' || type === 'verification'
+      ? type
+      : 'message';
   } catch {
     return 'message';
   }
@@ -67,6 +70,9 @@ function pushTexts(type: PushType) {
       return { title: push.newLikeTitle, body: push.newLikeBody };
     case 'tap':
       return { title: push.newTapTitle, body: push.newTapBody };
+    // Bez výsledku (schválené/zamietnuté) – notifikácia na zamknutej obrazovke nič neprezradí.
+    case 'verification':
+      return { title: push.verificationTitle, body: push.verificationBody };
     default:
       return { title: push.newMessageTitle, body: push.newMessageBody };
   }

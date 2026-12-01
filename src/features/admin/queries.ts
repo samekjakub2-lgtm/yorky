@@ -3,6 +3,7 @@ import 'server-only';
 import { notFound } from 'next/navigation';
 
 import { PAGE_SIZE, type ReportStatus } from '@/features/admin/schemas';
+import { VERIFICATION_BUCKET, VERIFICATION_URL_TTL_SECONDS } from '@/features/verification/schemas';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 
@@ -85,4 +86,87 @@ export async function listAudit(page: number) {
   });
   if (error) fail('list_audit', error.code);
   return { rows: data.slice(0, PAGE_SIZE), hasMore: data.length > PAGE_SIZE };
+}
+
+// -----------------------------------------------------------------------------
+// Overenia profilu
+// -----------------------------------------------------------------------------
+
+export async function countPendingVerifications(): Promise<number> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('admin_count_pending_verifications');
+  if (error) fail('count_verifications', error.code);
+  return Number(data ?? 0);
+}
+
+export async function listVerifications(page: number) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('admin_list_verifications', {
+    p_limit: PAGE_SIZE + 1,
+    p_offset: (page - 1) * PAGE_SIZE,
+  });
+  if (error) fail('list_verifications', error.code);
+  return { rows: data.slice(0, PAGE_SIZE), hasMore: data.length > PAGE_SIZE };
+}
+
+export type VerificationDetail = {
+  id: string;
+  userId: string;
+  displayName: string;
+  age: number | null;
+  gestureCode: string;
+  status: string;
+  createdAt: string;
+  selfieUrl: string | null;
+  photoUrls: (string | null)[];
+};
+
+/**
+ * Detail žiadosti: selfie a profilové fotky s podpísanými URL na 60 s. Podpis vytvorí
+ * service_role až po úspešnej admin_get_verification (rola + aal2 + audit v DB) – Storage
+ * politiky bucketu verification-selfies nepovoľujú čítanie nikomu.
+ */
+export async function getVerification(requestId: string): Promise<VerificationDetail> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('admin_get_verification', {
+    p_request_id: requestId,
+  });
+  if (error) fail('get_verification', error.code);
+  const row = data[0];
+  if (!row) notFound();
+
+  const admin = createAdminClient();
+  const [selfie, photos] = await Promise.all([
+    row.selfie_storage_path
+      ? admin.storage
+          .from(VERIFICATION_BUCKET)
+          .createSignedUrl(row.selfie_storage_path, VERIFICATION_URL_TTL_SECONDS)
+      : null,
+    row.photo_paths.length > 0
+      ? admin.storage
+          .from('profile-photos')
+          .createSignedUrls(row.photo_paths, VERIFICATION_URL_TTL_SECONDS)
+      : null,
+  ]);
+  if (selfie?.error) console.error('admin_sign_selfie_failed', selfie.error.name);
+  if (photos?.error) console.error('admin_sign_photos_failed', photos.error.name);
+
+  return {
+    id: row.id,
+    userId: row.user_id,
+    displayName: row.display_name,
+    age: row.age,
+    gestureCode: row.gesture_code,
+    status: row.status,
+    createdAt: row.created_at,
+    selfieUrl: selfie?.data?.signedUrl ?? null,
+    photoUrls: row.photo_paths.map((_, i) => photos?.data?.[i]?.signedUrl ?? null),
+  };
+}
+
+export async function getUserVerification(userId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('admin_user_verification', { p_user_id: userId });
+  if (error) fail('user_verification', error.code);
+  return data[0] ?? null;
 }
