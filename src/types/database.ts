@@ -1023,10 +1023,7 @@ export type Database = {
         }[];
       };
       record_profile_view: { Args: { p_user_id: string }; Returns: undefined };
-      revoke_album_access: {
-        Args: { p_album_id: string; p_user_id: string };
-        Returns: undefined;
-      };
+      revoke_album_access: { Args: { p_album_id: string; p_user_id: string }; Returns: undefined };
       save_push_subscription: {
         Args: { p_auth: string; p_endpoint: string; p_p256dh: string };
         Returns: undefined;
