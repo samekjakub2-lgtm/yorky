@@ -1,4 +1,5 @@
 import { LEGAL_PATHS } from '@/config/legal';
+import { isPublicContentPath } from '@/features/seo/paths';
 
 export const SIGN_IN_PATH = '/sign-in';
 export const SUSPENDED_PATH = '/ucet-pozastaveny';
@@ -30,11 +31,16 @@ export function requiresSignIn(pathname: string): boolean {
 }
 
 /**
- * Indexovať vyhľadávačmi sa smú iba verejné právne stránky. Hlavička `X-Robots-Tag: noindex`
- * ide na všetky ostatné – keby išla iba na admin, prezrádzala by jeho existenciu.
+ * Indexovať vyhľadávačmi sa smie iba úvodka, verejný obsah (Sprievodca, mestá, `/cs`) a právne
+ * stránky. Hlavička `X-Robots-Tag: noindex` ide na všetky ostatné – keby išla iba na admin,
+ * prezrádzala by jeho existenciu.
  */
 export function isIndexable(pathname: string): boolean {
-  return (Object.values(LEGAL_PATHS) as string[]).includes(pathname);
+  return (
+    pathname === '/' ||
+    isPublicContentPath(pathname) ||
+    (Object.values(LEGAL_PATHS) as string[]).includes(pathname)
+  );
 }
 
 export const NOINDEX_HEADER = { name: 'X-Robots-Tag', value: 'noindex, nofollow' } as const;

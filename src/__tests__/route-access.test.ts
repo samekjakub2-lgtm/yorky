@@ -20,12 +20,31 @@ describe('requiresSignIn', () => {
 });
 
 describe('isIndexable', () => {
-  it('indexovať sa smú iba právne stránky', () => {
-    expect(isIndexable('/podmienky')).toBe(true);
-    expect(isIndexable('/sukromie')).toBe(true);
-    expect(isIndexable('/kontakt')).toBe(true);
-    expect(isIndexable('/')).toBe(false);
-    expect(isIndexable('/admin')).toBe(false);
-    expect(isIndexable('/discover')).toBe(false);
-  });
+  it.each([
+    '/',
+    '/podmienky',
+    '/sukromie',
+    '/kontakt',
+    '/sprievodca',
+    '/sprievodca/clanok',
+    '/mesta/bratislava',
+    '/cs',
+    '/cs/pruvodce/clanek',
+    '/cs/mesta/praha',
+  ])('%s sa smie indexovať', (path) => expect(isIndexable(path)).toBe(true));
+
+  it.each([
+    '/admin',
+    '/admin/users',
+    '/discover',
+    '/chat/abc',
+    '/sign-in',
+    '/api/me/export',
+    '/csx',
+  ])('%s sa neindexuje', (path) => expect(isIndexable(path)).toBe(false));
+
+  it.each(['/sprievodca', '/mesta/brno', '/cs', '/cs/pruvodce'])(
+    'verejný obsah %s nevyžaduje prihlásenie',
+    (path) => expect(requiresSignIn(path)).toBe(false),
+  );
 });

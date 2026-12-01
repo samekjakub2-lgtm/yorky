@@ -2,16 +2,23 @@ import { createServerClient } from '@supabase/ssr';
 import { type NextRequest, NextResponse } from 'next/server';
 
 import { publicEnv } from '@/lib/env';
+import { CONTENT_LOCALE_HEADER, contentLocaleForPath } from '@/features/seo/paths';
 import { isIndexable, NOINDEX_HEADER, requiresSignIn, SIGN_IN_PATH } from '@/lib/route-access';
 
 const CALLBACK_PATH = '/auth/callback';
 /** Stránky pre neprihlásených – prihláseného z nich pošleme do aplikácie. */
 const PUBLIC_PATHS = [SIGN_IN_PATH, CALLBACK_PATH];
-// Úvodná stránka a právne stránky sú otvorené pre všetkých; neznáme adresy dostanú 404
+// Úvodná stránka, verejný obsah (Sprievodca, mestá) a právne stránky sú otvorené pre všetkých; neznáme adresy dostanú 404
 // (src/lib/route-access.ts).
 
 /** Obnoví Supabase session v cookies a chráni rozhranie aplikácie. */
 export async function proxy(request: NextRequest) {
+  // Verejný obsah (Sprievodca, mestá, /cs) má jazyk daný URL, nie cookie – kvôli hreflang.
+  // Hlavičku vždy prepíšeme, aby ju nikto nemohol podvrhnúť.
+  const contentLocale = contentLocaleForPath(request.nextUrl.pathname);
+  if (contentLocale) request.headers.set(CONTENT_LOCALE_HEADER, contentLocale);
+  else request.headers.delete(CONTENT_LOCALE_HEADER);
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -64,6 +71,6 @@ function withRobots(response: NextResponse, pathname: string): NextResponse {
 export const config = {
   // Vynechaj statické súbory, PWA súbory a webhooky.
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|icons/|manifest.webmanifest|robots.txt|sitemap.xml|serwist/|api/stripe/webhook).*)',
+    '/((?!_next/static|_next/image|favicon.ico|icons/|manifest.webmanifest|robots.txt|sitemap.xml|og/|serwist/|api/stripe/webhook).*)',
   ],
 };
