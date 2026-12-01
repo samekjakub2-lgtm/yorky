@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+
+import { parsePush, pushTexts } from '@/features/push/push-texts';
+import cs from '../../messages/cs.json';
+import sk from '../../messages/sk.json';
+
+const payload = (value: unknown) => ({ json: () => value });
+
+describe('push – jazyk notifikácie', () => {
+  it('ručne zvolený jazyk z payloadu má prednosť pred jazykom zariadenia', () => {
+    expect(parsePush(payload({ type: 'message', lang: 'cs' }), 'sk-SK')).toEqual({
+      type: 'message',
+      lang: 'cs',
+    });
+    expect(parsePush(payload({ type: 'like', lang: 'sk' }), 'cs-CZ').lang).toBe('sk');
+  });
+
+  it('bez jazyka v payloade (staršie upozornenie) → jazyk zariadenia', () => {
+    expect(parsePush(payload({ type: 'match' }), 'cs-CZ').lang).toBe('cs');
+    expect(parsePush(payload({ type: 'match' }), 'en-US').lang).toBe('sk');
+  });
+
+  it('neznámy typ, neplatný jazyk alebo pokazený payload → bezpečné predvolené hodnoty', () => {
+    expect(parsePush(payload({ type: 'x', lang: 'de' }), 'sk')).toEqual({
+      type: 'message',
+      lang: 'sk',
+    });
+    const broken = {
+      json: () => {
+        throw new Error('not json');
+      },
+    };
+    expect(parsePush(broken, 'cs')).toEqual({ type: 'message', lang: 'cs' });
+    expect(parsePush(null, 'sk')).toEqual({ type: 'message', lang: 'sk' });
+  });
+
+  it('texty sú z prekladov zvoleného jazyka', () => {
+    expect(pushTexts('message', 'cs')).toEqual({
+      title: cs.push.newMessageTitle,
+      body: cs.push.newMessageBody,
+    });
+    expect(pushTexts('tap', 'sk')).toEqual({
+      title: sk.push.newTapTitle,
+      body: sk.push.newTapBody,
+    });
+  });
+});

@@ -4,6 +4,7 @@ import { BrandMark } from '@/components/brand-mark';
 import { CityIllustration } from '@/components/illustrations';
 import { SignInForm } from '@/features/auth/sign-in-form';
 import { LegalLinks } from '@/features/legal/legal-links';
+import { LanguageSwitcher } from '@/features/locale/language-switcher';
 
 export default async function SignInPage({
   searchParams,
@@ -31,6 +32,7 @@ export default async function SignInPage({
         <div className="text-muted mt-auto flex flex-col gap-1">
           <p className="text-xs">{t('ageNotice')}</p>
           <LegalLinks />
+          <LanguageSwitcher className="mt-1" />
         </div>
       </div>
     </main>

@@ -15,6 +15,7 @@ import { profileKeys, useMyProfile } from '@/features/profile/api';
 import { parseLookingFor, parseOrientation, parseRole } from '@/features/profile/attributes';
 import { PhotoManager } from '@/features/profile/photo-manager';
 import { ProfileAttributesForm } from '@/features/profile/profile-attributes-form';
+import { LanguageSwitcher } from '@/features/locale/language-switcher';
 import { ProfileDetailsForm } from '@/features/profile/profile-details-form';
 import { PushToggle } from '@/features/push/push-toggle';
 import { StatusSection } from '@/features/status/status-button';
@@ -50,6 +51,7 @@ export function ProfileView() {
   const t = useTranslations('profile');
   const tPrivacy = useTranslations('legal.privacySection');
   const tAlbums = useTranslations('albums');
+  const tLanguage = useTranslations('language');
   const queryClient = useQueryClient();
   const profile = useMyProfile();
   const premium = usePremium();
@@ -146,6 +148,16 @@ export function ProfileView() {
           <PushToggle />
         </section>
       ) : null}
+
+      <section aria-labelledby="language-title" className="mt-8 flex flex-col gap-2">
+        <div className="flex min-h-12 items-center justify-between gap-4">
+          <h2 id="language-title" className="font-semibold">
+            {tLanguage('label')}
+          </h2>
+          <LanguageSwitcher />
+        </div>
+        <p className="text-muted text-sm">{tLanguage('hint')}</p>
+      </section>
 
       <Link
         href="/profile/sukromie"

@@ -283,13 +283,17 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // E-maily v jazyku používateľa (user_metadata.locale) – produkcia: docs/email-sablony.md.
+      "template": {
+        "confirmation": {
+          "subject": "{{ if eq .Data.locale \"cs\" }}Tvůj kód pro Yorky{{ else }}Tvoj kód pre Yorky{{ end }}",
+          "content_path": "./supabase/templates/confirmation.html"
+        },
+        "magic_link": {
+          "subject": "{{ if eq .Data.locale \"cs\" }}Tvůj kód pro Yorky{{ else }}Tvoj kód pre Yorky{{ end }}",
+          "content_path": "./supabase/templates/magic_link.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

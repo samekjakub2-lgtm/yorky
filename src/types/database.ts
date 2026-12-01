@@ -448,6 +448,7 @@ export type Database = {
           looking_for: string[];
           orientation: string | null;
           penis_length_cm: number | null;
+          preferred_language: string | null;
           role: string | null;
           status_expires_at: string | null;
           status_preset: string | null;
@@ -474,6 +475,7 @@ export type Database = {
           looking_for?: string[];
           orientation?: string | null;
           penis_length_cm?: number | null;
+          preferred_language?: string | null;
           role?: string | null;
           status_expires_at?: string | null;
           status_preset?: string | null;
@@ -499,6 +501,7 @@ export type Database = {
           looking_for?: string[];
           orientation?: string | null;
           penis_length_cm?: number | null;
+          preferred_language?: string | null;
           role?: string | null;
           status_expires_at?: string | null;
           status_preset?: string | null;
@@ -992,6 +995,7 @@ export type Database = {
         Returns: {
           auth: string;
           endpoint: string;
+          lang: string;
           p256dh: string;
           subscription_id: string;
           type: string;

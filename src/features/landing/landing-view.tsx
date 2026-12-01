@@ -6,6 +6,7 @@ import { BrandMark } from '@/components/brand-mark';
 import { buttonClassName } from '@/components/button';
 import { CityIllustration } from '@/components/illustrations';
 import { LegalLinks } from '@/features/legal/legal-links';
+import { LanguageSwitcher } from '@/features/locale/language-switcher';
 import { JsonLd, webApplicationJsonLd } from '@/features/seo/json-ld';
 import { ContentLinks } from '@/features/seo/content-links';
 import { HOME_PATHS } from '@/features/seo/paths';
@@ -26,6 +27,11 @@ export async function LandingView() {
         <div className="relative h-[34dvh] min-h-48 overflow-hidden">
           <CityIllustration className="absolute inset-0 size-full" />
           <div className="to-night absolute inset-x-0 bottom-0 h-16 bg-linear-to-b from-transparent" />
+          <LanguageSwitcher
+            tone="dark"
+            paths={HOME_PATHS}
+            className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3"
+          />
         </div>
         <div className="relative z-[1] -mt-10 flex flex-col gap-5 px-6 pb-8">
           <BrandMark className="ring-night size-12 ring-4" />

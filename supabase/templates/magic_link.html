@@ -1,0 +1,26 @@
+<!--
+  Šablóna e-mailu Supabase Auth (Yorky). Jazyk podľa user_metadata.locale – nastaví ho
+  registrácia (jazyk UI) a prepínač SK | CZ. Bez neho slovenčina.
+  Do produkcie: Supabase → Authentication → Emails → Templates (viď docs/email-sablony.md).
+  Neobsahuje meno ani iné údaje profilu (CLAUDE.md, pravidlo 7).
+-->
+<!doctype html>
+<html lang="{{ if eq .Data.locale "cs" }}cs{{ else }}sk{{ end }}">
+  <body style="margin:0;padding:24px;background:#fffaf8;font-family:Arial,Helvetica,sans-serif;color:#1d1422">
+    <div style="max-width:480px;margin:0 auto">
+      {{ if eq .Data.locale "cs" }}
+      <h1 style="font-size:22px">Tvůj kód pro Yorky</h1>
+      <p>Zadej tento jednorázový kód v aplikaci:</p>
+      <p style="font-size:32px;font-weight:bold;letter-spacing:6px">{{ .Token }}</p>
+      <p>Nebo klikni na <a href="{{ .ConfirmationURL }}">tento odkaz</a> ve stejném prohlížeči.</p>
+      <p style="color:#6b6070;font-size:13px">Kód platí 1 hodinu. Pokud jsi o něj nežádal, e-mail ignoruj.</p>
+      {{ else }}
+      <h1 style="font-size:22px">Tvoj kód pre Yorky</h1>
+      <p>Zadaj tento jednorazový kód v aplikácii:</p>
+      <p style="font-size:32px;font-weight:bold;letter-spacing:6px">{{ .Token }}</p>
+      <p>Alebo klikni na <a href="{{ .ConfirmationURL }}">tento odkaz</a> v tom istom prehliadači.</p>
+      <p style="color:#6b6070;font-size:13px">Kód platí 1 hodinu. Ak si oň nežiadal, e-mail ignoruj.</p>
+      {{ end }}
+    </div>
+  </body>
+</html>

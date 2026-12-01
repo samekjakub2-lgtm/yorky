@@ -4,7 +4,9 @@
 // neprijíma – frontu si vyzdvihne sama cez RPC claim_push_outbox (iba service_role),
 // takže volanie zvonka nič neprezradí ani nepodvrhne.
 //
-// Payload je IBA { "type": … } – žiadny text, meno, fotka ani ID (CLAUDE.md, pravidlo 6).
+// Payload je IBA { "type": …, "lang": "sk" | "cs" } – žiadny text, meno, fotka ani ID
+// (CLAUDE.md, pravidlo 6). Je šifrovaný pre konkrétne zariadenie (RFC 8291); jazyk určí,
+// v akom jazyku service worker zloží text (ručná voľba v profile → jazyk pri registrácii).
 // Do logov ide iba počet a stavové kódy, nikdy endpointy ani používatelia (pravidlo 7).
 //
 // Secrets: VAPID_PRIVATE_KEY (povinné). Verejný kľúč je rovnaký ako v src/features/push/vapid.ts
@@ -19,6 +21,7 @@ type Job = {
   p256dh: string;
   auth: string;
   type: string;
+  lang: string | null;
 };
 
 const DEFAULT_VAPID_PUBLIC_KEY =
@@ -54,7 +57,7 @@ Deno.serve(async (req) => {
       try {
         await webpush.sendNotification(
           { endpoint: job.endpoint, keys: { p256dh: job.p256dh, auth: job.auth } },
-          JSON.stringify({ type: job.type }),
+          JSON.stringify({ type: job.type, lang: job.lang === 'cs' ? 'cs' : 'sk' }),
           {
             TTL: TTL_SECONDS[job.type] ?? 3600,
             urgency: job.type === 'message' ? 'high' : 'normal',

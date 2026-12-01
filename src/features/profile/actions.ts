@@ -15,6 +15,7 @@ import {
   ProfileDetailsSchema,
 } from '@/features/profile/schemas';
 import { type ActionResult, fail, fromDbError, ok, UuidSchema } from '@/lib/action-result';
+import { readDeviceLocale } from '@/features/locale/server';
 import { createClient, getUserId } from '@/lib/supabase/server';
 
 const PROFILE_PHOTOS_BUCKET = 'profile-photos';
@@ -44,10 +45,12 @@ export async function createMyProfile(input: unknown): Promise<ActionResult> {
 
   const supabase = await createClient();
   const locale = await getLocale();
+  // Ručná voľba z prepínača (pred onboardingom profil neexistoval, kam ju uložiť).
+  const preferred_language = await readDeviceLocale();
   const { display_name, birth_date } = parsed.data;
   const { error } = await supabase
     .from('profiles')
-    .insert({ id: userId, display_name, birth_date, locale });
+    .insert({ id: userId, display_name, birth_date, locale, preferred_language });
   // 23505 = profil už existuje (napr. dvojklik) – pokračuj ďalej.
   if (error && error.code !== '23505') return fail(fromDbError(error));
   redirect('/profile');

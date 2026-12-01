@@ -2,8 +2,7 @@
 import type { PrecacheEntry, SerwistGlobalConfig } from 'serwist';
 import { CacheFirst, ExpirationPlugin, Serwist } from 'serwist';
 
-import cs from '../../messages/cs.json';
-import sk from '../../messages/sk.json';
+import { parsePush, type PushType, pushTexts } from '../features/push/push-texts';
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -36,11 +35,9 @@ const serwist = new Serwist({
 serwist.addEventListeners();
 
 // -----------------------------------------------------------------------------
-// Web Push – payload obsahuje IBA typ udalosti (CLAUDE.md, pravidlo 6).
-// Text skladáme tu z prekladov; nikdy neobsahuje text správy, meno ani fotku.
+// Web Push – payload obsahuje IBA typ udalosti a jazyk (CLAUDE.md, pravidlo 6).
+// Text skladáme z prekladov (push-texts.ts); nikdy neobsahuje text správy, meno ani fotku.
 // -----------------------------------------------------------------------------
-
-type PushType = 'message' | 'like' | 'match' | 'tap' | 'verification';
 
 const TARGETS: Record<PushType, string> = {
   message: '/chat',
@@ -50,37 +47,9 @@ const TARGETS: Record<PushType, string> = {
   verification: '/profile/overenie',
 };
 
-function parsePushType(data: PushMessageData | null): PushType {
-  try {
-    const type: unknown = data?.json()?.type;
-    return type === 'match' || type === 'like' || type === 'tap' || type === 'verification'
-      ? type
-      : 'message';
-  } catch {
-    return 'message';
-  }
-}
-
-function pushTexts(type: PushType) {
-  const push = self.navigator.language.toLowerCase().startsWith('cs') ? cs.push : sk.push;
-  switch (type) {
-    case 'match':
-      return { title: push.newMatchTitle, body: push.newMatchBody };
-    case 'like':
-      return { title: push.newLikeTitle, body: push.newLikeBody };
-    case 'tap':
-      return { title: push.newTapTitle, body: push.newTapBody };
-    // Bez výsledku (schválené/zamietnuté) – notifikácia na zamknutej obrazovke nič neprezradí.
-    case 'verification':
-      return { title: push.verificationTitle, body: push.verificationBody };
-    default:
-      return { title: push.newMessageTitle, body: push.newMessageBody };
-  }
-}
-
 self.addEventListener('push', (event) => {
-  const type = parsePushType(event.data);
-  const { title, body } = pushTexts(type);
+  const { type, lang } = parsePush(event.data, self.navigator.language);
+  const { title, body } = pushTexts(type, lang);
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
