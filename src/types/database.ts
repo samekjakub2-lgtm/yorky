@@ -789,6 +789,8 @@ export type Database = {
           last_message_body: string;
           last_message_from_me: boolean;
           last_message_is_photo: boolean;
+          primary_photo_path: string;
+          profile_visible: boolean;
           unread_count: number;
           user_id: string;
         }[];

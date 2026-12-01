@@ -10,12 +10,17 @@ import { ChatIllustration } from '@/components/illustrations';
 import { PageHeader } from '@/components/page-header';
 import { useConversations } from '@/features/chat/api';
 import { useMessageTime } from '@/features/chat/use-message-time';
+import { useSignedPhotoUrls } from '@/features/profile/api';
 
 export function ChatListView() {
   const t = useTranslations('chat');
   const tCommon = useTranslations('common');
   const conversations = useConversations();
   const formatTime = useMessageTime();
+  // Hlavné fotky druhých strán – jedna dávka podpísaných URL (inkognito server nevráti).
+  const photoUrls = useSignedPhotoUrls(
+    conversations.data?.flatMap((c) => (c.primary_photo_path ? [c.primary_photo_path] : [])) ?? [],
+  );
 
   const renderBody = () => {
     if (conversations.isPending) return <p className="text-muted">{tCommon('loading')}</p>;
@@ -62,7 +67,13 @@ export function ChatListView() {
               <Link
                 href={`/chat/${c.conversation_id}`}
                 className="active:bg-surface flex min-h-16 items-center gap-3 px-4 py-2">
-                <Avatar name={c.display_name} seed={c.user_id} />
+                <Avatar
+                  name={c.display_name}
+                  seed={c.user_id}
+                  photoUrl={
+                    c.primary_photo_path ? photoUrls.data?.get(c.primary_photo_path) : undefined
+                  }
+                />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="flex items-baseline justify-between gap-2">
                     <span className="truncate font-semibold">{c.display_name}</span>
