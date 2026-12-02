@@ -71,7 +71,7 @@ export function LikesView({ initialTab = 'likes' }: { initialTab?: LikesTab }) {
                 type="button"
                 onClick={() => void onMessage(person)}
                 disabled={startChat.isPending}
-                className="bg-brand min-h-11 rounded-xl px-4 text-sm font-semibold text-white">
+                className="bg-brand text-on-brand min-h-11 rounded-xl px-4 text-sm font-semibold">
                 {t('actions.message')}
               </button>
             ) : null}

@@ -25,7 +25,7 @@ export async function ReportsView({ status, page }: { status: ReportStatus; page
                 href={`/admin/reports?status=${s}`}
                 aria-current={s === status ? 'page' : undefined}
                 className={`flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold whitespace-nowrap ${
-                  s === status ? 'bg-brand text-white' : 'bg-surface'
+                  s === status ? 'bg-brand text-on-brand' : 'bg-surface'
                 }`}>
                 {t(`status.${s}`)}
               </Link>

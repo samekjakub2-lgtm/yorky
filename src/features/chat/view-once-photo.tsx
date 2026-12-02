@@ -44,7 +44,7 @@ function StatusCard({ mine, label }: { mine: boolean; label: string }) {
   return (
     <p
       className={`flex items-center gap-2 rounded-2xl px-3 py-2 text-sm italic ${
-        mine ? 'bg-brand/70 text-white' : 'bg-surface text-muted'
+        mine ? 'bg-brand/70 text-on-brand' : 'bg-surface text-muted'
       }`}>
       <EyeOff aria-hidden className="size-4 shrink-0" />
       {label}
@@ -103,7 +103,7 @@ function RecipientCard({ messageId }: { messageId: string }) {
         disabled={state.kind === 'loading' || state.kind === 'open'}
         aria-busy={state.kind === 'loading'}
         className="bg-surface flex min-h-16 w-56 items-center gap-3 rounded-2xl px-3 py-2 text-left disabled:opacity-70">
-        <span className="bg-brand flex size-11 shrink-0 items-center justify-center rounded-full text-white">
+        <span className="bg-brand text-on-brand flex size-11 shrink-0 items-center justify-center rounded-full">
           {state.kind === 'loading' ? (
             <span className="size-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
           ) : (

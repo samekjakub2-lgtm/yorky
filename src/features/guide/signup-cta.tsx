@@ -19,7 +19,7 @@ export async function SignupCta({ locale }: { locale: Locale }) {
   return (
     <aside className="bg-surface flex flex-col gap-4 rounded-3xl p-5">
       <div className="flex items-center gap-3">
-        <span className="bg-brand flex size-10 shrink-0 items-center justify-center rounded-xl text-white">
+        <span className="bg-brand text-on-brand flex size-10 shrink-0 items-center justify-center rounded-xl">
           <ShieldCheck aria-hidden className="size-5" />
         </span>
         <p className="text-lg leading-snug font-bold text-balance">{t('title')}</p>

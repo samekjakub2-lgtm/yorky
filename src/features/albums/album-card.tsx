@@ -44,7 +44,7 @@ export function AlbumCard({
   return (
     <div
       className={`flex w-64 flex-col gap-2 rounded-2xl p-3 ${
-        mine ? 'bg-brand text-white' : 'bg-surface'
+        mine ? 'bg-brand text-on-brand' : 'bg-surface'
       }`}>
       <div className="flex items-center gap-3">
         <span
@@ -80,7 +80,7 @@ export function AlbumCard({
           type="button"
           onClick={() => setViewerOpen(true)}
           className={`min-h-11 rounded-xl px-4 text-sm font-semibold ${
-            mine ? 'bg-white/20' : 'bg-brand text-white'
+            mine ? 'bg-white/20' : 'bg-brand text-on-brand'
           }`}>
           {t('open')}
         </button>

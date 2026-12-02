@@ -234,7 +234,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
           <button
             type="button"
             onClick={scrollToBottom}
-            className="bg-brand absolute bottom-2 left-1/2 min-h-11 -translate-x-1/2 rounded-full px-4 text-sm font-semibold text-white shadow-lg">
+            className="bg-brand text-on-brand absolute bottom-2 left-1/2 min-h-11 -translate-x-1/2 rounded-full px-4 text-sm font-semibold shadow-lg">
             {t('newMessages')}
           </button>
         ) : null}
@@ -275,7 +275,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
               type="submit"
               disabled={send.isPending || !conversation.data}
               aria-busy={send.isPending}
-              className="bg-brand min-h-11 rounded-2xl px-4 text-sm font-semibold text-white disabled:opacity-50">
+              className="bg-brand text-on-brand min-h-11 rounded-2xl px-4 text-sm font-semibold disabled:opacity-50">
               {t('send')}
             </button>
           ) : (

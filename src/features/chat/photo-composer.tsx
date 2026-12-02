@@ -163,7 +163,7 @@ export function PhotoComposer({
               onClick={onSend}
               disabled={send.isPending}
               aria-busy={send.isPending}
-              className="bg-brand min-h-11 flex-1 rounded-2xl px-4 font-semibold disabled:opacity-50">
+              className="bg-brand text-on-brand min-h-11 flex-1 rounded-2xl px-4 font-semibold disabled:opacity-50">
               {send.isPending ? t('sending') : t('send')}
             </button>
           </div>

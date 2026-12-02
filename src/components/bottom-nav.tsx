@@ -40,7 +40,7 @@ export function BottomNav({ badges = {} }: BottomNavProps) {
               <Link
                 href={href}
                 aria-current={active ? 'page' : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-semibold ${
+                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 pt-1 text-[11px] font-semibold ${
                   active ? 'text-accent' : 'text-muted'
                 }`}>
                 <span className="relative">
@@ -48,12 +48,17 @@ export function BottomNav({ badges = {} }: BottomNavProps) {
                   {badge > 0 ? (
                     <span
                       aria-hidden
-                      className="bg-accent absolute -top-1.5 -right-2.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] leading-none font-bold text-white">
+                      className="bg-accent text-on-accent absolute -top-1.5 -right-2.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] leading-none font-bold">
                       {badge > 99 ? '99+' : badge}
                     </span>
                   ) : null}
                 </span>
                 {t(key)}
+                {/* Aktívna karta: krátka dúhová čiarka (decentný queer akcent). */}
+                <span
+                  aria-hidden
+                  className={`h-[3px] w-4 rounded-full ${active ? 'bg-pride' : 'bg-transparent'}`}
+                />
                 {badge > 0 ? <span className="sr-only">{t('badge', { count: badge })}</span> : null}
               </Link>
             </li>

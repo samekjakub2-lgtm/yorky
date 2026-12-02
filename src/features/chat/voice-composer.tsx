@@ -137,7 +137,7 @@ export function VoiceComposer({
         disabled={disabled || state.kind !== 'idle'}
         aria-label={t('record')}
         aria-busy={state.kind === 'starting'}
-        className="bg-brand flex size-11 shrink-0 items-center justify-center rounded-2xl text-white disabled:opacity-50">
+        className="bg-brand text-on-brand flex size-11 shrink-0 items-center justify-center rounded-2xl disabled:opacity-50">
         {state.kind === 'starting' ? (
           <span className="size-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
         ) : (
@@ -187,7 +187,7 @@ export function VoiceComposer({
               disabled={send.isPending}
               aria-busy={send.isPending}
               aria-label={send.isPending ? t('sending') : t('send')}
-              className="bg-brand flex size-11 shrink-0 items-center justify-center rounded-2xl text-white disabled:opacity-50">
+              className="bg-brand text-on-brand flex size-11 shrink-0 items-center justify-center rounded-2xl disabled:opacity-50">
               {send.isPending ? (
                 <span className="size-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
               ) : (

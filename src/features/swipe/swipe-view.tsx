@@ -212,7 +212,7 @@ export function SwipeView() {
           {activeFilters > 0 ? (
             <span
               aria-hidden
-              className="bg-brand absolute -top-0.5 -right-0.5 flex size-5 items-center justify-center rounded-full text-[0.7rem] font-bold text-white">
+              className="bg-brand text-on-brand absolute -top-0.5 -right-0.5 flex size-5 items-center justify-center rounded-full text-[0.7rem] font-bold">
               {activeFilters}
             </span>
           ) : null}
@@ -292,7 +292,7 @@ export function SwipeView() {
           className={`${roundButton} bg-surface relative size-12 text-amber-400`}>
           <RotateCcw aria-hidden className="size-5" strokeWidth={2.6} />
           {isPremium ? null : (
-            <span className="bg-brand absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full text-white">
+            <span className="bg-brand text-on-brand absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full">
               <Lock aria-hidden className="size-3" strokeWidth={3} />
             </span>
           )}
@@ -310,7 +310,7 @@ export function SwipeView() {
           onClick={() => swipe('like')}
           disabled={!top}
           aria-label={t('like')}
-          className={`${roundButton} bg-brand size-16 text-white`}>
+          className={`${roundButton} bg-brand text-on-brand size-16`}>
           <Heart aria-hidden className="size-8 fill-white" strokeWidth={2.4} />
         </button>
         <button

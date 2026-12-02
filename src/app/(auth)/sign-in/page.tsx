@@ -1,7 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 
-import { BrandMark } from '@/components/brand-mark';
-import { CityIllustration } from '@/components/illustrations';
+import { BrandHero } from '@/components/brand-mark';
 import { SignInForm } from '@/features/auth/sign-in-form';
 import { LegalLinks } from '@/features/legal/legal-links';
 import { LanguageSwitcher } from '@/features/locale/language-switcher';
@@ -15,12 +14,8 @@ export default async function SignInPage({
   const { error, mode } = await searchParams;
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col pb-[env(safe-area-inset-bottom)]">
-      <div className="relative h-[38dvh] min-h-52 overflow-hidden">
-        <CityIllustration className="absolute inset-0 size-full" />
-        <div className="to-background absolute inset-x-0 bottom-0 h-10 bg-linear-to-b from-transparent" />
-      </div>
-      <div className="relative z-[1] -mt-8 flex flex-1 flex-col gap-4 px-6 pb-6">
-        <BrandMark className="ring-background ring-4" />
+      <BrandHero fadeTo="to-background" />
+      <div className="relative z-[1] -mt-4 flex flex-1 flex-col gap-4 px-6 pb-6">
         <h1 className="text-3xl leading-tight font-extrabold tracking-tight">{t('title')}</h1>
         <p className="text-muted -mt-2">{t('subtitle')}</p>
         {error === 'link' && (

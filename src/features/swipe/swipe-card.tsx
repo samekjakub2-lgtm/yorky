@@ -68,7 +68,7 @@ export function SwipeCard({ card, photoUrls, isTop, onSwiped, onOpenDetail, ref 
       ref={cardRef}
       {...handlers}
       aria-hidden={!isTop}
-      className={`absolute inset-0 touch-none overflow-hidden rounded-3xl bg-[#1d1422] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.8)] will-change-transform select-none ${
+      className={`absolute inset-0 touch-none overflow-hidden rounded-3xl bg-[#160f30] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.8)] will-change-transform select-none ${
         isTop ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none scale-[0.96] opacity-90'
       } transition-[scale,opacity] duration-300`}>
       {src ? (
@@ -146,7 +146,7 @@ export function SwipeCard({ card, photoUrls, isTop, onSwiped, onOpenDetail, ref 
           </span>
         ) : null}
         {status ? (
-          <span className="bg-accent/90 flex max-w-full items-start gap-1.5 rounded-2xl px-3 py-1.5 text-sm font-semibold">
+          <span className="bg-accent/90 text-on-accent flex max-w-full items-start gap-1.5 rounded-2xl px-3 py-1.5 text-sm font-semibold">
             <MessageCircleMore aria-hidden className="mt-0.5 size-4 shrink-0" />
             <span className="truncate">{status}</span>
           </span>

@@ -102,7 +102,7 @@ export function VoiceMessage({
     <div
       ref={containerRef}
       className={`flex w-64 max-w-[80vw] items-center gap-2 rounded-2xl py-1.5 pr-3 pl-1.5 ${
-        mine ? 'bg-brand text-white' : 'bg-surface'
+        mine ? 'bg-brand text-on-brand' : 'bg-surface'
       }`}>
       <button
         type="button"

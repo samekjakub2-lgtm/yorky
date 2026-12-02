@@ -51,7 +51,7 @@ export function LanguageSwitcher({
     tone === 'dark'
       ? 'bg-black/30 text-white/80 backdrop-blur-sm'
       : 'bg-black/5 text-muted dark:bg-white/10';
-  const active = tone === 'dark' ? 'bg-white text-night' : 'bg-accent text-white';
+  const active = tone === 'dark' ? 'bg-white text-night' : 'bg-accent text-on-accent';
 
   return (
     <div className={className}>

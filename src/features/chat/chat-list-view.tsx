@@ -100,7 +100,7 @@ export function ChatListView() {
                       {preview}
                     </span>
                     {hasUnread ? (
-                      <span className="bg-accent flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-semibold text-white">
+                      <span className="bg-accent text-on-accent flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-semibold">
                         <span aria-hidden>{c.unread_count}</span>
                         <span className="sr-only">{t('unread', { count: c.unread_count })}</span>
                       </span>

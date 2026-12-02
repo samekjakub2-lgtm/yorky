@@ -58,7 +58,7 @@ export function MessageBubble({
         ) : (
           <p
             className={`max-w-[80vw] rounded-2xl px-3 py-2 break-words whitespace-pre-wrap sm:max-w-md ${
-              mine ? 'bg-brand text-white' : 'bg-surface'
+              mine ? 'bg-brand text-on-brand' : 'bg-surface'
             }`}>
             {message.body}
           </p>
