@@ -1,6 +1,6 @@
 -- Profilové atribúty, online stav (touch_activity) a serverové filtre v Okolí.
 begin;
-select plan(26);
+select plan(32);
 
 -- A (prihlásený), B (25 r., bottom, chat+casual, s fotkou, online),
 -- C (45 r., top, relationship, aktívny pred 20 min), D (30 r., bez roly, online, ale skrytý stav),
@@ -46,6 +46,17 @@ select throws_ok($$ update public.profiles set orientation = 'straight' $$,
   '23514', null, 'neplatná orientácia je zamietnutá');
 select throws_ok($$ update public.profiles set looking_for = '{chat,money}' $$,
   '23514', null, 'neplatná hodnota v looking_for je zamietnutá');
+select throws_ok($$ update public.profiles set role = 'side' $$,
+  '23514', null, 'odstránená rola side je zamietnutá');
+select throws_ok($$ update public.profiles set looking_for = '{right_now}' $$,
+  '23514', null, 'odstránená hodnota right_now je zamietnutá');
+select lives_ok(
+  $$ update public.profiles set role = 'fake_gay',
+       looking_for = '{relationship,casual,chat,friends,fling,rimming,facesitting,gloryhole}'
+     where id = '00000000-0000-0000-0000-00000000000a' $$,
+  'nové hodnoty: rola fake_gay a všetkých 8 možností čo hľadám');
+update public.profiles set role = 'versatile', looking_for = '{chat,friends}'
+ where id = '00000000-0000-0000-0000-00000000000a';
 update public.profiles set role = 'top' where id = '00000000-0000-0000-0000-00000000000b';
 select throws_ok($$ update public.profiles set last_active_at = now() $$,
   '42501', null, 'last_active_at klient priamo nemení');
@@ -111,6 +122,13 @@ select throws_ok($$ select * from public.discover_nearby(p_age_min => 40, p_age_
   '22023', null, 'vek od > do je neplatný filter');
 select throws_ok($$ select * from public.discover_nearby(p_roles => '{xyz}') $$,
   '22023', null, 'neznáma rola je neplatný filter');
+select throws_ok($$ select * from public.discover_nearby(p_roles => '{side}') $$,
+  '22023', null, 'odstránená rola side je neplatný filter');
+select throws_ok($$ select * from public.discover_nearby(p_looking_for => '{right_now}') $$,
+  '22023', null, 'odstránené right_now je neplatný filter');
+select is((select count(*)::int
+             from public.discover_nearby(p_roles => '{married,scat}', p_looking_for => '{gloryhole}')),
+  0, 'nové hodnoty sú platné filtre');
 
 -- Detail profilu
 select is((select role || '/' || is_online || '/' || array_to_string(looking_for, ',')

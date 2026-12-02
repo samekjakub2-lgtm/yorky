@@ -1,9 +1,18 @@
 import { z } from '@/lib/zod';
 
 /** Povolené hodnoty profilových atribútov – musia sedieť s check obmedzeniami v DB. */
-export const ROLES = ['top', 'bottom', 'versatile', 'side'] as const;
+export const ROLES = ['top', 'bottom', 'versatile', 'married', 'scat', 'fake_gay'] as const;
 export const ORIENTATIONS = ['gay', 'bi', 'curious'] as const;
-export const LOOKING_FOR = ['relationship', 'right_now', 'casual', 'chat', 'friends'] as const;
+export const LOOKING_FOR = [
+  'relationship',
+  'casual',
+  'chat',
+  'friends',
+  'fling',
+  'rimming',
+  'facesitting',
+  'gloryhole',
+] as const;
 
 export type Role = (typeof ROLES)[number];
 export type Orientation = (typeof ORIENTATIONS)[number];
