@@ -16,3 +16,15 @@ export function createAdminClient() {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
+
+/**
+ * Ako createAdminClient, ale pri chýbajúcom kľúči vráti null namiesto výnimky – pre admin
+ * stránky, ktoré majú fungovať aj bez podpísaných URL (inak by padla celá stránka).
+ */
+export function tryCreateAdminClient() {
+  if (!process.env.SUPABASE_SECRET_KEY) {
+    console.error('supabase_secret_key_missing');
+    return null;
+  }
+  return createAdminClient();
+}

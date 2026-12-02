@@ -40,6 +40,14 @@ export async function VerificationDetailView({ requestId }: { requestId: string 
         </Link>
       </p>
 
+      {v.signingUnavailable ? (
+        <p
+          role="alert"
+          className="mb-4 rounded-2xl bg-red-50 p-4 text-sm text-red-900 dark:bg-red-950 dark:text-red-100">
+          {t('verifications.signingUnavailable')}
+        </p>
+      ) : null}
+
       <div className="mb-4 grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.8fr)_minmax(0,1fr)]">
         <Card>
           <h2 className="mb-3 text-lg font-bold">{t('verifications.profilePhotos')}</h2>

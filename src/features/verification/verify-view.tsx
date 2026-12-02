@@ -16,13 +16,15 @@ import {
   useVerificationStatus,
   type VerificationMutationError,
 } from '@/features/verification/api';
+import { SelfieCamera } from '@/features/verification/selfie-camera';
 import {
   GESTURE_EMOJI,
   type Gesture,
   SELFIE_MAX_INPUT_BYTES,
 } from '@/features/verification/schemas';
+import { isCameraSupported } from '@/lib/platform/camera';
 
-type LocalError = 'notImage' | 'tooLarge';
+type LocalError = 'notImage' | 'tooLarge' | 'camera';
 
 /** Chyby z mutácií → kľúč prekladu v `verification.errors`. */
 type ErrorKey =
@@ -55,6 +57,7 @@ export function VerifyView() {
   // Náhľad iba v pamäti (object URL); pri zmene a odchode sa uvoľní – fotka sa nikam neukladá.
   const [picked, setPicked] = useState<{ file: File; url: string } | null>(null);
   const [consent, setConsent] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const [localError, setLocalError] = useState<LocalError | null>(null);
   const pickedUrl = useRef<string | null>(null);
 
@@ -81,6 +84,24 @@ export function VerifyView() {
     setLocalError(null);
     submit.reset();
     replacePicked(file);
+  };
+
+  // Kamera v stránke (getUserMedia); natívny `capture` iba ako záloha pre prehliadače bez nej.
+  const openCamera = () => {
+    if (!isCameraSupported()) return cameraRef.current?.click();
+    setLocalError(null);
+    submit.reset();
+    setCameraOpen(true);
+  };
+
+  const onCaptured = (photo: File) => {
+    setCameraOpen(false);
+    replacePicked(photo);
+  };
+
+  const onCameraError = () => {
+    setCameraOpen(false);
+    setLocalError('camera');
   };
 
   const onSubmit = () => {
@@ -212,14 +233,20 @@ export function VerifyView() {
                 className="hidden"
                 onChange={onFile}
               />
-              {picked ? (
+              {cameraOpen ? (
+                <SelfieCamera
+                  onCapture={onCaptured}
+                  onCancel={() => setCameraOpen(false)}
+                  onError={onCameraError}
+                />
+              ) : picked ? (
                 <div className="bg-surface mx-auto aspect-[3/4] w-2/3 overflow-hidden rounded-2xl">
                   {/* eslint-disable-next-line @next/next/no-img-element -- lokálny náhľad (object URL) */}
                   <img src={picked.url} alt={t('previewAlt')} className="size-full object-cover" />
                 </div>
               ) : null}
-              <div className="grid grid-cols-2 gap-3">
-                <Button variant="secondary" onClick={() => cameraRef.current?.click()}>
+              <div className={cameraOpen ? 'hidden' : 'grid grid-cols-2 gap-3'}>
+                <Button variant="secondary" onClick={openCamera}>
                   <Camera aria-hidden className="mr-2 size-5" />
                   {picked ? t('retake') : t('takePhoto')}
                 </Button>
