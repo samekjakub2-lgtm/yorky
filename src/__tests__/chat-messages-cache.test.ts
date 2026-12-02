@@ -24,6 +24,8 @@ function msg(n: number, extra: Partial<ChatMessage> = {}): ChatMessage {
     view_once: false,
     view_once_opened_at: null,
     deleted_at: null,
+    voice_path: null,
+    voice_duration_ms: null,
     created_at: new Date(Date.UTC(2026, 10, 30, 12, 0, n)).toISOString(),
     read_at: null,
     ...extra,

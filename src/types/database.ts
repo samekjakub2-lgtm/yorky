@@ -205,6 +205,8 @@ export type Database = {
           sender_id: string;
           view_once: boolean;
           view_once_opened_at: string | null;
+          voice_duration_ms: number | null;
+          voice_path: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -221,6 +223,8 @@ export type Database = {
           sender_id: string;
           view_once?: boolean;
           view_once_opened_at?: string | null;
+          voice_duration_ms?: number | null;
+          voice_path?: string | null;
         };
         Update: {
           album_expires_at?: string | null;
@@ -236,6 +240,8 @@ export type Database = {
           sender_id?: string;
           view_once?: boolean;
           view_once_opened_at?: string | null;
+          voice_duration_ms?: number | null;
+          voice_path?: string | null;
         };
         Relationships: [
           {
