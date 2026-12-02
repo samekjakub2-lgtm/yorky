@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 
 import { PAGE_SIZE, type ReportStatus } from '@/features/admin/schemas';
 import { VERIFICATION_BUCKET, VERIFICATION_URL_TTL_SECONDS } from '@/features/verification/schemas';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { tryCreateAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 
 // Všetky čítania idú cez admin_* RPC s reláciou admina – databáza sama overí rolu
@@ -64,12 +64,13 @@ export async function listUserPhotos(userId: string): Promise<AdminPhoto[]> {
 
   // Storage politiky adminovi nič navyše nepovoľujú – podpis vytvorí service_role,
   // a to až potom, čo databáza overila rolu (RPC vyššie).
-  const { data: signed, error: signError } = await createAdminClient()
-    .storage.from('profile-photos')
-    .createSignedUrls(
-      data.map((p) => p.storage_path),
-      60,
-    );
+  const admin = tryCreateAdminClient();
+  const { data: signed, error: signError } = admin
+    ? await admin.storage.from('profile-photos').createSignedUrls(
+        data.map((p) => p.storage_path),
+        60,
+      )
+    : { data: null, error: null };
   if (signError) console.error('admin_sign_photos_failed', signError.name);
   return data.map((p, i) => ({
     id: p.id,
@@ -119,6 +120,8 @@ export type VerificationDetail = {
   createdAt: string;
   selfieUrl: string | null;
   photoUrls: (string | null)[];
+  /** Server nemá SUPABASE_SECRET_KEY – fotky sa nedajú podpísať (chyba nasadenia). */
+  signingUnavailable: boolean;
 };
 
 /**
@@ -135,14 +138,14 @@ export async function getVerification(requestId: string): Promise<VerificationDe
   const row = data[0];
   if (!row) notFound();
 
-  const admin = createAdminClient();
+  const admin = tryCreateAdminClient();
   const [selfie, photos] = await Promise.all([
-    row.selfie_storage_path
+    admin && row.selfie_storage_path
       ? admin.storage
           .from(VERIFICATION_BUCKET)
           .createSignedUrl(row.selfie_storage_path, VERIFICATION_URL_TTL_SECONDS)
       : null,
-    row.photo_paths.length > 0
+    admin && row.photo_paths.length > 0
       ? admin.storage
           .from('profile-photos')
           .createSignedUrls(row.photo_paths, VERIFICATION_URL_TTL_SECONDS)
@@ -161,6 +164,7 @@ export async function getVerification(requestId: string): Promise<VerificationDe
     createdAt: row.created_at,
     selfieUrl: selfie?.data?.signedUrl ?? null,
     photoUrls: row.photo_paths.map((_, i) => photos?.data?.[i]?.signedUrl ?? null),
+    signingUnavailable: !admin,
   };
 }
 

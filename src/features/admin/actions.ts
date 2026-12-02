@@ -19,7 +19,7 @@ import {
   ok,
   UuidSchema,
 } from '@/lib/action-result';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { tryCreateAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 
 // Každá akcia: Zod → requireStaffAction (session + rola + aal2) → admin_* RPC s reláciou
@@ -73,16 +73,19 @@ export async function deletePhoto(input: unknown): Promise<ActionResult> {
   }
   // Riadok je zmazaný (fotku už nikto nevidí); súbor odstránime zo Storage. Ak by to
   // zlyhalo, osirelý súbor zmaže delete-account / admin-delete-user.
-  const { error: storageError } = await createAdminClient()
-    .storage.from('profile-photos')
-    .remove([path]);
+  const admin = tryCreateAdminClient();
+  const { error: storageError } = admin
+    ? await admin.storage.from('profile-photos').remove([path])
+    : { error: null };
   if (storageError) logFailure('delete_photo_file', storageError.name);
   revalidateAdmin();
   return ok(undefined);
 }
 
 async function setAuthBan(userId: string, banned: boolean): Promise<boolean> {
-  const { error } = await createAdminClient().auth.admin.updateUserById(userId, {
+  const admin = tryCreateAdminClient();
+  if (!admin) return false;
+  const { error } = await admin.auth.admin.updateUserById(userId, {
     ban_duration: banned ? AUTH_BAN_DURATION : 'none',
   });
   if (error) logFailure(banned ? 'auth_ban' : 'auth_unban', error.code);
@@ -273,7 +276,10 @@ export type VerificationDecisionResult =
  */
 async function removeSelfie(path: string | null) {
   if (!path) return;
-  const { error } = await createAdminClient().storage.from(VERIFICATION_BUCKET).remove([path]);
+  // Bez kľúča selfie zmaže purge-storage z fronty (zaradila ju tam už RPC).
+  const admin = tryCreateAdminClient();
+  if (!admin) return;
+  const { error } = await admin.storage.from(VERIFICATION_BUCKET).remove([path]);
   if (error) logFailure('remove_selfie', error.name);
 }
 

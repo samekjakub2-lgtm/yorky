@@ -304,6 +304,8 @@ Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
   `Permissions-Policy: microphone=(self)`.
 - Fotky v chate: prijaté sú rozmazané, kým ich používateľ neodkryje (iba v pamäti); `delete-account` maže fotky
   oboch strán v každej konverzácii mazaného používateľa (konverzácie zmiznú kaskádou).
+- Selfie pri overení: kamera priamo v stránke cez `src/lib/platform/camera.ts` (getUserMedia, `camera=(self)`),
+  nie `<input capture>` – Android pri externom fotoaparáte často zabije kartu a fotka sa stratí. Snímka iba v pamäti.
 - Web Push na iOS funguje iba v PWA pridanej na plochu (iOS 16.4+) – UI to musí vysvetliť.
 
 ## Rozpracované (ďalšie kroky)

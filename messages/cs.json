@@ -1110,7 +1110,8 @@
       "verifiedSince": "Ověřený od {date}",
       "pendingLink": "Žádost čeká na posouzení.",
       "notVerified": "Neověřený",
-      "open": "Otevřít"
+      "open": "Otevřít",
+      "signingUnavailable": "Server nemá nastavený klíč SUPABASE_SECRET_KEY, proto nelze zobrazit selfie ani fotky. Doplň ho ve Vercel → Settings → Environment Variables (Production) a nasaď znovu."
     }
   },
   "status": {
@@ -1274,7 +1275,8 @@
       "expired": "Gesto vypršelo. Začni ověření znovu.",
       "rate_limited": "Dnes jsi to zkoušel příliš mnohokrát. Zkus to zítra.",
       "decode_failed": "Tento formát fotky prohlížeč neumí zpracovat. Zkus jinou fotku.",
-      "failed": "Nepodařilo se to. Zkus to znovu."
+      "failed": "Nepodařilo se to. Zkus to znovu.",
+      "camera": "Fotoaparát se nepodařilo spustit. Povol přístup ke kameře v nastavení prohlížeče nebo nahraj fotku z galerie."
     },
     "cardTitle": "Ověřit profil",
     "cardTitleVerified": "Profil je ověřený",
@@ -1323,7 +1325,10 @@
       "face_not_visible": "Obličej není dobře vidět",
       "multiple_people": "Na fotce je více lidí",
       "other": "Jiný důvod"
-    }
+    },
+    "cameraPreview": "Náhled přední kamery",
+    "cameraShoot": "Vyfotit",
+    "cameraCancel": "Zrušit"
   },
   "language": {
     "label": "Jazyk",
