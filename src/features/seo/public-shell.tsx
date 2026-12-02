@@ -16,6 +16,7 @@ export async function PublicShell({ children }: { children: ReactNode }) {
   const t = await getTranslations('seo');
   return (
     <div className="mx-auto flex min-h-dvh max-w-2xl flex-col px-5 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+      <div aria-hidden className="bg-pride fixed inset-x-0 top-0 z-20 h-1" />
       <header className="mb-6 flex items-center justify-between gap-4">
         <Link
           href={HOME_PATHS[locale]}

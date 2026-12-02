@@ -16,7 +16,7 @@ const BUILDINGS = [
   { x: 198, y: 124, w: 52, h: 86 },
 ] as const;
 
-const WINDOW_COLORS = ['#ffd9a8', '#ffd9a8', '#ff4f81', '#ff8a5c'] as const;
+const WINDOW_COLORS = ['#fde7d2', '#fde7d2', '#ef5f63', '#f7a88a'] as const;
 
 function cityWindows() {
   const out: { x: number; y: number; fill: string }[] = [];
@@ -46,23 +46,23 @@ export function CityIllustration({ className = '' }: IllustrationProps) {
       className={`block ${className}`}>
       <defs>
         <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#1a1220" />
-          <stop offset="0.55" stopColor="#7a2a55" />
-          <stop offset="1" stopColor="#ff8a5c" />
+          <stop offset="0" stopColor="#0b0820" />
+          <stop offset="0.55" stopColor="#3a1d5c" />
+          <stop offset="1" stopColor="#f7a88a" />
         </linearGradient>
       </defs>
       <rect width="250" height="210" fill={`url(#${id}-sky)`} />
-      <circle cx="188" cy="58" r="16" fill="#ffd9a8" opacity="0.9" />
-      <circle cx="194" cy="53" r="14" fill="#5a2048" />
-      <circle cx="40" cy="40" r="1.2" fill="#ffd9a8" />
-      <circle cx="90" cy="24" r="1" fill="#ffd9a8" />
-      <circle cx="140" cy="48" r="1.4" fill="#ffd9a8" />
-      <circle cx="226" cy="30" r="1" fill="#ffd9a8" />
-      <path d="M0 150 Q40 120 80 140 T160 128 T250 138 V210 H0Z" fill="#4a1f44" opacity="0.6" />
+      <circle cx="188" cy="58" r="16" fill="#fde7d2" opacity="0.9" />
+      <circle cx="194" cy="53" r="14" fill="#24154a" />
+      <circle cx="40" cy="40" r="1.2" fill="#fde7d2" />
+      <circle cx="90" cy="24" r="1" fill="#fde7d2" />
+      <circle cx="140" cy="48" r="1.4" fill="#fde7d2" />
+      <circle cx="226" cy="30" r="1" fill="#fde7d2" />
+      <path d="M0 150 Q40 120 80 140 T160 128 T250 138 V210 H0Z" fill="#2a1a52" opacity="0.6" />
       {BUILDINGS.map((b) => (
         <g key={b.x}>
-          <rect x={b.x} y={b.y} width={b.w} height={b.h} fill="#2a1630" />
-          <rect x={b.x} y={b.y} width={b.w} height="3" fill="#4a2a4e" />
+          <rect x={b.x} y={b.y} width={b.w} height={b.h} fill="#170f35" />
+          <rect x={b.x} y={b.y} width={b.w} height="3" fill="#2f2160" />
         </g>
       ))}
       {WINDOWS.map((w) => (
@@ -95,14 +95,14 @@ export function PrivacyMapIllustration({ className = '' }: IllustrationProps) {
         ))}
         <path
           d="M0 120 C50 100 80 140 130 110 S200 70 220 80"
-          stroke="#ff8a5c"
+          stroke="#f7a88a"
           strokeOpacity="0.35"
           strokeWidth="10"
           fill="none"
         />
         <path
           d="M60 0 C70 60 40 100 70 170"
-          stroke="#ffc36b"
+          stroke="#ffc29a"
           strokeOpacity="0.4"
           strokeWidth="7"
           fill="none"
@@ -133,15 +133,15 @@ export function HeartsIllustration({ className = '' }: IllustrationProps) {
     <svg aria-hidden viewBox="0 0 160 120" className={`block ${className}`}>
       <defs>
         <linearGradient id={`${id}-h`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ff4f81" />
-          <stop offset="1" stopColor="#ff8a5c" />
+          <stop offset="0" stopColor="#ef5f63" />
+          <stop offset="1" stopColor="#f7a88a" />
         </linearGradient>
       </defs>
       <ellipse cx="80" cy="110" rx="52" ry="6" className="fill-surface" />
       <path
         transform="translate(30 22) rotate(-12 30 30)"
         d="M30 54 8 32C-4 20 6 2 20 6c5 1 8 4 10 8 2-4 5-7 10-8 14-4 24 14 12 26Z"
-        fill="#ffd2de"
+        fill="#ffe1d6"
       />
       <g transform="translate(68 14) rotate(10 30 30)">
         <path
@@ -157,9 +157,9 @@ export function HeartsIllustration({ className = '' }: IllustrationProps) {
           opacity="0.7"
         />
       </g>
-      <circle cx="34" cy="20" r="3" fill="#ff8a5c" />
-      <circle cx="140" cy="40" r="2.5" fill="#ff4f81" />
-      <path d="M128 14v8M124 18h8" stroke="#ffb36b" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="34" cy="20" r="3" fill="#f7a88a" />
+      <circle cx="140" cy="40" r="2.5" fill="#ef5f63" />
+      <path d="M128 14v8M124 18h8" stroke="#ffc29a" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
@@ -171,14 +171,14 @@ export function ChatIllustration({ className = '' }: IllustrationProps) {
     <svg aria-hidden viewBox="0 0 160 120" className={`block ${className}`}>
       <defs>
         <linearGradient id={`${id}-b`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ff4f81" />
-          <stop offset="1" stopColor="#ff8a5c" />
+          <stop offset="0" stopColor="#ef5f63" />
+          <stop offset="1" stopColor="#f7a88a" />
         </linearGradient>
       </defs>
       <ellipse cx="80" cy="110" rx="52" ry="6" className="fill-surface" />
       <path
         d="M22 20h70a14 14 0 0 1 14 14v22a14 14 0 0 1-14 14H44l-16 12V70h-6a14 14 0 0 1-14-14V34a14 14 0 0 1 14-14Z"
-        fill="#ffd2de"
+        fill="#ffe1d6"
       />
       <path
         d="M70 44h68a12 12 0 0 1 12 12v22a12 12 0 0 1-12 12h-4v12l-14-12H70a12 12 0 0 1-12-12V56a12 12 0 0 1 12-12Z"
@@ -198,13 +198,13 @@ export function QuietStreetIllustration({ className = '' }: IllustrationProps) {
     <svg aria-hidden viewBox="0 0 160 120" className={`block ${className}`}>
       <defs>
         <radialGradient id={`${id}-l`}>
-          <stop offset="0" stopColor="#ffc36b" stopOpacity="0.7" />
-          <stop offset="1" stopColor="#ffc36b" stopOpacity="0" />
+          <stop offset="0" stopColor="#ffc29a" stopOpacity="0.7" />
+          <stop offset="1" stopColor="#ffc29a" stopOpacity="0" />
         </radialGradient>
       </defs>
       <ellipse cx="80" cy="110" rx="62" ry="6" className="fill-surface" />
-      <rect x="20" y="46" width="34" height="62" rx="3" fill="#ffd2de" />
-      <rect x="106" y="30" width="38" height="78" rx="3" fill="#ffd2de" />
+      <rect x="20" y="46" width="34" height="62" rx="3" fill="#ffe1d6" />
+      <rect x="106" y="30" width="38" height="78" rx="3" fill="#ffe1d6" />
       {[56, 70, 84].map((y) => (
         <g key={y}>
           <rect x="27" y={y} width="7" height="8" rx="1" fill="#fff" />
@@ -213,14 +213,14 @@ export function QuietStreetIllustration({ className = '' }: IllustrationProps) {
       ))}
       {[40, 54, 68, 82].map((y) => (
         <g key={y}>
-          <rect x="114" y={y} width="7" height="8" rx="1" fill={y === 54 ? '#ff8a5c' : '#fff'} />
+          <rect x="114" y={y} width="7" height="8" rx="1" fill={y === 54 ? '#f7a88a' : '#fff'} />
           <rect x="128" y={y} width="7" height="8" rx="1" fill="#fff" />
         </g>
       ))}
       <circle cx="80" cy="34" r="26" fill={`url(#${id}-l)`} />
       <rect x="78" y="34" width="4" height="74" rx="2" className="fill-accent" />
       <path d="M72 34h16l-3-8h-10Z" className="fill-accent" />
-      <circle cx="80" cy="36" r="4" fill="#ffc36b" />
+      <circle cx="80" cy="36" r="4" fill="#ffc29a" />
     </svg>
   );
 }

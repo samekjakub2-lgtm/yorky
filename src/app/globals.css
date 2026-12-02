@@ -2,25 +2,29 @@
 
 /* Mobile-first: základné štýly sú pre telefón, sm:/md: iba rozširujú. */
 :root {
-  --background: #fffaf8;
-  --foreground: #1a1220;
-  --muted: #6f6274;
-  --surface: #f5ebef;
-  --accent: #ff4f81;
-  --accent-2: #ff8a5c;
-  --accent-soft: #ffe4ec;
-  --night: #1a1220;
+  /* Paleta z loga: nočná modro-fialová, koral → broskyňa, krémový text. */
+  --background: #fff6ef;
+  --foreground: #1a1240;
+  --muted: #6b6080;
+  --surface: #f6e6dc;
+  --accent: #d7414f;
+  --accent-2: #f08a6a;
+  --accent-soft: #ffe1d6;
+  --on-accent: #ffffff;
+  --on-brand: #1a0f33;
+  --night: #0b0820;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #120d16;
-    --foreground: #f6eef3;
-    --muted: #b3a6b6;
-    --surface: #241a2a;
-    --accent: #ff5e8a;
-    --accent-2: #ff9468;
-    --accent-soft: #3a1a2e;
+    --background: #0b0820;
+    --foreground: #fdeee2;
+    --muted: #b8a9c4;
+    --surface: #1d1544;
+    --accent: #f58a72;
+    --accent-2: #f7a88a;
+    --accent-soft: #33193f;
+    --on-accent: #1a0f33;
   }
 }
 
@@ -32,6 +36,8 @@
   --color-accent: var(--accent);
   --color-accent-2: var(--accent-2);
   --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-on-brand: var(--on-brand);
   --color-night: var(--night);
   --font-sans:
     var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -51,7 +57,26 @@ body {
   overscroll-behavior-y: none;
 }
 
-/* Značkový prechod (ružová → koralová) pre hlavné tlačidlá a logo; tmavší, aby biely text mal kontrast. */
+/* Značkový prechod z loga (koral → broskyňa). Text na ňom je tmavofialový (`text-on-brand`) –
+   biely by na broskyňovej nemal kontrast. */
 @utility bg-brand {
-  background-image: linear-gradient(110deg, #e62e66, #f0603f);
+  background-image: linear-gradient(110deg, #ef5f63, #f7a88a);
+}
+
+/* Dúhový akcent – iba tenké prúžky a drobnosti, nikdy veľké plochy (decentný queer nádych). */
+@utility bg-pride {
+  background-image: linear-gradient(
+    90deg,
+    #ff6b6b 0 16.66%,
+    #ffa45c 0 33.33%,
+    #ffd36b 0 50%,
+    #6fd6a0 0 66.66%,
+    #6aa8ff 0 83.33%,
+    #b78cff 0
+  );
+}
+
+/* Plynulá dúha pre krúžky a okraje (napr. odznak Prémium, konfety pri zhode). */
+@utility bg-pride-soft {
+  background-image: linear-gradient(120deg, #ff6b6b, #ffa45c, #ffd36b, #6fd6a0, #6aa8ff, #b78cff);
 }

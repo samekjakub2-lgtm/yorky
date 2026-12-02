@@ -82,6 +82,6 @@ function finalize(response: NextResponse, pathname: string, csp: string): NextRe
 export const config = {
   // Vynechaj statické súbory, PWA súbory a webhooky.
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|icons/|manifest.webmanifest|robots.txt|sitemap.xml|og/|serwist/|api/stripe/webhook).*)',
+    '/((?!_next/static|_next/image|favicon.ico|icons/|brand/|manifest.webmanifest|robots.txt|sitemap.xml|og/|serwist/|api/stripe/webhook).*)',
   ],
 };

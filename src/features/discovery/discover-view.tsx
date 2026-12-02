@@ -71,7 +71,7 @@ export function DiscoverView() {
             {activeFilters > 0 ? (
               <span
                 aria-hidden
-                className="bg-brand absolute -top-0.5 -right-0.5 flex size-5 items-center justify-center rounded-full text-[0.7rem] font-bold text-white">
+                className="bg-brand text-on-brand absolute -top-0.5 -right-0.5 flex size-5 items-center justify-center rounded-full text-[0.7rem] font-bold">
                 {activeFilters}
               </span>
             ) : null}

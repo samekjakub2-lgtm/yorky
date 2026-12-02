@@ -113,7 +113,7 @@ export function ShareAlbumButton({
                       key={value}
                       className={`flex min-h-11 items-center gap-2 rounded-full px-4 text-sm ${
                         (isPremium ? duration : 'forever') === value
-                          ? 'bg-brand text-white'
+                          ? 'bg-brand text-on-brand'
                           : 'bg-surface'
                       } ${allowed ? '' : 'opacity-50'}`}>
                       <input

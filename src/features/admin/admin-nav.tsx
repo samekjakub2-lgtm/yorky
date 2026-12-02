@@ -28,14 +28,14 @@ export function AdminNav({ pendingVerifications }: { pendingVerifications: numbe
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 className={`flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold whitespace-nowrap ${
-                  active ? 'bg-brand text-white' : 'bg-surface md:bg-transparent'
+                  active ? 'bg-brand text-on-brand' : 'bg-surface md:bg-transparent'
                 }`}>
                 {t(item.key)}
                 {item.key === 'verifications' && pendingVerifications > 0 ? (
                   <span
                     aria-label={t('pendingCount', { count: pendingVerifications })}
                     className={`ml-2 rounded-full px-2 py-0.5 text-xs ${
-                      active ? 'bg-white/25' : 'bg-accent text-white'
+                      active ? 'bg-white/25' : 'bg-accent text-on-accent'
                     }`}>
                     {pendingVerifications}
                   </span>

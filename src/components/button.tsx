@@ -6,7 +6,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const VARIANTS = {
-  primary: 'bg-brand text-white shadow-[0_8px_20px_-10px_var(--accent)]',
+  primary: 'bg-brand text-on-brand shadow-[0_8px_20px_-10px_var(--accent)]',
   secondary: 'bg-surface text-foreground',
   danger: 'bg-red-600 text-white',
 } as const;

@@ -2,9 +2,8 @@ import { BellOff, MapPin, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 
-import { BrandMark } from '@/components/brand-mark';
+import { BrandHero } from '@/components/brand-mark';
 import { buttonClassName } from '@/components/button';
-import { CityIllustration } from '@/components/illustrations';
 import { LegalLinks } from '@/features/legal/legal-links';
 import { LanguageSwitcher } from '@/features/locale/language-switcher';
 import { JsonLd, webApplicationJsonLd } from '@/features/seo/json-ld';
@@ -22,22 +21,19 @@ export async function LandingView() {
   const t = await getTranslations('landing');
   const locale = await getLocale();
   return (
-    <main className="bg-night mx-auto flex min-h-dvh max-w-md flex-col text-white">
+    <main className="bg-night mx-auto flex min-h-dvh max-w-md flex-col text-[#fdeee2]">
       <section className="flex flex-col">
-        <div className="relative h-[34dvh] min-h-48 overflow-hidden">
-          <CityIllustration className="absolute inset-0 size-full" />
-          <div className="to-night absolute inset-x-0 bottom-0 h-16 bg-linear-to-b from-transparent" />
+        <BrandHero>
           <LanguageSwitcher
             tone="dark"
             paths={HOME_PATHS}
             className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3"
           />
-        </div>
-        <div className="relative z-[1] -mt-10 flex flex-col gap-5 px-6 pb-8">
-          <BrandMark className="ring-night size-12 ring-4" />
+        </BrandHero>
+        <div className="relative z-[1] -mt-6 flex flex-col gap-5 px-6 pb-8">
           <h1 className="text-[2.5rem] leading-[1.05] font-extrabold tracking-tight">
             {t('sloganLead')}{' '}
-            <span className="from-accent to-accent-2 bg-linear-to-r bg-clip-text text-transparent">
+            <span className="bg-linear-to-r from-[#ef5f63] to-[#ffc29a] bg-clip-text text-transparent">
               {t('sloganHighlight')}
             </span>
           </h1>
@@ -60,7 +56,7 @@ export async function LandingView() {
         <ul className="flex flex-col gap-3">
           {FEATURES.map(({ key, Icon }) => (
             <li key={key} className="flex items-start gap-3 rounded-2xl bg-white/5 p-4">
-              <span className="bg-brand flex size-10 shrink-0 items-center justify-center rounded-xl">
+              <span className="bg-brand text-on-brand flex size-10 shrink-0 items-center justify-center rounded-xl">
                 <Icon aria-hidden className="size-5" />
               </span>
               <div>

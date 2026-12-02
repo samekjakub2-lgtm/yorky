@@ -77,7 +77,7 @@ export function TapsList() {
                   type="button"
                   onClick={() => void onMessage(tap.user_id)}
                   disabled={startChat.isPending}
-                  className="bg-brand min-h-11 flex-1 rounded-xl px-4 text-sm font-semibold text-white">
+                  className="bg-brand text-on-brand min-h-11 flex-1 rounded-xl px-4 text-sm font-semibold">
                   {t('reply')}
                 </button>
                 <TapButtons
