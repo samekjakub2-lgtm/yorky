@@ -25,8 +25,8 @@ describe('DiscoveryFiltersSchema', () => {
       false,
     );
     expect(
-      DiscoveryFiltersSchema.parse({ ...EMPTY_FILTERS, roles: ['side', 'top', 'side'] }).roles,
-    ).toEqual(['top', 'side']);
+      DiscoveryFiltersSchema.parse({ ...EMPTY_FILTERS, roles: ['scat', 'top', 'scat'] }).roles,
+    ).toEqual(['top', 'scat']);
   });
 });
 

@@ -11,8 +11,8 @@ import {
 describe('ProfileAttributesSchema', () => {
   it('prijme platné hodnoty aj „neuvádzam“ (null)', () => {
     expect(
-      ProfileAttributesSchema.parse({ role: 'side', orientation: null, looking_for: ['chat'] }),
-    ).toEqual({ role: 'side', orientation: null, looking_for: ['chat'] });
+      ProfileAttributesSchema.parse({ role: 'married', orientation: null, looking_for: ['chat'] }),
+    ).toEqual({ role: 'married', orientation: null, looking_for: ['chat'] });
   });
 
   it('odmietne neznámu rolu, orientáciu aj hodnotu v čo hľadám', () => {
@@ -46,5 +46,10 @@ describe('parse* z DB hodnôt', () => {
     expect(parseOrientation('curious')).toBe('curious');
     expect(parseLookingFor(['friends', 'x', 'casual'])).toEqual(['casual', 'friends']);
     expect(parseLookingFor(null)).toEqual([]);
+  });
+
+  it('odstránené hodnoty (Side, Hneď teraz) už nepozná', () => {
+    expect(parseRole('side')).toBeNull();
+    expect(parseLookingFor(['right_now', 'gloryhole', 'fling'])).toEqual(['fling', 'gloryhole']);
   });
 });

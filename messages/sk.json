@@ -518,14 +518,18 @@
     "role": {
       "top": "Aktív",
       "bottom": "Pasív",
-      "versatile": "Univerzál",
-      "side": "Side (bez análu)"
+      "versatile": "Versatil",
+      "married": "Ženáč",
+      "scat": "Hovnožrúť",
+      "fake_gay": "Fejkový gay"
     },
     "roleShort": {
       "top": "Aktív",
       "bottom": "Pasív",
-      "versatile": "Univerzál",
-      "side": "Side"
+      "versatile": "Versatil",
+      "married": "Ženáč",
+      "scat": "Hovnožrúť",
+      "fake_gay": "Fejkový gay"
     },
     "orientation": {
       "gay": "Gay",
@@ -534,10 +538,13 @@
     },
     "lookingFor": {
       "relationship": "Vzťah",
-      "right_now": "Hneď teraz",
       "casual": "Nezáväzne",
       "chat": "Pokec",
-      "friends": "Priateľstvo"
+      "friends": "Priateľstvo",
+      "fling": "Úlet",
+      "rimming": "Rimming",
+      "facesitting": "Facesitting",
+      "gloryhole": "Gloryhole"
     },
     "notSpecified": "Neuvádzam",
     "online": "Online"
