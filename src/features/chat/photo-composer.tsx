@@ -2,10 +2,11 @@
 
 import { Lock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { type ChangeEvent, useEffect, useRef, useState } from 'react';
+import { type ChangeEvent, useRef, useState } from 'react';
 
 import { useSendPhoto } from '@/features/chat/api';
 import { CHAT_PHOTO_MAX_INPUT_BYTES, VIEW_ONCE_SECONDS } from '@/features/chat/photo-path';
+import { useObjectUrl } from '@/features/chat/use-object-url';
 import { usePremium } from '@/features/premium/use-premium';
 import { stripMetadataAndResize } from '@/lib/platform/images';
 
@@ -170,22 +171,6 @@ export function PhotoComposer({
       ) : null}
     </>
   );
-}
-
-/** Dočasné blob: URL pre náhľad; po zmene alebo zavretí sa uvoľní. */
-function useObjectUrl(blob: Blob | null): string | null {
-  const [url, setUrl] = useState<string | null>(null);
-  useEffect(() => {
-    if (!blob) return;
-    const objectUrl = URL.createObjectURL(blob);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- synchronizácia s externým blob: URL
-    setUrl(objectUrl);
-    return () => {
-      URL.revokeObjectURL(objectUrl);
-      setUrl(null);
-    };
-  }, [blob]);
-  return url;
 }
 
 function ImageIcon() {

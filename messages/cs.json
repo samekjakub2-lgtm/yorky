@@ -153,6 +153,31 @@
       "premiumHint": "Mazání zpráv pro oba je součástí Prémia.",
       "failed": "Zprávu se nepodařilo smazat. Zkus to znovu.",
       "deleted": "Zpráva byla smazána"
+    },
+    "voice": {
+      "record": "Nahrát hlasovou zprávu",
+      "recordingLabel": "Nahrávání hlasové zprávy",
+      "recording": "Nahrává se…",
+      "ready": "Připraveno k odeslání",
+      "cancel": "Zrušit nahrávku",
+      "send": "Odeslat hlasovou zprávu",
+      "sending": "Odesílám…",
+      "play": "Přehrát hlasovou zprávu",
+      "pause": "Pozastavit",
+      "label": "Hlasová zpráva,",
+      "preview": "Hlasová zpráva",
+      "errors": {
+        "unsupported": "Tento prohlížeč neumí nahrávat zvuk. Zkus aktuální Safari nebo Chrome.",
+        "permissionDenied": "Přístup k mikrofonu je zakázaný. Povol ho v nastavení prohlížeče (na iPhonu: Nastavení → Safari → Mikrofon).",
+        "noMicrophone": "Nenašli jsme žádný mikrofon.",
+        "failed": "Nahrávání selhalo. Zkus to znovu.",
+        "tooShort": "Hlasová zpráva je příliš krátká – nahrávej aspoň 1 sekundu.",
+        "rateLimited": "Poslal jsi hodně hlasových zpráv. Zkus to znovu za chvíli.",
+        "tooLarge": "Nahrávka je příliš velká. Zkus kratší.",
+        "sendFailed": "Hlasovou zprávu se nepodařilo odeslat. Zkus to znovu.",
+        "loadFailed": "Hlasovou zprávu se nepodařilo načíst.",
+        "unplayable": "Tento prohlížeč neumí hlasovou zprávu přehrát."
+      }
     }
   },
   "common": {
@@ -721,7 +746,7 @@
           "li2": "<b>Profil</b> – jméno nebo přezdívka, datum narození (ostatní vidí pouze věk), popis, výška, fotky, jazyk; volitelně hmotnost, délka penisu, pozice, orientace a co hledáš. Účel: fungování seznamky. Základ: plnění smlouvy a u údajů o orientaci, sexuálním životě a preferencích výslovný souhlas (část 3).",
           "li3": "<b>Poloha</b> – pouze když ji v prohlížeči povolíš a aplikaci máš otevřenou. Na server posíláme souřadnice zaokrouhlené na 3 desetinná místa a server je uloží zaokrouhlené na mřížku přibližně 500 m. Účel: zobrazení lidí v okolí. Základ: plnění smlouvy.",
           "li4": "<b>Aktivita</b> – čas poslední aktivity (nejvýše jednou za 4 minuty) pro zobrazení zelené tečky „online“. Ostatní nikdy nevidí čas, pouze zda jsi byl aktivní za posledních 10 minut, a online stav můžeš skrýt. Základ: plnění smlouvy.",
-          "li5": "<b>Lajky, shody, konverzace a zprávy</b> včetně fotek v chatu a <b>soukromých alb</b> (název, fotky a komu a do kdy jsi dal přístup). Základ: plnění smlouvy.",
+          "li5": "<b>Lajky, shody, konverzace a zprávy</b> včetně fotek a hlasových zpráv v chatu a <b>soukromých alb</b> (název, fotky a komu a do kdy jsi dal přístup). Základ: plnění smlouvy.",
           "li6": "<b>Bezpečnost a moderace</b> – blokování a nahlášení (důvod, volitelný popis, stav řešení). Nahlášený profil a jeho fotky (ne zprávy) může posoudit pověřený moderátor; každý jeho krok se zapisuje do neměnného auditního záznamu (kdo, kdy, jaká akce, důvod). Při porušení podmínek můžeme smazat fotku nebo účet zablokovat. Účel: ochrana uživatelů a plnění povinností podle nařízení o digitálních službách (DSA). Základ: oprávněný zájem a právní povinnost (čl. 6 odst. 1 písm. f a c).",
           "li7": "<b>Prémium</b> – identifikátor zákazníka ve Stripe, stav a datum konce předplatného. Čísla karet nevidíme ani neukládáme. Základ: plnění smlouvy; účetní doklady uchováváme podle účetních a daňových předpisů (právní povinnost).",
           "li8": "<b>Push upozornění</b> – adresa odběru a šifrovací klíče tvého prohlížeče, pouze pokud upozornění zapneš. Základ: souhlas (čl. 6 odst. 1 písm. a), který odvoláš jejich vypnutím.",
@@ -745,7 +770,7 @@
         "title": "4. Jak tvoje soukromí chráníme",
         "items": {
           "li1": "<b>Poloha:</b> server ukládá pouze polohu zaokrouhlenou na mřížku přibližně 500 m v části databáze, ke které nemá přístup žádná aplikace ani uživatel. Ostatní vidí pouze pásmo vzdálenosti (nejméně „méně než 1 km“, dále po 1 km a nad 10 km po 5 km), nikdy souřadnice. Proti zjišťování polohy (trilateraci) chrání i limity počtu dotazů. Vzdálenost můžeš úplně skrýt.",
-          "li2": "<b>Fotky:</b> před nahráním je tvůj prohlížeč překóduje, čímž odstraní EXIF metadata včetně GPS polohy a typu zařízení. Fotky leží v soukromém úložišti a zobrazují se pouze přes dočasné podepsané odkazy s krátkou platností. Přijaté fotky v chatu jsou rozmazané, dokud je neodkryješ. Fotky ze soukromého alba může otevřít jen ten, komu jsi album poslal, a jen dokud má platný přístup; po odebrání nebo vypršení mu server další odkaz nevydá. Jednorázovou fotku (Prémium) může příjemce otevřít jen jednou na 10 sekund; poté ji server z úložiště smaže. Při „Smazat pro oba“ server vymaže text i přílohu a zůstane jen záznam, že zpráva byla smazána. Screenshotu nebo vyfocení displeje druhou stranou ale technicky zabránit neumíme.",
+          "li2": "<b>Fotky:</b> před nahráním je tvůj prohlížeč překóduje, čímž odstraní EXIF metadata včetně GPS polohy a typu zařízení. Fotky leží v soukromém úložišti a zobrazují se pouze přes dočasné podepsané odkazy s krátkou platností. Přijaté fotky v chatu jsou rozmazané, dokud je neodkryješ. Hlasové zprávy (max. 60 s) leží také v soukromém úložišti a přehrát je mohou jen dva účastníci konverzace; mikrofon se zapíná jen během nahrávání, které sám spustíš. Fotky ze soukromého alba může otevřít jen ten, komu jsi album poslal, a jen dokud má platný přístup; po odebrání nebo vypršení mu server další odkaz nevydá. Jednorázovou fotku (Prémium) může příjemce otevřít jen jednou na 10 sekund; poté ji server z úložiště smaže. Při „Smazat pro oba“ server vymaže text i přílohu a zůstane jen záznam, že zpráva byla smazána. Screenshotu nebo vyfocení displeje druhou stranou ale technicky zabránit neumíme.",
           "li3": "<b>Diskrétní upozornění:</b> push upozornění obsahuje pouze typ události (např. nová zpráva), nikdy jméno, text zprávy ani fotku. Text upozornění sestaví až tvoje zařízení.",
           "li4": "<b>Přístup k datům:</b> každá tabulka v databázi má pravidla přístupu na úrovni řádků; údaje jiných lidí lze číst pouze přes kontrolované funkce, které respektují blokování i inkognito. Zablokovaní lidé se navzájem nevidí.",
           "li5": "<b>Šifrování:</b> komunikace probíhá pouze přes HTTPS (TLS) a data jsou u poskytovatele šifrovaná i v úložišti. Zprávy nejsou šifrované end-to-end – na serveru jsou uložené, abys je viděl na každém zařízení.",
@@ -765,7 +790,7 @@
         "title": "6. Jak dlouho údaje uchováváme",
         "items": {
           "li1": "Údaje účtu, profilu, zprávy a fotky uchováváme, dokud máš účet.",
-          "li2": "<b>Smazání účtu</b> jedním tlačítkem v Profilu okamžitě a natrvalo smaže účet, profil, polohu, fotky, lajky, přeskočené profily, mrknutí, návštěvy profilů, status, shody, souhlasy, soukromá alba, žádosti o ověření včetně selfie i konverzace (včetně fotek obou stran v nich) a zruší předplatné ve Stripe. Ze záloh databáze zmizí v rámci jejich běžné rotace.",
+          "li2": "<b>Smazání účtu</b> jedním tlačítkem v Profilu okamžitě a natrvalo smaže účet, profil, polohu, fotky, lajky, přeskočené profily, mrknutí, návštěvy profilů, status, shody, souhlasy, soukromá alba, žádosti o ověření včetně selfie i konverzace (včetně fotek a hlasových zpráv obou stran v nich) a zruší předplatné ve Stripe. Ze záloh databáze zmizí v rámci jejich běžné rotace.",
           "li3": "Účetní doklady o platbách uchováváme po dobu, kterou vyžadují účetní a daňové předpisy (zpravidla 10 let).",
           "li4": "Technické logy poskytovatelů se mažou automaticky po krátké době.",
           "li5": "<b>Zablokovaný účet:</b> aby si zablokovaný člověk nemohl založit nový účet, uchováváme jen otisk jeho e-mailu (HMAC-SHA-256 s tajným klíčem, ze kterého nelze e-mail zpětně zjistit) nejvýše 5 let; při odblokování ho hned smažeme. Auditní záznamy moderace uchováváme 3 roky; po smazání účtu v nich zůstává jen identifikátor, který už nikam nevede, a anonymní kategorie.",
@@ -780,7 +805,7 @@
           "p1": "Používáme pouze nezbytné technické úložiště, bez kterého aplikace nefunguje, proto nepotřebujeme lištu se souhlasem s cookies:",
           "li1": "<b>Přihlašovací cookie</b> (sb-…-auth-token) – udrží tě přihlášeného; zmizí odhlášením.",
           "li2": "<b>Jazyk</b> (NEXT_LOCALE) – zapamatuje si zvolený jazyk.",
-          "li3": "<b>Service worker a jeho cache</b> – pouze statické soubory aplikace (kód, ikony), aby fungovala jako nainstalovaná aplikace (PWA). Nikdy neukládá tvoje zprávy, profily ani fotky.",
+          "li3": "<b>Service worker a jeho cache</b> – pouze statické soubory aplikace (kód, ikony), aby fungovala jako nainstalovaná aplikace (PWA). Nikdy neukládá tvoje zprávy, hlasové zprávy, profily ani fotky.",
           "li4": "<b>Push odběr</b> – pokud zapneš upozornění, prohlížeč si uloží odběr.",
           "p2": "Nepoužíváme reklamní ani sledovací cookies třetích stran a do lokálního úložiště prohlížeče (localStorage) neukládáme osobní údaje ani polohu."
         }

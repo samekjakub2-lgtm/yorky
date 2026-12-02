@@ -16,6 +16,7 @@ import {
   isChatPhotoPathFor,
   VIEW_ONCE_URL_TTL_SECONDS,
 } from '@/features/chat/photo-path';
+import { isChatVoicePathFor, VOICE_MAX_MS, VOICE_MIN_MS } from '@/features/chat/voice-path';
 import { createClient, getUserId } from '@/lib/supabase/server';
 
 const MessageSchema = z.object({
@@ -27,6 +28,12 @@ const PhotoMessageSchema = z.object({
   conversationId: z.uuid(),
   photoPath: z.string().max(200),
   viewOnce: z.boolean().default(false),
+});
+
+const VoiceMessageSchema = z.object({
+  conversationId: z.uuid(),
+  voicePath: z.string().max(200),
+  durationMs: z.number().int().min(VOICE_MIN_MS).max(VOICE_MAX_MS),
 });
 
 /** Chyby prémiových funkcií chatu: P0402 = treba Prémium, P0410 = jednorazová fotka už otvorená. */
@@ -86,6 +93,32 @@ export async function sendPhotoMessage(input: unknown): Promise<ChatResult<ChatM
     .select(MESSAGE_COLUMNS)
     .single();
   return error || !data ? chatFail(error) : ok(data);
+}
+
+/**
+ * Odošle hlasovku, ktorú klient už nahral do bucketu chat-voice. Cestu overuje aj DB
+ * (konverzácia + odosielateľ, súbor musí existovať, rate limit 30/hod, dĺžka 1–60 s).
+ */
+export async function sendVoiceMessage(input: unknown): Promise<ActionResult<ChatMessage>> {
+  const parsed = VoiceMessageSchema.safeParse(input);
+  if (!parsed.success) return fail('invalid_input');
+  const userId = await getUserId();
+  if (!userId) return fail('not_authenticated');
+  const { conversationId, voicePath, durationMs } = parsed.data;
+  if (!isChatVoicePathFor(voicePath, conversationId, userId)) return fail('invalid_input');
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('messages')
+    .insert({
+      conversation_id: conversationId,
+      sender_id: userId,
+      voice_path: voicePath,
+      voice_duration_ms: durationMs,
+    })
+    .select(MESSAGE_COLUMNS)
+    .single();
+  return error || !data ? fail(fromDbError(error)) : ok(data);
 }
 
 /**

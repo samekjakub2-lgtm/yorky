@@ -18,6 +18,7 @@ import { chronological } from '@/features/chat/messages-cache';
 import { PhotoComposer } from '@/features/chat/photo-composer';
 import { useMessageTime } from '@/features/chat/use-message-time';
 import { useTyping } from '@/features/chat/use-typing';
+import { VoiceComposer } from '@/features/chat/voice-composer';
 import { useSignedPhotoUrls } from '@/features/profile/api';
 
 const MAX_LENGTH = 2000;
@@ -241,7 +242,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
 
       <form
         onSubmit={onSubmit}
-        className="bg-background -mx-4 flex shrink-0 flex-col gap-1 px-4 py-2">
+        className="bg-background relative -mx-4 flex shrink-0 flex-col gap-1 px-4 py-2">
         {send.isError ? (
           <p role="alert" className="text-sm text-red-600">
             {t('errors.sendFailed')}
@@ -268,13 +269,23 @@ export function ConversationView({ conversationId }: { conversationId: string })
             enterKeyHint="send"
             className="bg-surface placeholder:text-muted max-h-32 min-h-11 flex-1 resize-none rounded-2xl px-4 py-2.5 text-base outline-none focus:ring-2 focus:ring-[var(--accent)]"
           />
-          <button
-            type="submit"
-            disabled={!draft.trim() || send.isPending || !conversation.data}
-            aria-busy={send.isPending}
-            className="bg-brand min-h-11 rounded-2xl px-4 text-sm font-semibold text-white disabled:opacity-50">
-            {t('send')}
-          </button>
+          {/* Prázdne pole → mikrofón (hlasovka), inak Odoslať. */}
+          {draft.trim() ? (
+            <button
+              type="submit"
+              disabled={send.isPending || !conversation.data}
+              aria-busy={send.isPending}
+              className="bg-brand min-h-11 rounded-2xl px-4 text-sm font-semibold text-white disabled:opacity-50">
+              {t('send')}
+            </button>
+          ) : (
+            <VoiceComposer
+              conversationId={conversationId}
+              userId={userId}
+              disabled={!conversation.data}
+              onStart={typing.stopTyping}
+            />
+          )}
         </div>
       </form>
     </div>

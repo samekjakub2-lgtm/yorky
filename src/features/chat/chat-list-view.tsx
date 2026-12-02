@@ -62,9 +62,11 @@ export function ChatListView() {
                 ? t('unsend.deleted')
                 : c.last_message_kind === 'view_once'
                   ? t('viewOnce.preview')
-                  : c.last_message_is_photo
-                    ? t('photo.preview')
-                    : c.last_message_body;
+                  : c.last_message_kind === 'voice'
+                    ? t('voice.preview')
+                    : c.last_message_is_photo
+                      ? t('photo.preview')
+                      : c.last_message_body;
           const preview = lastBody
             ? c.last_message_from_me
               ? t('you', { body: lastBody })

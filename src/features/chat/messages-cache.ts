@@ -6,7 +6,7 @@ export const MESSAGES_PAGE_SIZE = 50;
 
 /** Stĺpce správy, ktoré klient číta (RLS: iba účastníci konverzácie bez bloku). */
 export const MESSAGE_COLUMNS =
-  'id, sender_id, body, photo_path, album_id, album_expires_at, album_revoked_at, view_once, view_once_opened_at, deleted_at, created_at, read_at';
+  'id, sender_id, body, photo_path, album_id, album_expires_at, album_revoked_at, view_once, view_once_opened_at, voice_path, voice_duration_ms, deleted_at, created_at, read_at';
 
 export const ChatMessageSchema = z.object({
   id: z.uuid(),
@@ -22,6 +22,9 @@ export const ChatMessageSchema = z.object({
   view_once: z.boolean().default(false),
   view_once_opened_at: z.string().nullable().default(null),
   deleted_at: z.string().nullable().default(null),
+  // Hlasovka – súbor v privátnom buckete chat-voice, dĺžka v ms.
+  voice_path: z.string().nullable().default(null),
+  voice_duration_ms: z.number().nullable().default(null),
   created_at: z.string(),
   read_at: z.string().nullable(),
 });

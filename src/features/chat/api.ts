@@ -8,6 +8,7 @@ import {
   markConversationRead,
   sendMessage,
   sendPhotoMessage,
+  sendVoiceMessage,
   startConversation,
   unsendMessage,
 } from '@/features/chat/actions';
@@ -29,6 +30,14 @@ import {
   CHAT_PHOTOS_BUCKET,
   chatPhotoPath,
 } from '@/features/chat/photo-path';
+import {
+  CHAT_VOICE_BUCKET,
+  CHAT_VOICE_CACHE_MS,
+  CHAT_VOICE_URL_TTL_SECONDS,
+  chatVoicePath,
+  VOICE_MAX_BYTES,
+} from '@/features/chat/voice-path';
+import type { Recording } from '@/lib/platform/audio-recorder';
 import { createClient } from '@/lib/supabase/client';
 
 export const chatKeys = {
@@ -37,6 +46,7 @@ export const chatKeys = {
   conversation: (conversationId: string) => ['chat', 'conversation', conversationId] as const,
   messages: (conversationId: string) => ['chat', 'messages', conversationId] as const,
   photoUrl: (path: string) => ['chat', 'photo-url', path] as const,
+  voice: (path: string) => ['chat', 'voice', path] as const,
 };
 
 /** Moje konverzácie (meno druhej strany, náhľad, neprečítané) – cez RPC, nie priamy SELECT profilov. */
@@ -232,6 +242,65 @@ export function useSendPhoto(conversationId: string, userId: string) {
       return result.data;
     },
     onSuccess: append,
+  });
+}
+
+export type SendVoiceError = 'rateLimited' | 'tooLarge' | 'failed';
+
+/**
+ * Odošle nahrávku: upload do privátneho bucketu chat-voice, potom správa.
+ * Ak sa správu nepodarí uložiť, nahraný súbor sa hneď zmaže.
+ */
+export function useSendVoice(conversationId: string, userId: string) {
+  const append = useAppendSentMessage(conversationId);
+  return useMutation<ChatMessage, Error & { code?: SendVoiceError }, Recording>({
+    mutationFn: async ({ blob, format, durationMs }) => {
+      if (blob.size > VOICE_MAX_BYTES) throw sendVoiceError('tooLarge');
+      const supabase = createClient();
+      const path = chatVoicePath(conversationId, userId, crypto.randomUUID(), format.extension);
+      const { error: uploadError } = await supabase.storage
+        .from(CHAT_VOICE_BUCKET)
+        .upload(path, blob, { contentType: format.mimeType, upsert: false });
+      if (uploadError) throw sendVoiceError('failed');
+
+      const result = await sendVoiceMessage({ conversationId, voicePath: path, durationMs });
+      if (!result.ok) {
+        await supabase.storage.from(CHAT_VOICE_BUCKET).remove([path]);
+        throw sendVoiceError(result.error === 'rate_limited' ? 'rateLimited' : 'failed');
+      }
+      return result.data;
+    },
+    onSuccess: append,
+  });
+}
+
+function sendVoiceError(code: SendVoiceError): Error & { code: SendVoiceError } {
+  return Object.assign(new Error(code), { code });
+}
+
+/**
+ * Hlasovka ako Blob: podpísané URL (60 s) sa použije iba na stiahnutie a nikde sa neuloží;
+ * prehráva sa z blob: adresy (CSP media-src 'self' blob:). Iba v pamäti – nikdy
+ * v localStorage ani v cache service workera.
+ */
+export function useChatVoice(path: string, enabled: boolean) {
+  return useQuery({
+    queryKey: chatKeys.voice(path),
+    enabled,
+    staleTime: CHAT_VOICE_CACHE_MS,
+    gcTime: CHAT_VOICE_CACHE_MS,
+    queryFn: async () => {
+      const { data, error } = await createClient()
+        .storage.from(CHAT_VOICE_BUCKET)
+        .createSignedUrl(path, CHAT_VOICE_URL_TTL_SECONDS);
+      if (error) throw error;
+      const response = await fetch(data.signedUrl, {
+        cache: 'no-store',
+        referrerPolicy: 'no-referrer',
+      });
+      if (!response.ok) throw new Error('voice_download_failed');
+      return response.blob();
+    },
   });
 }
 

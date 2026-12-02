@@ -1,6 +1,6 @@
 // Úplné zmazanie účtu – spoločné pre delete-account (používateľ sám) a admin-delete-user
 // (admin pri bane s okamžitým zmazaním dát): Stripe zákazník (zruší predplatné), chatové
-// fotky OBOCH strán každej konverzácie (aj jednorazové v once/), profilové fotky, súkromné albumy, overovacie selfie a auth.users (zvyšok – profil,
+// fotky a hlasovky OBOCH strán každej konverzácie (aj jednorazové fotky v once/), profilové fotky, súkromné albumy, overovacie selfie a auth.users (zvyšok – profil,
 // poloha, správy, lajky, nahlásenia, push odbery… – zmaže ON DELETE CASCADE).
 //
 // Secrets: STRIPE_SECRET_KEY (voliteľné – bez neho sa krok Stripe preskočí, ak účet nemá zákazníka).
@@ -8,6 +8,7 @@ import type { createAdminClient } from './supabase-admin.ts';
 
 const BUCKET = 'profile-photos';
 const CHAT_BUCKET = 'chat-photos';
+const VOICE_BUCKET = 'chat-voice';
 const ALBUM_BUCKET = 'album-photos';
 const VERIFICATION_BUCKET = 'verification-selfies';
 
@@ -60,8 +61,8 @@ export async function deleteUserCompletely(
       return { ok: false, error: 'stripe_delete_failed', status: 502 };
   }
 
-  // 2) Chatové fotky – zmazaním účtu zmiznú jeho konverzácie (kaskáda) aj so správami
-  //    druhej strany, preto mažeme fotky OBOCH účastníkov každej jeho konverzácie.
+  // 2) Chatové fotky a hlasovky – zmazaním účtu zmiznú jeho konverzácie (kaskáda) aj so správami
+  //    druhej strany, preto mažeme súbory OBOCH účastníkov každej jeho konverzácie.
   const { data: conversations, error: convError } = await admin
     .from('conversations')
     .select('id, user_a, user_b')
@@ -71,6 +72,8 @@ export async function deleteUserCompletely(
     for (const participant of [c.user_a, c.user_b]) {
       const ok = await emptyFolder(admin, CHAT_BUCKET, `${c.id}/${participant}`);
       if (!ok) return { ok: false, error: 'chat_storage_remove_failed', status: 500 };
+      const voiceOk = await emptyFolder(admin, VOICE_BUCKET, `${c.id}/${participant}`);
+      if (!voiceOk) return { ok: false, error: 'voice_storage_remove_failed', status: 500 };
     }
   }
 
