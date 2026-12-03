@@ -7,6 +7,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import { Providers } from '@/app/providers';
+import { AppVersion } from '@/components/app-version';
 import { SITE_URL } from '@/config/legal';
 
 // Písmo sa pri builde stiahne a servuje z vlastnej domény – prehliadač nevolá Google.
@@ -47,7 +48,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang={locale} className={jakarta.variable}>
       <body className="min-h-dvh antialiased">
         <NextIntlClientProvider>
-          <Providers>{children}</Providers>
+          <Providers>
+            {children}
+            {/* V chránenej časti ju kreslí layout (app) nad spodnou navigáciou. */}
+            <AppVersion className="pb-[calc(0.5rem+env(safe-area-inset-bottom))] [[data-app-shell]~&]:hidden" />
+          </Providers>
         </NextIntlClientProvider>
       </body>
     </html>
