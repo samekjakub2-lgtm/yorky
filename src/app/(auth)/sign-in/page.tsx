@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 
+import { AppVersion } from '@/components/app-version';
 import { BrandHero } from '@/components/brand-mark';
 import { SignInForm } from '@/features/auth/sign-in-form';
 import { LegalLinks } from '@/features/legal/legal-links';
@@ -28,6 +29,7 @@ export default async function SignInPage({
           <p className="text-xs">{t('ageNotice')}</p>
           <LegalLinks />
           <LanguageSwitcher className="mt-1" />
+          <AppVersion />
         </div>
       </div>
     </main>
