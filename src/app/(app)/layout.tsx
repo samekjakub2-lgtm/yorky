@@ -1,7 +1,6 @@
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { AppVersion } from '@/components/app-version';
 import { DiscoveryFiltersProvider } from '@/features/discovery/filters-context';
 import { AppNav } from '@/features/navigation/app-nav';
 import { UserIdProvider } from '@/features/auth/user-context';
@@ -30,11 +29,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     <UserIdProvider userId={user.userId}>
       <ActivityHeartbeat />
       <DiscoveryFiltersProvider>
-        <main
-          data-app-shell
-          className="mx-auto min-h-dvh max-w-md px-4 pt-[env(safe-area-inset-top)] pb-[calc(4.5rem+env(safe-area-inset-bottom))]">
+        <main className="mx-auto min-h-dvh max-w-md px-4 pt-[env(safe-area-inset-top)] pb-[calc(4.5rem+env(safe-area-inset-bottom))]">
           {children}
-          <AppVersion />
         </main>
       </DiscoveryFiltersProvider>
       <AppNav />
