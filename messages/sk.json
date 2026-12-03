@@ -182,6 +182,7 @@
   },
   "common": {
     "appName": "Yorky",
+    "version": "v{version}",
     "loading": "Načítavam…",
     "retry": "Skúsiť znova",
     "cancel": "Zrušiť",
