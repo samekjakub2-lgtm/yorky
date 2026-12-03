@@ -12,6 +12,19 @@ export const EmailSchema = z.email();
 // Supabase vie posielať kód s 6 až 10 číslicami (nastavenie „Email OTP Length“).
 export const OtpSchema = z.string().regex(/^\d{6,10}$/);
 
+/**
+ * Jazyk z účtu po prihlásení – iba doplnok. Prihlásenie už prebehlo, takže chyba tu nesmie
+ * zhodiť celú mutáciu (formulár by hlásil „zlé údaje“ / „kód vypršal“, hoci session existuje
+ * a opakované overenie už spotrebovaného kódu by naozaj zlyhalo).
+ */
+async function syncLanguageQuietly(): Promise<void> {
+  try {
+    await syncLanguageAfterSignIn();
+  } catch {
+    // Jazyk sa zosynchronizuje pri ďalšom prihlásení alebo cez prepínač.
+  }
+}
+
 function normalizeEmail(email: string): string {
   return EmailSchema.parse(email.trim().toLowerCase());
 }
@@ -26,7 +39,7 @@ export function usePasswordSignIn() {
       });
       if (error) throw error;
       // Jazyk uložený v účte (napr. zvolený na inom zariadení) prepíše cookie.
-      await syncLanguageAfterSignIn();
+      await syncLanguageQuietly();
     },
   });
 }
@@ -60,7 +73,7 @@ export function useVerifyOtp() {
         type: 'email',
       });
       if (error) throw error;
-      await syncLanguageAfterSignIn();
+      await syncLanguageQuietly();
     },
   });
 }

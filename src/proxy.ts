@@ -4,11 +4,15 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { publicEnv } from '@/lib/env';
 import { CONTENT_LOCALE_HEADER, contentLocaleForPath } from '@/features/seo/paths';
 import { buildCsp, createNonce, CSP_HEADER } from '@/lib/security/csp';
-import { isIndexable, NOINDEX_HEADER, requiresSignIn, SIGN_IN_PATH } from '@/lib/route-access';
+import {
+  AUTH_CALLBACK_PATH as CALLBACK_PATH,
+  isIndexable,
+  NOINDEX_HEADER,
+  redirectsSignedInUser,
+  requiresSignIn,
+  SIGN_IN_PATH,
+} from '@/lib/route-access';
 
-const CALLBACK_PATH = '/auth/callback';
-/** Stránky pre neprihlásených – prihláseného z nich pošleme do aplikácie. */
-const PUBLIC_PATHS = [SIGN_IN_PATH, CALLBACK_PATH];
 // Úvodná stránka, verejný obsah (Sprievodca, mestá) a právne stránky sú otvorené pre všetkých; neznáme adresy dostanú 404
 // (src/lib/route-access.ts).
 
@@ -62,12 +66,11 @@ export async function proxy(request: NextRequest) {
 
   const { data } = await supabase.auth.getClaims();
   const isSignedIn = !!data?.claims.sub;
-  const isPublic = PUBLIC_PATHS.some((p) => pathname.startsWith(p));
 
   if (!isSignedIn && requiresSignIn(pathname)) {
     return finalize(NextResponse.redirect(new URL(SIGN_IN_PATH, request.url)), pathname, csp);
   }
-  if (isSignedIn && isPublic) {
+  if (isSignedIn && redirectsSignedInUser(pathname, request.method)) {
     return finalize(NextResponse.redirect(new URL('/discover', request.url)), pathname, csp);
   }
   return finalize(response, pathname, csp);
