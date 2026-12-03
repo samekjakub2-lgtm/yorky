@@ -59,13 +59,17 @@ export function LikesView({ initialTab = 'likes' }: { initialTab?: LikesTab }) {
       <ul className="flex flex-col gap-2">
         {people.map((person) => (
           <li key={person.user_id} className="bg-surface flex items-center gap-3 rounded-2xl p-3">
-            <Avatar name={person.display_name} seed={person.user_id} />
-            <span className="flex-1 truncate font-medium">
-              {tCommon('nameAge', {
-                name: person.display_name,
-                age: tProfile('age', { count: person.age }),
-              })}
-            </span>
+            <Link
+              href={`/discover/${person.user_id}`}
+              className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl active:opacity-70">
+              <Avatar name={person.display_name} seed={person.user_id} />
+              <span className="min-w-0 flex-1 truncate font-medium">
+                {tCommon('nameAge', {
+                  name: person.display_name,
+                  age: tProfile('age', { count: person.age }),
+                })}
+              </span>
+            </Link>
             {withMessage ? (
               <button
                 type="button"
