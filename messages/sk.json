@@ -472,7 +472,9 @@
     "newTapTitle": "Yorky",
     "newTapBody": "Niekto na teba žmurkol.",
     "verificationTitle": "Yorky",
-    "verificationBody": "Tvoja žiadosť o overenie bola posúdená."
+    "verificationBody": "Tvoja žiadosť o overenie bola posúdená.",
+    "premiumTitle": "Yorky",
+    "premiumBody": "Tvoje Prémium je aktívne."
   },
   "onboarding": {
     "title": "Vytvor si profil",
@@ -1070,7 +1072,10 @@
       },
       "cancel": "Zrušiť",
       "revokeVerification": "Odobrať overenie",
-      "revokeVerificationHint": "Odznak „Overený“ okamžite zmizne. Používateľ si môže požiadať o nové overenie."
+      "revokeVerificationHint": "Odznak „Overený“ okamžite zmizne. Používateľ si môže požiadať o nové overenie.",
+      "userMessageLabel": "Správa pre používateľa (nepovinná, max. 300 znakov)",
+      "userMessagePlaceholder": "Napr. Ďakujeme, že pomáhaš testovať Yorky!",
+      "userMessageHint": "Používateľ ju uvidí v appke spolu s dátumom konca. Interný dôvod vyššie neuvidí."
     },
     "mfa": {
       "title": "Overenie v dvoch krokoch",
@@ -1346,5 +1351,23 @@
     "csName": "Čeština",
     "hint": "Jazyk sa uloží do účtu – použije sa aj v upozorneniach a e-mailoch.",
     "error": "Jazyk sa nepodarilo uložiť. Skús to znova."
+  },
+  "premium": {
+    "notice": {
+      "title": "Máš Prémium 🎉",
+      "close": "Zavrieť",
+      "confirm": "Super",
+      "active": "Prémium je aktívne.",
+      "activeUntil": "Prémium je aktívne do {date}.",
+      "messageFrom": "Správa od tímu Yorky"
+    },
+    "card": {
+      "title": "Prémium",
+      "titleActive": "Prémium aktívne",
+      "active": "Bez dátumu konca",
+      "activeUntil": "Platí do {date}",
+      "inactive": "Nie je aktívne",
+      "messageFrom": "Správa od tímu Yorky"
+    }
   }
 }

@@ -7,7 +7,7 @@ import sk from '../../../messages/sk.json';
  * Samostatný modul, aby sa dal testovať bez service workera.
  */
 
-export type PushType = 'message' | 'like' | 'match' | 'tap' | 'verification';
+export type PushType = 'message' | 'like' | 'match' | 'tap' | 'verification' | 'premium';
 
 type PushLang = 'sk' | 'cs';
 
@@ -27,7 +27,11 @@ export function parsePush(
   const lang = record.lang;
   return {
     type:
-      type === 'match' || type === 'like' || type === 'tap' || type === 'verification'
+      type === 'match' ||
+      type === 'like' ||
+      type === 'tap' ||
+      type === 'verification' ||
+      type === 'premium'
         ? type
         : 'message',
     // Jazyk z účtu (ručná voľba); staršie upozornenia bez neho → jazyk zariadenia.
@@ -52,6 +56,9 @@ export function pushTexts(type: PushType, lang: PushLang) {
     // Bez výsledku (schválené/zamietnuté) – notifikácia na zamknutej obrazovke nič neprezradí.
     case 'verification':
       return { title: push.verificationTitle, body: push.verificationBody };
+    // Bez dátumu a správy od admina – tie sa ukážu až v appke po prihlásení.
+    case 'premium':
+      return { title: push.premiumTitle, body: push.premiumBody };
     default:
       return { title: push.newMessageTitle, body: push.newMessageBody };
   }

@@ -49,6 +49,8 @@ export type ExportSource = {
   blocks: { created_at: string }[];
   reports: { reason: string; details: string | null; created_at: string; status: string }[];
   entitlement: Record<string, unknown> | null;
+  /** Ručné prémium od admina (koniec, správa pre mňa) – bez interného dôvodu a admina. */
+  premiumGrant?: { expires_at: string | null; admin_message: string | null } | null;
   subscriptions: Record<string, unknown>[];
   pushSubscriptions: { created_at: string }[];
   conversations: ExportConversation[];
@@ -165,7 +167,11 @@ export function assembleExport(source: ExportSource): { json: unknown; files: Ex
     matches: source.matches.map((m) => ({ with: m.display_name, matched_at: m.matched_at })),
     blocks: source.blocks,
     reports_sent: source.reports,
-    premium: { entitlement: source.entitlement, subscriptions: source.subscriptions },
+    premium: {
+      entitlement: source.entitlement,
+      subscriptions: source.subscriptions,
+      manual_grant: source.premiumGrant ?? null,
+    },
     push_subscriptions: source.pushSubscriptions,
     conversations,
     private_albums: albums,

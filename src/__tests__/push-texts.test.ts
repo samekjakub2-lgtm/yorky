@@ -44,4 +44,15 @@ describe('push – jazyk notifikácie', () => {
       body: sk.push.newTapBody,
     });
   });
+
+  it('udelené prémium: typ premium, text bez dátumu a správy od admina', () => {
+    expect(parsePush(payload({ type: 'premium', lang: 'cs' }), 'sk')).toEqual({
+      type: 'premium',
+      lang: 'cs',
+    });
+    expect(pushTexts('premium', 'sk')).toEqual({
+      title: sk.push.premiumTitle,
+      body: sk.push.premiumBody,
+    });
+  });
 });

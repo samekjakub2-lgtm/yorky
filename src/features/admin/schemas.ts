@@ -28,10 +28,14 @@ export const UserActionSchema = z.object({
 /** Ručné prémium najviac na rok (DB pripúšťa 366 dní). */
 export const MAX_PREMIUM_DAYS = 365;
 
+/** Správa pre používateľa pri udelení prémia (zobrazí sa v appke, nie v push notifikácii). */
+export const MAX_PREMIUM_MESSAGE = 300;
+
 export const GrantPremiumSchema = z.object({
   userId: z.uuid(),
   reason: ReasonSchema,
   days: z.coerce.number().int().min(1).max(MAX_PREMIUM_DAYS),
+  userMessage: z.string().trim().max(MAX_PREMIUM_MESSAGE).optional(),
 });
 
 export const SearchQuerySchema = z.string().trim().min(2).max(254);

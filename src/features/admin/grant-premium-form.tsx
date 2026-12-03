@@ -2,12 +2,12 @@
 
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { type FormEvent, useState, useTransition } from 'react';
+import { type FormEvent, useId, useState, useTransition } from 'react';
 
 import { Button } from '@/components/button';
 import { TextField } from '@/components/text-field';
 import { grantPremium } from '@/features/admin/actions';
-import { MAX_PREMIUM_DAYS } from '@/features/admin/schemas';
+import { MAX_PREMIUM_DAYS, MAX_PREMIUM_MESSAGE } from '@/features/admin/schemas';
 
 export function GrantPremiumForm({ userId }: { userId: string }) {
   const t = useTranslations('admin.actions');
@@ -15,6 +15,8 @@ export function GrantPremiumForm({ userId }: { userId: string }) {
   const [open, setOpen] = useState(false);
   const [days, setDays] = useState('30');
   const [reason, setReason] = useState('');
+  const [userMessage, setUserMessage] = useState('');
+  const userMessageId = useId();
   const [error, setError] = useState<string>();
   const [message, setMessage] = useState<string>();
   const [pending, startTransition] = useTransition();
@@ -23,7 +25,7 @@ export function GrantPremiumForm({ userId }: { userId: string }) {
     event.preventDefault();
     setError(undefined);
     startTransition(async () => {
-      const result = await grantPremium({ userId, days, reason });
+      const result = await grantPremium({ userId, days, reason, userMessage });
       if (!result.ok) {
         setError(t(`errors.${result.error}`));
         return;
@@ -31,6 +33,7 @@ export function GrantPremiumForm({ userId }: { userId: string }) {
       setMessage(t('done'));
       setOpen(false);
       setReason('');
+      setUserMessage('');
       router.refresh();
     });
   }
@@ -72,8 +75,25 @@ export function GrantPremiumForm({ userId }: { userId: string }) {
         minLength={3}
         maxLength={500}
         required
-        error={error}
       />
+      <label htmlFor={userMessageId} className="text-muted text-sm font-medium">
+        {t('userMessageLabel')}
+      </label>
+      <textarea
+        id={userMessageId}
+        value={userMessage}
+        onChange={(e) => setUserMessage(e.target.value)}
+        maxLength={MAX_PREMIUM_MESSAGE}
+        rows={3}
+        placeholder={t('userMessagePlaceholder')}
+        className="bg-surface rounded-2xl px-4 py-3 text-base outline-none focus:ring-2 focus:ring-[var(--accent)]"
+      />
+      <p className="text-muted text-xs">{t('userMessageHint')}</p>
+      {error ? (
+        <p role="alert" className="text-sm text-red-600">
+          {error}
+        </p>
+      ) : null}
       <div className="grid grid-cols-2 gap-2">
         <Button variant="secondary" onClick={() => setOpen(false)} disabled={pending}>
           {t('cancel')}
