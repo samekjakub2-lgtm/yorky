@@ -58,10 +58,10 @@ export function LikesView({ initialTab = 'likes' }: { initialTab?: LikesTab }) {
     ) : (
       <ul className="flex flex-col gap-2">
         {people.map((person) => (
-          <li key={person.user_id} className="bg-surface flex items-center gap-3 rounded-2xl p-3">
+          <li key={person.user_id} className="bg-surface flex flex-col gap-3 rounded-2xl p-3">
             <Link
               href={`/discover/${person.user_id}`}
-              className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl active:opacity-70">
+              className="flex min-h-11 min-w-0 items-center gap-3 rounded-xl active:opacity-70">
               <Avatar name={person.display_name} seed={person.user_id} />
               <span className="min-w-0 flex-1 truncate font-medium">
                 {tCommon('nameAge', {
@@ -70,22 +70,24 @@ export function LikesView({ initialTab = 'likes' }: { initialTab?: LikesTab }) {
                 })}
               </span>
             </Link>
-            {withMessage ? (
+            <div className="flex items-center gap-2">
+              {withMessage ? (
+                <button
+                  type="button"
+                  onClick={() => void onMessage(person)}
+                  disabled={startChat.isPending}
+                  className="bg-brand text-on-brand min-h-11 flex-1 rounded-xl px-4 text-sm font-semibold">
+                  {t('actions.message')}
+                </button>
+              ) : null}
               <button
                 type="button"
-                onClick={() => void onMessage(person)}
-                disabled={startChat.isPending}
-                className="bg-brand text-on-brand min-h-11 rounded-xl px-4 text-sm font-semibold">
-                {t('actions.message')}
+                onClick={() => void onToggle(person)}
+                disabled={like.isPending(person.user_id)}
+                className="bg-background min-h-11 flex-1 rounded-xl px-4 text-sm font-semibold">
+                {actionLabel}
               </button>
-            ) : null}
-            <button
-              type="button"
-              onClick={() => void onToggle(person)}
-              disabled={like.isPending(person.user_id)}
-              className="bg-background min-h-11 rounded-xl px-4 text-sm font-semibold">
-              {actionLabel}
-            </button>
+            </div>
           </li>
         ))}
       </ul>
