@@ -892,7 +892,12 @@ export type Database = {
         }[];
       };
       admin_grant_premium: {
-        Args: { p_reason: string; p_until: string; p_user_id: string };
+        Args: {
+          p_reason: string;
+          p_until: string;
+          p_user_id: string;
+          p_user_message?: string;
+        };
         Returns: undefined;
       };
       admin_list_audit: {
@@ -1177,10 +1182,21 @@ export type Database = {
           user_id: string;
         }[];
       };
+      mark_premium_notice_seen: { Args: Record<PropertyKey, never>; Returns: undefined };
       my_account_status: {
         Args: Record<PropertyKey, never>;
         Returns: {
           is_banned: boolean;
+        }[];
+      };
+      my_premium_details: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          admin_message: string;
+          expires_at: string;
+          is_premium: boolean;
+          notice_unseen: boolean;
+          source: string;
         }[];
       };
       my_premium_status: { Args: Record<PropertyKey, never>; Returns: boolean };

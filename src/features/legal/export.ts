@@ -73,6 +73,18 @@ function must<T>(result: { data: T | null; error: unknown }, step: string): T {
  * Číta iba pod reláciou používateľa – RLS platí, žiadny service_role.
  * Rate limit 1× za 24 h stráži RPC begin_data_export.
  */
+/** Ručné prémium z my_premium_details – iba ak je aktívne udelenie od admina. */
+function manualGrant(
+  rows: { source: string; expires_at: string; admin_message: string }[],
+): { expires_at: string | null; admin_message: string | null } | null {
+  const row = rows[0];
+  if (!row || (row.source !== 'manual' && !row.admin_message)) return null;
+  return {
+    expires_at: row.source === 'manual' ? row.expires_at : null,
+    admin_message: row.admin_message ?? null,
+  };
+}
+
 export async function buildMyDataExport(): Promise<DataExportResult> {
   const supabase = await createClient();
   const { data: userData } = await supabase.auth.getUser();
@@ -100,6 +112,7 @@ export async function buildMyDataExport(): Promise<DataExportResult> {
       albums,
       albumAccessReceived,
       verificationRequests,
+      premiumDetails,
     ] = await Promise.all([
       supabase.from('profiles').select('*').maybeSingle(),
       supabase.from('profile_photos').select('storage_path, position, created_at'),
@@ -131,6 +144,7 @@ export async function buildMyDataExport(): Promise<DataExportResult> {
         .from('verification_requests')
         .select('gesture_code, status, created_at, reviewed_at, rejection_code, rejection_reason')
         .order('created_at', { ascending: true }),
+      supabase.rpc('my_premium_details'),
     ]);
     if (profile.error || entitlement.error) throw new Error('export_profile_failed');
 
@@ -163,6 +177,7 @@ export async function buildMyDataExport(): Promise<DataExportResult> {
       albums,
       albumAccessReceived: must(albumAccessReceived, 'album_access'),
       verificationRequests: must(verificationRequests, 'verification_requests'),
+      premiumGrant: manualGrant(must(premiumDetails, 'premium_details')),
     });
 
     const entries: ZipEntry[] = [];

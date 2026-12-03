@@ -197,6 +197,7 @@ export async function grantPremium(input: unknown): Promise<ActionResult> {
     p_user_id: parsed.data.userId,
     p_until: until.toISOString(),
     p_reason: parsed.data.reason,
+    ...(parsed.data.userMessage ? { p_user_message: parsed.data.userMessage } : {}),
   });
   if (error) {
     logFailure('grant_premium', error.code);

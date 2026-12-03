@@ -9,6 +9,7 @@ import { useState, useTransition } from 'react';
 import { Button } from '@/components/button';
 import { PageHeader } from '@/components/page-header';
 import { signOut } from '@/features/auth/actions';
+import { PremiumCard } from '@/features/premium/premium-card';
 import { usePremium } from '@/features/premium/use-premium';
 import { deleteMyAccount, updateMyProfile } from '@/features/profile/actions';
 import { profileKeys, useMyProfile } from '@/features/profile/api';
@@ -92,6 +93,7 @@ export function ProfileView() {
             <ChevronRight aria-hidden className="text-muted size-5 shrink-0" />
           </Link>
           <VerificationCard />
+          <PremiumCard />
           <StatusSection />
           <section aria-labelledby="details-title" className="flex flex-col gap-3">
             <h2 id="details-title" className="text-lg font-semibold">

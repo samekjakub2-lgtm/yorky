@@ -45,6 +45,7 @@ const TARGETS: Record<PushType, string> = {
   match: '/likes',
   tap: '/likes?tab=taps',
   verification: '/profile/overenie',
+  premium: '/profile',
 };
 
 self.addEventListener('push', (event) => {

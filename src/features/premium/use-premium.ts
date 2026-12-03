@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 
+import { premiumKeys } from '@/features/premium/api';
 import { createClient } from '@/lib/supabase/client';
 
 /**
@@ -11,7 +12,7 @@ import { createClient } from '@/lib/supabase/client';
  */
 export function usePremium() {
   return useQuery({
-    queryKey: ['premium'],
+    queryKey: premiumKeys.status,
     queryFn: async () => {
       const { data, error } = await createClient().rpc('my_premium_status');
       if (error) throw error;

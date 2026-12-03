@@ -5,6 +5,7 @@ import { DiscoveryFiltersProvider } from '@/features/discovery/filters-context';
 import { AppNav } from '@/features/navigation/app-nav';
 import { UserIdProvider } from '@/features/auth/user-context';
 import { hasMyCurrentConsents } from '@/features/legal/queries';
+import { PremiumNotice } from '@/features/premium/premium-notice';
 import { ActivityHeartbeat } from '@/features/presence/use-activity-heartbeat';
 import { hasMyProfile } from '@/features/profile/queries';
 import { isMyAccountBanned } from '@/features/safety/queries';
@@ -33,6 +34,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         </main>
       </DiscoveryFiltersProvider>
       <AppNav />
+      <PremiumNotice />
     </UserIdProvider>
   );
 }
