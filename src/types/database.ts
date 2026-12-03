@@ -892,12 +892,7 @@ export type Database = {
         }[];
       };
       admin_grant_premium: {
-        Args: {
-          p_reason: string;
-          p_until: string;
-          p_user_id: string;
-          p_user_message?: string;
-        };
+        Args: { p_reason: string; p_until: string; p_user_id: string; p_user_message?: string };
         Returns: undefined;
       };
       admin_list_audit: {
