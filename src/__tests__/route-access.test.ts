@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isIndexable, requiresSignIn } from '@/lib/route-access';
+import { isIndexable, redirectsSignedInUser, requiresSignIn } from '@/lib/route-access';
 
 describe('requiresSignIn', () => {
   it.each([
@@ -47,5 +47,25 @@ describe('isIndexable', () => {
   it.each(['/sprievodca', '/mesta/brno', '/cs', '/cs/pruvodce'])(
     'verejný obsah %s nevyžaduje prihlásenie',
     (path) => expect(requiresSignIn(path)).toBe(false),
+  );
+});
+
+describe('redirectsSignedInUser', () => {
+  it.each([
+    ['/sign-in', 'GET'],
+    ['/sign-in', 'HEAD'],
+    ['/auth/callback', 'GET'],
+  ])('prihláseného z %s (%s) pošle do aplikácie', (path, method) =>
+    expect(redirectsSignedInUser(path, method)).toBe(true),
+  );
+
+  // Server Action po prihlásení (syncLanguageAfterSignIn) ide POST-om na /sign-in – presmerovanie
+  // by ju rozbilo a formulár by ukázal chybu, hoci prihlásenie prebehlo.
+  it.each([
+    ['/sign-in', 'POST'],
+    ['/discover', 'GET'],
+    ['/', 'GET'],
+  ])('%s (%s) nepresmeruje', (path, method) =>
+    expect(redirectsSignedInUser(path, method)).toBe(false),
   );
 });

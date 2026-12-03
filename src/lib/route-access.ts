@@ -3,6 +3,20 @@ import { isPublicContentPath } from '@/features/seo/paths';
 
 export const SIGN_IN_PATH = '/sign-in';
 export const SUSPENDED_PATH = '/ucet-pozastaveny';
+export const AUTH_CALLBACK_PATH = '/auth/callback';
+
+/** Stránky pre neprihlásených – prihláseného z nich pošleme do aplikácie. */
+const SIGNED_OUT_PATHS = [SIGN_IN_PATH, AUTH_CALLBACK_PATH];
+
+/**
+ * Poslať prihláseného z tejto požiadavky do aplikácie? Iba pri bežnom načítaní stránky (GET/HEAD).
+ * POST na /sign-in je Server Action volaná hneď po prihlásení (napr. `syncLanguageAfterSignIn`) –
+ * presmerovanie by ju rozbilo a formulár by ukázal chybu, hoci prihlásenie prebehlo.
+ */
+export function redirectsSignedInUser(pathname: string, method: string): boolean {
+  if (method !== 'GET' && method !== 'HEAD') return false;
+  return SIGNED_OUT_PATHS.some((p) => pathname.startsWith(p));
+}
 
 /**
  * Časti aplikácie, z ktorých neprihláseného pošleme na prihlásenie. Všetky ostatné adresy
