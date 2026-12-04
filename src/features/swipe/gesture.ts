@@ -64,3 +64,18 @@ export function flyOutX(direction: SwipeDirection, viewportWidth: number): numbe
 export function photoStep(x: number, width: number): -1 | 1 {
   return x < width / 3 ? -1 : 1;
 }
+
+/** Ticho (ms) po poslednom evente kolieska/touchpadu, po ktorom sa gesto vyhodnotí. */
+export const WHEEL_END_MS = 160;
+
+/**
+ * Vodorovný posun z eventu `wheel` v px (touchpad dvoma prstami, Shift + koliesko).
+ * Vracia 0 pri prevažne zvislom pohybe. Znamienko je otočené: posun prstov doľava
+ * (kladné `deltaX`) ťahá kartu doľava, rovnako ako na mobile.
+ */
+export function wheelDragDelta(deltaX: number, deltaY: number, deltaMode: number): number {
+  if (Math.abs(deltaX) <= Math.abs(deltaY)) return 0;
+  // deltaMode 1 = riadky (Firefox s myšou), 2 = strany.
+  const scale = deltaMode === 1 ? 16 : deltaMode === 2 ? 400 : 1;
+  return -deltaX * scale;
+}

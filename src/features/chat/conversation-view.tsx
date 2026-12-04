@@ -2,7 +2,15 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { type FormEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  type FormEvent,
+  type KeyboardEvent,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { Avatar } from '@/components/avatar';
 import { useUserId } from '@/features/auth/user-context';
@@ -13,6 +21,7 @@ import {
   useSendMessage,
 } from '@/features/chat/api';
 import { ShareAlbumButton } from '@/features/albums/share-album-button';
+import { isSendShortcut } from '@/features/chat/compose-keys';
 import { MessageBubble } from '@/features/chat/message-bubble';
 import { chronological } from '@/features/chat/messages-cache';
 import { PhotoComposer } from '@/features/chat/photo-composer';
@@ -141,6 +150,15 @@ export function ConversationView({ conversationId }: { conversationId: string })
     send.mutate(body, { onSuccess: () => setDraft('') });
   };
 
+  /** Enter odošle (cez formulár, teda rovnakou cestou ako tlačidlo), Shift+Enter = nový riadok. */
+  const onDraftKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    const { key, shiftKey, altKey, keyCode } = event;
+    const isComposing = event.nativeEvent.isComposing;
+    if (!isSendShortcut({ key, shiftKey, altKey, keyCode, isComposing })) return;
+    event.preventDefault();
+    event.currentTarget.form?.requestSubmit();
+  };
+
   if (conversation.isSuccess && conversation.data === null) {
     return (
       <div className="flex flex-col gap-4 pt-4">
@@ -264,6 +282,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
             value={draft}
             maxLength={MAX_LENGTH}
             onChange={(event) => onDraftChange(event.target.value)}
+            onKeyDown={onDraftKeyDown}
             onBlur={typing.stopTyping}
             placeholder={t('inputPlaceholder')}
             enterKeyHint="send"

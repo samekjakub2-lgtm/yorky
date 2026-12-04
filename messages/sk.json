@@ -275,6 +275,7 @@
     "announceLike": "{name} sa ti páči.",
     "announcePass": "{name} preskočený.",
     "keyboardHint": "Na klávesnici: šípka vľavo preskočí, šípka vpravo označí Páči sa mi, šípka hore otvorí celý profil.",
+    "desktopHint": "Potiahni kartu myšou alebo dvoma prstami po touchpade, prípadne použi šípky ← →",
     "nothingToRewind": "Za posledných 24 hodín si nikoho nepreskočil.",
     "rewindUnavailable": "Tento profil už nie je dostupný.",
     "premium": {

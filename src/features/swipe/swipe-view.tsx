@@ -323,6 +323,13 @@ export function SwipeView() {
         </button>
       </div>
 
+      {/* Nápoveda iba pre myš/touchpad; čítačky obrazovky majú vlastnú (keyboardHint). */}
+      {top ? (
+        <p aria-hidden className="text-muted hidden text-center text-xs pointer-fine:block">
+          {t('desktopHint')}
+        </p>
+      ) : null}
+
       <FiltersSheet
         open={filtersOpen}
         value={filters}
