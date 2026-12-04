@@ -10,7 +10,10 @@ import {
   MAX_ROTATION_DEG,
   releaseDecision,
   rotationFor,
+  SWIPE_DISTANCE_RATIO,
   type SwipeDirection,
+  WHEEL_END_MS,
+  wheelDragDelta,
 } from '@/features/swipe/gesture';
 
 const SPRING = 'transform 380ms cubic-bezier(0.175, 0.885, 0.32, 1.275)';
@@ -24,6 +27,12 @@ type Options = {
   disabled?: boolean;
 };
 
+/**
+ * Do kedy ignorovať eventy kolieska. Touchpad posiela po zdvihnutí prstov ešte zotrvačné eventy –
+ * bez tohto by po odlete karty hneď odletela aj ďalšia. Spoločné pre všetky karty (modul).
+ */
+let wheelMutedUntil = 0;
+
 function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
@@ -32,6 +41,7 @@ function prefersReducedMotion(): boolean {
  * Ťahanie karty prstom aj myšou (Pointer Events). Transformácia sa zapisuje priamo do štýlu
  * cez requestAnimationFrame mimo React renderu – na kompozitore to beží v 60 fps.
  * Karta má `touch-action: none`, takže ťah nekoliduje so scrollovaním stránky.
+ * Na desktope funguje aj vodorovné potiahnutie dvoma prstami po touchpade (event `wheel`).
  */
 export function useSwipeGesture({ onSwiped, onTap, disabled = false }: Options) {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -95,6 +105,61 @@ export function useSwipeGesture({ onSwiped, onTap, disabled = false }: Options) 
   const springBack = useCallback(() => {
     paint(0, 0, prefersReducedMotion() ? 'transform 150ms ease-out' : SPRING);
   }, [paint]);
+
+  // `onSwiped` je pri každom renderi nová funkcia – listener kolieska číta vždy aktuálny `flyOut`.
+  const flyOutRef = useRef(flyOut);
+  useEffect(() => {
+    flyOutRef.current = flyOut;
+  }, [flyOut]);
+
+  // Touchpad (dva prsty vodorovne) a Shift + koliesko. Natívny listener, lebo React `onWheel`
+  // je pasívny a nedá sa v ňom zrušiť posun stránky ani gesto „Späť“ v prehliadači.
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card || disabled) return;
+    let dx = 0;
+    let active = false;
+    let endTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const onWheel = (event: WheelEvent) => {
+      const now = performance.now();
+      if (now < wheelMutedUntil) {
+        wheelMutedUntil = now + WHEEL_END_MS;
+        event.preventDefault();
+        return;
+      }
+      const delta = wheelDragDelta(event.deltaX, event.deltaY, event.deltaMode);
+      if (delta === 0 && !active) return;
+      event.preventDefault();
+      if (animating.current || drag.current.pointerId !== -1) return;
+      active = true;
+      dx += delta;
+      clearTimeout(endTimer);
+      cancelAnimationFrame(frame.current);
+      if (Math.abs(dx) >= card.offsetWidth * SWIPE_DISTANCE_RATIO) {
+        const direction: SwipeDirection = dx > 0 ? 'like' : 'pass';
+        dx = 0;
+        active = false;
+        wheelMutedUntil = now + WHEEL_END_MS;
+        flyOutRef.current(direction);
+        return;
+      }
+      const offset = dx;
+      frame.current = requestAnimationFrame(() => paint(offset, 0, 'none'));
+      endTimer = setTimeout(() => {
+        dx = 0;
+        active = false;
+        cancelAnimationFrame(frame.current);
+        springBack();
+      }, WHEEL_END_MS);
+    };
+
+    card.addEventListener('wheel', onWheel, { passive: false });
+    return () => {
+      card.removeEventListener('wheel', onWheel);
+      clearTimeout(endTimer);
+    };
+  }, [disabled, paint, springBack]);
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (disabled || animating.current || !event.isPrimary) return;
@@ -162,6 +227,8 @@ export function useSwipeGesture({ onSwiped, onTap, disabled = false }: Options) 
       onPointerMove,
       onPointerUp: (event: PointerEvent<HTMLDivElement>) => finish(event, false),
       onPointerCancel: (event: PointerEvent<HTMLDivElement>) => finish(event, true),
+      // Stratené zachytenie (napr. prepnutie okna počas ťahu) = karta sa vráti.
+      onLostPointerCapture: (event: PointerEvent<HTMLDivElement>) => finish(event, true),
     },
   };
 }

@@ -9,6 +9,7 @@ import {
   photoStep,
   releaseDecision,
   rotationFor,
+  wheelDragDelta,
 } from '@/features/swipe/gesture';
 import { photosToSign } from '@/features/swipe/deck';
 
@@ -67,5 +68,19 @@ describe('photosToSign', () => {
     ];
     expect(photosToSign(cards, 2)).toEqual(['a1', 'a2', 'b1']);
     expect(photosToSign([], 3)).toEqual([]);
+  });
+});
+
+describe('wheelDragDelta (touchpad)', () => {
+  it('vodorovný posun prstov doľava ťahá kartu doľava', () => {
+    expect(wheelDragDelta(30, 2, 0)).toBe(-30);
+    expect(wheelDragDelta(-30, 2, 0)).toBe(30);
+  });
+  it('zvislý pohyb ignoruje', () => {
+    expect(wheelDragDelta(5, 40, 0)).toBe(0);
+    expect(wheelDragDelta(0, 0, 0)).toBe(0);
+  });
+  it('prepočíta riadky na px', () => {
+    expect(wheelDragDelta(3, 0, 1)).toBe(-48);
   });
 });
