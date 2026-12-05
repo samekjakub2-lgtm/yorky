@@ -22,6 +22,8 @@ export function BottomNav({ badges = {} }: BottomNavProps) {
   return (
     <nav
       aria-label={t('label')}
+      // Kým sa píše do textového poľa, lištu skryje CSS (`--bottom-nav` v globals.css).
+      data-bottom-nav
       className="bg-background/95 fixed inset-x-0 bottom-0 z-10 border-t border-black/5 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden dark:border-white/10">
       <ul className="mx-auto flex max-w-md">
         {NAV_ITEMS.map(({ href, key, Icon }) => {

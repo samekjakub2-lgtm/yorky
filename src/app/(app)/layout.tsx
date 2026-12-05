@@ -32,7 +32,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         {/* Mobil: úzky stĺpec nad spodnou lištou. Od `md` bočná navigácia vľavo a širší obsah;
             obrazovky s formulármi si šírku zúžia samy (`max-w-2xl`). */}
         <div className="md:pl-20 lg:pl-64">
-          <main className="mx-auto min-h-dvh max-w-md px-4 pt-[env(safe-area-inset-top)] pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:max-w-6xl md:px-8 md:pb-8">
+          <main className="mx-auto min-h-dvh max-w-md px-4 pt-[env(safe-area-inset-top)] pb-[calc(var(--bottom-nav)+env(safe-area-inset-bottom))] md:max-w-6xl md:px-8 md:pb-8">
             {children}
           </main>
         </div>
