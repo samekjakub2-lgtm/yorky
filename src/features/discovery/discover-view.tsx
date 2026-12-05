@@ -114,7 +114,7 @@ export function DiscoverView() {
               />
             )
           ) : (
-            <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:gap-3 lg:grid-cols-5 xl:grid-cols-6">
               {people.map((person) => (
                 <li key={person.id}>
                   <ProfileTile

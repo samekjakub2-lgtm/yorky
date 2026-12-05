@@ -177,6 +177,9 @@ s polohou – stráži to `supabase/tests/01_location_privacy.test.sql`.
 - Dotykové ciele min. 44 × 44 px, rešpektovať `env(safe-area-inset-*)`, ovládanie palcom v spodnej časti.
 - Primárna navigácia = spodná lišta; žiadne hover-only interakcie.
 - Každá obrazovka musí fungovať v nainštalovanej PWA (standalone) aj v prehliadači; e2e testy bežia na mobilnom viewporte.
+- Desktop (od `md`): bočná navigácia `SideNav` namiesto spodnej lišty, obsah do `max-w-6xl`, formuláre a nastavenia
+  v `NarrowColumn` (`max-w-2xl`), chat od `lg` v dvoch paneloch (`ChatShell` – zoznam konverzácií je v DOM iba raz,
+  má vlastný Realtime kanál). Mobilné triedy sa pri desktopových úpravách nemenia; `e2e/*.desktop.spec.ts` beží na 1440 × 900.
 
 ### 6. Notifikácie nikdy neobsahujú text správ ani mená
 

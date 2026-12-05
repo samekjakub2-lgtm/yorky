@@ -56,7 +56,7 @@ export function LikesView({ initialTab = 'likes' }: { initialTab?: LikesTab }) {
     people.length === 0 ? (
       <p className="text-muted text-sm">{empty}</p>
     ) : (
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-2 md:grid md:grid-cols-2 xl:grid-cols-3">
         {people.map((person) => (
           <li key={person.user_id} className="bg-surface flex flex-col gap-3 rounded-2xl p-3">
             <Link
@@ -99,7 +99,7 @@ export function LikesView({ initialTab = 'likes' }: { initialTab?: LikesTab }) {
       <div
         role="tablist"
         aria-label={t('tabs.label')}
-        className="bg-surface mb-4 grid grid-cols-3 gap-1 rounded-2xl p-1">
+        className="bg-surface mb-4 grid grid-cols-3 gap-1 rounded-2xl p-1 md:max-w-lg">
         {LIKES_TABS.map((value) => (
           <button
             key={value}

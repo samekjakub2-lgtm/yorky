@@ -1,28 +1,20 @@
 'use client';
 
-import { Compass, Heart, Layers, type LucideIcon, MessageCircle, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
-const ITEMS: readonly {
-  href: string;
-  key: 'discovery' | 'swipe' | 'likes' | 'chat' | 'profile';
-  Icon: LucideIcon;
-}[] = [
-  { href: '/discover', key: 'discovery', Icon: Compass },
-  { href: '/swipe', key: 'swipe', Icon: Layers },
-  { href: '/likes', key: 'likes', Icon: Heart },
-  { href: '/chat', key: 'chat', Icon: MessageCircle },
-  { href: '/profile', key: 'profile', Icon: UserRound },
-];
+import { type NavBadges, NAV_ITEMS } from '@/components/nav-items';
 
 type BottomNavProps = {
   /** Počty na odznakoch kariet (napr. neprečítané správy); 0 = bez odznaku. */
-  badges?: Partial<Record<(typeof ITEMS)[number]['key'], number>>;
+  badges?: NavBadges;
 };
 
-/** Spodná navigácia – ovládanie palcom, rešpektuje safe-area (CLAUDE.md, pravidlo 5). */
+/**
+ * Spodná navigácia – ovládanie palcom, rešpektuje safe-area (CLAUDE.md, pravidlo 5).
+ * Od šírky `md` ju nahrádza bočná navigácia (`SideNav`).
+ */
 export function BottomNav({ badges = {} }: BottomNavProps) {
   const t = useTranslations('common.tabs');
   const pathname = usePathname();
@@ -30,9 +22,9 @@ export function BottomNav({ badges = {} }: BottomNavProps) {
   return (
     <nav
       aria-label={t('label')}
-      className="bg-background/95 fixed inset-x-0 bottom-0 z-10 border-t border-black/5 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-white/10">
+      className="bg-background/95 fixed inset-x-0 bottom-0 z-10 border-t border-black/5 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden dark:border-white/10">
       <ul className="mx-auto flex max-w-md">
-        {ITEMS.map(({ href, key, Icon }) => {
+        {NAV_ITEMS.map(({ href, key, Icon }) => {
           const active = pathname.startsWith(href);
           const badge = badges[key] ?? 0;
           return (

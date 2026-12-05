@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { AlbumDetailView } from '@/features/albums/album-detail-view';
 import { UuidSchema } from '@/lib/action-result';
+import { NarrowColumn } from '@/components/narrow-column';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('albums');
@@ -13,5 +14,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AlbumPage({ params }: { params: Promise<{ id: string }> }) {
   const parsed = UuidSchema.safeParse((await params).id);
   if (!parsed.success) notFound();
-  return <AlbumDetailView albumId={parsed.data} />;
+  return (
+    <NarrowColumn>
+      <AlbumDetailView albumId={parsed.data} />
+    </NarrowColumn>
+  );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { Avatar } from '@/components/avatar';
@@ -17,6 +18,8 @@ export function ChatListView() {
   const tCommon = useTranslations('common');
   const conversations = useConversations();
   const formatTime = useMessageTime();
+  // Otvorená konverzácia – zvýraznená v ľavom paneli na desktope.
+  const pathname = usePathname();
   // Hlavné fotky druhých strán – jedna dávka podpísaných URL (inkognito server nevráti).
   const photoUrls = useSignedPhotoUrls(
     conversations.data?.flatMap((c) => (c.primary_photo_path ? [c.primary_photo_path] : [])) ?? [],
@@ -53,7 +56,7 @@ export function ChatListView() {
     }
 
     return (
-      <ul className="-mx-4 flex flex-col">
+      <ul className="-mx-4 flex flex-col lg:mx-0 lg:gap-0.5">
         {conversations.data.map((c) => {
           const lastBody =
             c.last_message_kind === 'album'
@@ -73,11 +76,15 @@ export function ChatListView() {
               : lastBody
             : t('noMessages');
           const hasUnread = c.unread_count > 0;
+          const isOpen = pathname === `/chat/${c.conversation_id}`;
           return (
             <li key={c.conversation_id}>
               <Link
                 href={`/chat/${c.conversation_id}`}
-                className="active:bg-surface flex min-h-16 items-center gap-3 px-4 py-2">
+                aria-current={isOpen ? 'page' : undefined}
+                className={`active:bg-surface flex min-h-16 items-center gap-3 px-4 py-2 lg:rounded-2xl ${
+                  isOpen ? 'lg:bg-accent-soft' : 'lg:hover:bg-surface'
+                }`}>
                 <Avatar
                   name={c.display_name}
                   seed={c.user_id}
