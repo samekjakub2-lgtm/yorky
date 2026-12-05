@@ -356,7 +356,7 @@ export function PublicProfileView({ userId }: { userId: string }) {
         )}
 
         {isMe ? null : (
-          <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 px-4 md:bottom-6 md:left-20 lg:static lg:order-first lg:px-0">
+          <div className="fixed inset-x-0 bottom-[calc(var(--bottom-nav)+env(safe-area-inset-bottom))] z-10 px-4 md:bottom-6 md:left-20 lg:static lg:order-first lg:px-0">
             <div className="mx-auto flex max-w-md gap-2 lg:mx-0">
               <button
                 type="button"

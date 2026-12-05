@@ -35,6 +35,10 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
+  // Android: klávesnica zmenší rozloženie (aj `dvh`), takže hlavička chatu ostane hore a pole na
+  // písanie tesne nad klávesnicou. Pri predvolenom `resizes-visual` Chrome odsunul celú stránku
+  // nahor a hlavička s menom bola mimo obrazovky (iOS hodnotu ignoruje).
+  interactiveWidget: 'resizes-content',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#fff6ef' },
     { media: '(prefers-color-scheme: dark)', color: '#0b0820' },

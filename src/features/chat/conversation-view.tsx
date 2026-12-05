@@ -174,7 +174,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
   const lastReadOwnIndex = list.findLastIndex((m) => m.sender_id === userId && m.read_at);
 
   return (
-    <div className="flex h-[calc(100dvh-4.5rem-env(safe-area-inset-bottom)-env(safe-area-inset-top))] flex-col md:h-[calc(100dvh-2rem-env(safe-area-inset-top))] lg:h-full">
+    <div className="flex h-[calc(100dvh-var(--bottom-nav)-env(safe-area-inset-bottom)-env(safe-area-inset-top))] flex-col md:h-[calc(100dvh-2rem-env(safe-area-inset-top))] lg:h-full">
       <header className="bg-background -mx-4 flex shrink-0 items-center gap-2 px-2 pb-2 md:pt-4 lg:mx-0 lg:border-b lg:border-black/5 lg:px-0 lg:dark:border-white/10">
         <Link
           href="/chat"

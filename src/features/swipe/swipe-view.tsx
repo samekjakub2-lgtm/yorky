@@ -194,7 +194,7 @@ export function SwipeView() {
     'flex shrink-0 items-center justify-center rounded-full shadow-lg transition-transform active:scale-90 disabled:opacity-40';
 
   return (
-    <section className="flex h-[calc(100dvh-4.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col gap-3 pt-2 pb-3 md:mx-auto md:h-[calc(100dvh-2rem)] md:max-h-[60rem] md:max-w-md md:pt-6">
+    <section className="flex h-[calc(100dvh-var(--bottom-nav)-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col gap-3 pt-2 pb-3 md:mx-auto md:h-[calc(100dvh-2rem)] md:max-h-[60rem] md:max-w-md md:pt-6">
       <header className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-extrabold tracking-tight">{t('title')}</h1>
         <button

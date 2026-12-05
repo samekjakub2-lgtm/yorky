@@ -45,6 +45,33 @@
   --spacing-safe-bottom: env(safe-area-inset-bottom);
 }
 
+/* Výška spodnej lišty (mobil). Kým používateľ píše do textového poľa, lišta sa skryje – pri
+   otvorenej klávesnici by inak zaberala miesto nad ňou (Android, `interactive-widget=resizes-content`).
+   Zaškrtávacie políčka a prepínače lištu neskrývajú. */
+:root {
+  --bottom-nav: 4.5rem;
+}
+
+body:has(
+  :is(
+    textarea,
+    input:not([type]),
+    input[type='text'],
+    input[type='email'],
+    input[type='password'],
+    input[type='search'],
+    input[type='tel'],
+    input[type='number'],
+    input[type='url']
+  ):focus
+) {
+  --bottom-nav: 0px;
+
+  & [data-bottom-nav] {
+    display: none;
+  }
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
