@@ -63,6 +63,8 @@
       "sendFailed": "Zprávu se nepodařilo odeslat. Zkus to znovu.",
       "loadFailed": "Zprávy se nepodařilo načíst."
     },
+    "pickTitle": "Vyber konverzaci",
+    "pickBody": "Otevři rozhovor ze seznamu vlevo nebo napiš někomu z okolí.",
     "emptyBody": "Napiš někomu z okolí nebo svému matchi. Chat je otevřený i bez matche.",
     "browse": "Prohlédnout okolí",
     "typing": "Píše…",
@@ -223,6 +225,8 @@
     "peopleNearby": "{count, plural, one {# člověk poblíž} few {# lidé poblíž} other {# lidí poblíž}}",
     "loading": "Načítám…",
     "photoAlt": "Fotka uživatele {name}",
+    "prevPhoto": "Předchozí fotka",
+    "nextPhoto": "Další fotka",
     "emptyBody": "Zkus to později, lidé v okolí se během dne mění.",
     "openProfile": "Otevřít profil uživatele {name}",
     "profile": {

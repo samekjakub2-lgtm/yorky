@@ -43,8 +43,8 @@ export function BottomSheet({
         // Klik na samotný <dialog> = klik na pozadie (obsah je vo vnútornom div-e).
         if (event.target === event.currentTarget) onClose();
       }}
-      className="bg-background text-foreground m-0 mt-auto max-h-[90dvh] w-full max-w-none rounded-t-3xl p-0 backdrop:bg-black/60 sm:mx-auto sm:max-w-md">
-      <div className="flex max-h-[90dvh] flex-col">
+      className="bg-background text-foreground m-0 mt-auto max-h-[90dvh] w-full max-w-none rounded-t-3xl p-0 backdrop:bg-black/60 sm:mx-auto sm:max-w-md md:my-auto md:max-h-[85dvh] md:max-w-lg md:rounded-3xl md:shadow-2xl">
+      <div className="flex max-h-[90dvh] flex-col md:max-h-[85dvh]">
         <header className="flex items-center justify-between gap-4 px-4 pt-3 pb-1">
           <h2 className="text-lg font-bold">{title}</h2>
           <button

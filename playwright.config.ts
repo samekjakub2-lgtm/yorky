@@ -12,8 +12,20 @@ export default defineConfig({
     baseURL: `http://127.0.0.1:${PORT}`,
     trace: 'off',
   },
-  // Mobile-first (CLAUDE.md, pravidlo 5): testujeme na telefóne.
-  projects: [{ name: 'mobile-chrome', use: { ...devices['Pixel 7'] } }],
+  // Mobile-first (CLAUDE.md, pravidlo 5): testujeme na telefóne; `*.desktop.spec.ts` overuje
+  // rozloženie na širokej obrazovke (PC).
+  projects: [
+    {
+      name: 'mobile-chrome',
+      use: { ...devices['Pixel 7'] },
+      testIgnore: /\.desktop\.spec\.ts$/,
+    },
+    {
+      name: 'desktop-chrome',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+      testMatch: /\.desktop\.spec\.ts$/,
+    },
+  ],
   webServer: {
     // Predpokladá hotový `next build` (CI ho robí v predchádzajúcom kroku).
     command: `npx next start -p ${PORT}`,

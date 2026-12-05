@@ -1,5 +1,6 @@
-import { ChatListView } from '@/features/chat/chat-list-view';
+import { ChatPickPlaceholder } from '@/features/chat/chat-pick-placeholder';
 
+/** Zoznam konverzácií vykresľuje layout (ChatShell); tu je iba pravý panel pre desktop. */
 export default function ChatPage() {
-  return <ChatListView />;
+  return <ChatPickPlaceholder />;
 }
