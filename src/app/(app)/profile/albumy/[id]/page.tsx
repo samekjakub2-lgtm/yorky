@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { AlbumDetailView } from '@/features/albums/album-detail-view';
 import { UuidSchema } from '@/lib/action-result';
+import { ScreenBackdrop } from '@/components/screen-backdrop';
 import { NarrowColumn } from '@/components/narrow-column';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,6 +17,7 @@ export default async function AlbumPage({ params }: { params: Promise<{ id: stri
   if (!parsed.success) notFound();
   return (
     <NarrowColumn>
+      <ScreenBackdrop variant="settings" />
       <AlbumDetailView albumId={parsed.data} />
     </NarrowColumn>
   );

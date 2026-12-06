@@ -180,6 +180,10 @@ s polohou – stráži to `supabase/tests/01_location_privacy.test.sql`.
 - Desktop (od `md`): bočná navigácia `SideNav` namiesto spodnej lišty, obsah do `max-w-6xl`, formuláre a nastavenia
   v `NarrowColumn` (`max-w-2xl`), chat od `lg` v dvoch paneloch (`ChatShell` – zoznam konverzácií je v DOM iba raz,
   má vlastný Realtime kanál). Mobilné triedy sa pri desktopových úpravách nemenia; `e2e/*.desktop.spec.ts` beží na 1440 × 900.
+- Tematické pozadie obrazovky: `<ScreenBackdrop variant="…" />` (`src/components/screen-backdrop.tsx`, farby `--bd-*`
+  a `.bd-screen-*` v `globals.css`) vkladá stránka, v chate `ChatShell`. Iba vložené SVG + CSS gradienty, vzor do ~8 %
+  krytia, bez animácií a `filter`; zoznamy a karty na plnej `bg-surface`, hlavičky a lišty bez plnej `bg-background`
+  plochy (inak vznikne pruh). Pri `prefers-contrast: more` / `forced-colors` sa vypne.
 
 ### 6. Notifikácie nikdy neobsahujú text správ ani mená
 

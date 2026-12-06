@@ -107,3 +107,113 @@ body {
 @utility bg-pride-soft {
   background-image: linear-gradient(120deg, #ff6b6b, #ffa45c, #ffd36b, #6fd6a0, #6aa8ff, #b78cff);
 }
+
+/* ── Tematické pozadia obrazoviek (`ScreenBackdrop`) ─────────────────────────────────────────
+   Farby odvodené z palety loga; krytie je už v premennej. Čiary a body vzoru max. ~8 %, žiara
+   max. ~40 % – text ostáva čitateľný a karty/zoznamy ležia na plnej `bg-surface`.
+   Žiadne `filter`, `backdrop-filter` ani animácie (výkon na slabších telefónoch). */
+:root {
+  --bd-line: color-mix(in srgb, #1a1240 7.5%, transparent);
+  --bd-line-faint: color-mix(in srgb, #1a1240 4.5%, transparent);
+  --bd-glow: color-mix(in srgb, #f08a6a 40%, transparent);
+  --bd-glow-solid: #f08a6a;
+  --bd-rose: color-mix(in srgb, #d7414f 16%, transparent);
+  --bd-ring: color-mix(in srgb, #d7414f 28%, transparent);
+  --bd-violet: color-mix(in srgb, #b78cff 18%, transparent);
+  --bd-star: #d7414f;
+  --bd-pride-opacity: 0.5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bd-line: color-mix(in srgb, #fdeee2 7.5%, transparent);
+    --bd-line-faint: color-mix(in srgb, #fdeee2 4.5%, transparent);
+    --bd-glow: color-mix(in srgb, #ef5f63 30%, transparent);
+    --bd-glow-solid: #ef5f63;
+    --bd-rose: color-mix(in srgb, #f7a88a 14%, transparent);
+    --bd-ring: color-mix(in srgb, #f7a88a 26%, transparent);
+    --bd-violet: color-mix(in srgb, #3b2b9a 55%, transparent);
+    --bd-star: #fde7d2;
+    --bd-pride-opacity: 0.42;
+  }
+}
+
+.bd-line {
+  stroke: var(--bd-line);
+}
+.bd-line-faint {
+  stroke: var(--bd-line-faint);
+}
+.bd-ring {
+  stroke: var(--bd-ring);
+}
+.bd-dot {
+  fill: var(--bd-line);
+}
+.bd-dot-faint {
+  fill: var(--bd-line-faint);
+}
+.bd-heart-fill {
+  fill: var(--bd-rose);
+}
+.bd-star {
+  fill: var(--bd-star);
+}
+.bd-pride {
+  opacity: var(--bd-pride-opacity);
+}
+.bd-stop-glow {
+  stop-color: var(--bd-glow-solid);
+}
+
+/* Žiara a farebné polia jednotlivých obrazoviek (px rozmery – na desktope sa nenaťahujú). */
+.bd-screen-nearby {
+  background:
+    radial-gradient(36rem 26rem at 50% -3rem, var(--bd-glow), transparent 70%),
+    radial-gradient(40rem 30rem at 100% 100%, var(--bd-violet), transparent 70%);
+}
+.bd-screen-swipe {
+  background:
+    radial-gradient(26rem 24rem at 50% 42%, var(--bd-glow), transparent 70%),
+    radial-gradient(36rem 30rem at 0% 100%, var(--bd-violet), transparent 70%);
+}
+.bd-screen-likes {
+  background:
+    radial-gradient(40rem 26rem at 50% 105%, var(--bd-glow), transparent 70%),
+    radial-gradient(32rem 26rem at 100% 0%, var(--bd-violet), transparent 70%);
+}
+.bd-screen-chats {
+  background:
+    radial-gradient(30rem 24rem at 0% 0%, var(--bd-glow), transparent 70%),
+    radial-gradient(36rem 30rem at 100% 85%, var(--bd-violet), transparent 70%);
+}
+.bd-screen-conversation {
+  background: linear-gradient(
+    to bottom,
+    var(--bd-violet),
+    transparent 45%,
+    transparent 70%,
+    var(--bd-rose)
+  );
+}
+.bd-screen-profile,
+.bd-screen-person {
+  background:
+    radial-gradient(22rem 18rem at 100% 0%, var(--bd-glow), transparent 70%),
+    radial-gradient(44rem 36rem at 50% 6rem, var(--bd-violet), transparent 70%);
+}
+.bd-screen-settings {
+  background: radial-gradient(34rem 28rem at 0% 0%, var(--bd-violet), transparent 70%);
+}
+.bd-screen-welcome {
+  background:
+    radial-gradient(34rem 26rem at 50% 24%, var(--bd-glow), transparent 70%),
+    radial-gradient(48rem 34rem at 50% 105%, var(--bd-violet), transparent 70%);
+}
+
+/* Vysoký kontrast a režim vynútených farieb: späť na čistú plochu. */
+@media (prefers-contrast: more), (forced-colors: active) {
+  .screen-backdrop {
+    display: none;
+  }
+}
