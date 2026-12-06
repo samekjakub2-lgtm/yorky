@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parsePush, pushTexts } from '@/features/push/push-texts';
+import { notificationOptions, parsePush, pushTexts } from '@/features/push/push-texts';
 import cs from '../../messages/cs.json';
 import sk from '../../messages/sk.json';
 
@@ -54,5 +54,14 @@ describe('push – jazyk notifikácie', () => {
       title: sk.push.premiumTitle,
       body: sk.push.premiumBody,
     });
+  });
+});
+
+describe('push – možnosti notifikácie', () => {
+  it('rovnaký tag nahradí staré upozornenie, ale renotify vždy znova upozorní', () => {
+    const options = notificationOptions('message', 'telo', '/chat');
+    expect(options.tag).toBe('message');
+    expect(options.renotify).toBe(true);
+    expect(options.data).toEqual({ url: '/chat' });
   });
 });
