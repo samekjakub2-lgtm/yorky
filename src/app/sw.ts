@@ -2,7 +2,12 @@
 import type { PrecacheEntry, SerwistGlobalConfig } from 'serwist';
 import { CacheFirst, ExpirationPlugin, Serwist } from 'serwist';
 
-import { parsePush, type PushType, pushTexts } from '../features/push/push-texts';
+import {
+  notificationOptions,
+  parsePush,
+  type PushType,
+  pushTexts,
+} from '../features/push/push-texts';
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -52,13 +57,7 @@ self.addEventListener('push', (event) => {
   const { type, lang } = parsePush(event.data, self.navigator.language);
   const { title, body } = pushTexts(type, lang);
   event.waitUntil(
-    self.registration.showNotification(title, {
-      body,
-      icon: '/icons/icon-192.png',
-      badge: '/icons/badge-96.png',
-      tag: type, // nové upozornenie nahradí staré, nehromadia sa
-      data: { url: TARGETS[type] },
-    }),
+    self.registration.showNotification(title, notificationOptions(type, body, TARGETS[type])),
   );
 });
 

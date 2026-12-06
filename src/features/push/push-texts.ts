@@ -63,3 +63,20 @@ export function pushTexts(type: PushType, lang: PushLang) {
       return { title: push.newMessageTitle, body: push.newMessageBody };
   }
 }
+
+/**
+ * Možnosti pre `showNotification`. `renotify: true` je nutné: s rovnakým `tag` by nové upozornenie
+ * iba potichu nahradilo staré, ktoré ešte visí v lište (bez zvuku, vibrácie a vyskakovacieho okna) –
+ * používateľ tak po prvej neodkliknutej notifikácii ďalšie vôbec nepostrehol.
+ */
+export function notificationOptions(type: PushType, body: string, url: string) {
+  return {
+    body,
+    icon: '/icons/icon-192.png',
+    badge: '/icons/badge-96.png',
+    tag: type, // nové upozornenie nahradí staré, nehromadia sa…
+    renotify: true, // …ale vždy znova upozorní
+    timestamp: Date.now(),
+    data: { url },
+  };
+}
