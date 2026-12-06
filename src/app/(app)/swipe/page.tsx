@@ -1,5 +1,11 @@
+import { ScreenBackdrop } from '@/components/screen-backdrop';
 import { SwipeView } from '@/features/swipe/swipe-view';
 
 export default function SwipePage() {
-  return <SwipeView />;
+  return (
+    <>
+      <ScreenBackdrop variant="swipe" />
+      <SwipeView />
+    </>
+  );
 }

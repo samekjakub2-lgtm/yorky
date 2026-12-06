@@ -175,7 +175,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
 
   return (
     <div className="flex h-[calc(100dvh-var(--bottom-nav)-env(safe-area-inset-bottom)-env(safe-area-inset-top))] flex-col md:h-[calc(100dvh-2rem-env(safe-area-inset-top))] lg:h-full">
-      <header className="bg-background -mx-4 flex shrink-0 items-center gap-2 px-2 pb-2 md:pt-4 lg:mx-0 lg:border-b lg:border-black/5 lg:px-0 lg:dark:border-white/10">
+      <header className="-mx-4 flex shrink-0 items-center gap-2 px-2 pb-2 md:pt-4 lg:mx-0 lg:border-b lg:border-black/5 lg:px-0 lg:dark:border-white/10">
         <Link
           href="/chat"
           aria-label={t('back')}
@@ -258,9 +258,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
         ) : null}
       </div>
 
-      <form
-        onSubmit={onSubmit}
-        className="bg-background relative -mx-4 flex shrink-0 flex-col gap-1 px-4 py-2">
+      <form onSubmit={onSubmit} className="relative -mx-4 flex shrink-0 flex-col gap-1 px-4 py-2">
         {send.isError ? (
           <p role="alert" className="text-sm text-red-600">
             {t('errors.sendFailed')}

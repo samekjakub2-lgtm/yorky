@@ -56,7 +56,7 @@ export function ChatListView() {
     }
 
     return (
-      <ul className="-mx-4 flex flex-col lg:mx-0 lg:gap-0.5">
+      <ul className="flex flex-col gap-1.5">
         {conversations.data.map((c) => {
           const lastBody =
             c.last_message_kind === 'album'
@@ -82,8 +82,8 @@ export function ChatListView() {
               <Link
                 href={`/chat/${c.conversation_id}`}
                 aria-current={isOpen ? 'page' : undefined}
-                className={`active:bg-surface flex min-h-16 items-center gap-3 px-4 py-2 lg:rounded-2xl ${
-                  isOpen ? 'lg:bg-accent-soft' : 'lg:hover:bg-surface'
+                className={`active:bg-accent-soft flex min-h-16 items-center gap-3 rounded-2xl px-4 py-2 ${
+                  isOpen ? 'bg-surface lg:bg-accent-soft' : 'bg-surface lg:hover:bg-accent-soft'
                 }`}>
                 <Avatar
                   name={c.display_name}

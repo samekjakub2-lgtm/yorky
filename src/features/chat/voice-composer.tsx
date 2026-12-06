@@ -155,7 +155,7 @@ export function VoiceComposer({
         <div
           role="group"
           aria-label={t('recordingLabel')}
-          className="bg-background absolute inset-0 z-10 flex flex-col justify-center gap-1 px-4 py-2">
+          className="bg-surface absolute inset-0 z-10 flex flex-col justify-center gap-1 rounded-2xl px-4 py-2">
           {send.isError && send.error.code === 'failed' ? (
             <p role="alert" className="text-sm text-red-600">
               {t('errors.sendFailed')}
