@@ -8,31 +8,6 @@ import { useMyStatus } from '@/features/status/api';
 import { useStatusLabel } from '@/features/status/status-label';
 import { StatusSheet } from '@/features/status/status-sheet';
 
-/** Tlačidlo „Práve teraz“ v hlavičke Okolia – ukáže aktívny status alebo vyzve na nastavenie. */
-export function StatusButton() {
-  const t = useTranslations('status');
-  const status = useMyStatus();
-  const label = useStatusLabel();
-  const [open, setOpen] = useState(false);
-  const text = status ? label(status.preset, status.text) : null;
-
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label={text ? t('openActive', { status: text }) : t('open')}
-        className={`flex min-h-11 max-w-full items-center gap-1.5 rounded-full px-3 text-xs font-bold ${
-          text ? 'bg-accent-soft text-accent' : 'bg-surface'
-        }`}>
-        <MessageCircleMore aria-hidden className="size-4 shrink-0" />
-        <span className="truncate">{text ?? t('short')}</span>
-      </button>
-      <StatusSheet open={open} onClose={() => setOpen(false)} />
-    </>
-  );
-}
-
 /** Sekcia na obrazovke Profil. */
 export function StatusSection() {
   const t = useTranslations('status');

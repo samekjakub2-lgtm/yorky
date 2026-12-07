@@ -264,7 +264,35 @@
     },
     "statusLabel": "Status:",
     "verified": "Ověřený profil",
-    "verifiedInfo": "Moderátor Yorky ověřil, že fotky v profilu patří tomuto člověku (selfie s náhodným gestem). I tak buď při setkání opatrný."
+    "verifiedInfo": "Moderátor Yorky ověřil, že fotky v profilu patří tomuto člověku (selfie s náhodným gestem). I tak buď při setkání opatrný.",
+    "stories": {
+      "label": "Právě teď v okolí",
+      "myStatus": "Můj status",
+      "open": "Otevřít profil uživatele {name} – status: {status}",
+      "empty": "Zatím nikdo v okolí nemá status. Buď první!"
+    },
+    "tile": {
+      "new": "NOVÝ",
+      "quickActions": "Rychlé akce pro {name}",
+      "wave": "Zamávat uživateli {name}",
+      "waveShort": "Zamávat",
+      "message": "Napsat zprávu uživateli {name}",
+      "messageShort": "Napsat zprávu",
+      "sheetTitle": "{name}",
+      "chatShort": "Zpráva"
+    },
+    "aside": {
+      "activityTitle": "Tvoje aktivita",
+      "views": "{count, plural, one {# návštěva profilu} few {# návštěvy profilu} other {# návštěv profilu}}",
+      "taps": "{count, plural, one {# mrknutí} few {# mrknutí} other {# mrknutí}}",
+      "activityHint": "Za posledních 7 dní.",
+      "newTitle": "Noví v okolí",
+      "newEmpty": "Tento týden tu nikdo nový nepřibyl.",
+      "modeTitle": "Režim",
+      "incognitoOn": "V Okolí tě nikdo neuvidí a návštěvy nezanechají stopu.",
+      "modeFailed": "Nastavení se nepodařilo uložit. Zkus to znovu.",
+      "allSettings": "Všechna nastavení soukromí"
+    }
   },
   "swipe": {
     "title": "Karty",
@@ -389,7 +417,8 @@
       "orientation": "Orientace",
       "lookingFor": "Co hledám"
     },
-    "incognitoViewsHint": "V inkognitu nezanecháváš stopu v návštěvách profilů."
+    "incognitoViewsHint": "V inkognitu nezanecháváš stopu v návštěvách profilů.",
+    "premiumBadge": "Prémium"
   },
   "albums": {
     "title": "Soukromá alba",
@@ -820,7 +849,7 @@
         "items": {
           "p1": "Používáme pouze nezbytné technické úložiště, bez kterého aplikace nefunguje, proto nepotřebujeme lištu se souhlasem s cookies:",
           "li1": "<b>Přihlašovací cookie</b> (sb-…-auth-token) – udrží tě přihlášeného; zmizí odhlášením.",
-          "li2": "<b>Jazyk</b> (NEXT_LOCALE) – zapamatuje si zvolený jazyk.",
+          "li2": "<b>Jazyk a vzhled</b> (NEXT_LOCALE, yorky_theme) – zapamatuje si zvolený jazyk a tmavý nebo světlý režim.",
           "li3": "<b>Service worker a jeho cache</b> – pouze statické soubory aplikace (kód, ikony), aby fungovala jako nainstalovaná aplikace (PWA). Nikdy neukládá tvoje zprávy, hlasové zprávy, profily ani fotky.",
           "li4": "<b>Push odběr</b> – pokud zapneš upozornění, prohlížeč si uloží odběr.",
           "p2": "Nepoužíváme reklamní ani sledovací cookies třetích stran a do lokálního úložiště prohlížeče (localStorage) neukládáme osobní údaje ani polohu."
@@ -1135,7 +1164,6 @@
   },
   "status": {
     "title": "Právě teď",
-    "short": "Právě teď",
     "open": "Nastavit status Právě teď",
     "openActive": "Můj status: {status}. Změnit",
     "hint": "Dej ostatním v okolí vědět, na co máš právě náladu. Status sám zmizí po 2 nebo 4 hodinách.",
@@ -1376,5 +1404,12 @@
       "inactive": "Není aktivní",
       "messageFrom": "Zpráva od týmu Yorky"
     }
+  },
+  "theme": {
+    "label": "Vzhled",
+    "dark": "Tmavý",
+    "light": "Světlý",
+    "error": "Vzhled se nepodařilo uložit. Zkus to znovu.",
+    "hint": "Výchozí je tmavý režim. Volba platí na tomto zařízení."
   }
 }

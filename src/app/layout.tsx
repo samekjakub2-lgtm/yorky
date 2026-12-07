@@ -8,6 +8,8 @@ import type { ReactNode } from 'react';
 
 import { Providers } from '@/app/providers';
 import { SITE_URL } from '@/config/legal';
+import { readTheme } from '@/features/theme/server';
+import { THEME_COLOR } from '@/features/theme/theme';
 
 // Písmo sa pri builde stiahne a servuje z vlastnej domény – prehliadač nevolá Google.
 const jakarta = Plus_Jakarta_Sans({
@@ -31,24 +33,25 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  viewportFit: 'cover',
-  // Android: klávesnica zmenší rozloženie (aj `dvh`), takže hlavička chatu ostane hore a pole na
-  // písanie tesne nad klávesnicou. Pri predvolenom `resizes-visual` Chrome odsunul celú stránku
-  // nahor a hlavička s menom bola mimo obrazovky (iOS hodnotu ignoruje).
-  interactiveWidget: 'resizes-content',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fff6ef' },
-    { media: '(prefers-color-scheme: dark)', color: '#0b0820' },
-  ],
-};
+export async function generateViewport(): Promise<Viewport> {
+  const theme = await readTheme();
+  return {
+    width: 'device-width',
+    initialScale: 1,
+    viewportFit: 'cover',
+    // Android: klávesnica zmenší rozloženie (aj `dvh`), takže hlavička chatu ostane hore a pole na
+    // písanie tesne nad klávesnicou. Pri predvolenom `resizes-visual` Chrome odsunul celú stránku
+    // nahor a hlavička s menom bola mimo obrazovky (iOS hodnotu ignoruje).
+    interactiveWidget: 'resizes-content',
+    // Farba lišty podľa zvolenej témy (predvolene tmavá), nie podľa systému.
+    themeColor: THEME_COLOR[theme],
+  };
+}
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const locale = await getLocale();
+  const [locale, theme] = await Promise.all([getLocale(), readTheme()]);
   return (
-    <html lang={locale} className={jakarta.variable}>
+    <html lang={locale} className={`${jakarta.variable} ${theme}`}>
       <body className="min-h-dvh antialiased">
         <NextIntlClientProvider>
           <Providers>{children}</Providers>
