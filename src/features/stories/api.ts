@@ -19,6 +19,7 @@ export const storiesKeys = {
   nearby: ['stories', 'nearby'] as const,
   mine: ['stories', 'mine'] as const,
   url: (path: string) => ['stories', 'url', path] as const,
+  viewers: (storyId: string) => ['stories', 'viewers', storyId] as const,
 };
 
 /** Príbehy ľudí z Okolia (+ moje), zoskupené podľa autora. Publikum určuje server. */
@@ -52,6 +53,24 @@ export function useMyStories() {
       return data;
     },
     staleTime: 30_000,
+  });
+}
+
+/** Kto si pozrel môj príbeh (iba autor; bez inkognito, blokovaných a zabanovaných divákov). */
+export function useStoryViewers(storyId: string | null) {
+  return useQuery({
+    queryKey: storiesKeys.viewers(storyId ?? ''),
+    enabled: !!storyId,
+    staleTime: 30_000,
+    retry: 1,
+    queryFn: async () => {
+      const { data, error } = await withTimeout(
+        createClient().rpc('story_viewers', { p_story_id: storyId ?? '' }),
+        REQUEST_TIMEOUT_MS,
+      );
+      if (error) throw error;
+      return data;
+    },
   });
 }
 
