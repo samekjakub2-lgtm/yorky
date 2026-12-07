@@ -567,6 +567,7 @@ export type Database = {
           resolved_at: string | null;
           resolved_by: string | null;
           status: Database['public']['Enums']['report_status'];
+          story_id: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -580,6 +581,7 @@ export type Database = {
           resolved_at?: string | null;
           resolved_by?: string | null;
           status?: Database['public']['Enums']['report_status'];
+          story_id?: string | null;
         };
         Update: {
           admin_note?: string | null;
@@ -592,6 +594,7 @@ export type Database = {
           resolved_at?: string | null;
           resolved_by?: string | null;
           status?: Database['public']['Enums']['report_status'];
+          story_id?: string | null;
         };
         Relationships: [
           {
@@ -604,6 +607,49 @@ export type Database = {
           {
             foreignKeyName: 'reports_reporter_id_fkey';
             columns: ['reporter_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'reports_story_id_fkey';
+            columns: ['story_id'];
+            isOneToOne: false;
+            referencedRelation: 'stories';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      stories: {
+        Row: {
+          caption: string | null;
+          created_at: string;
+          expires_at: string;
+          id: string;
+          photo_path: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          caption?: string | null;
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          photo_path: string;
+          user_id: string;
+        };
+        Update: {
+          caption?: string | null;
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          photo_path?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'stories_user_id_fkey';
+            columns: ['user_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
@@ -827,6 +873,7 @@ export type Database = {
         Args: { p_photo_id: string; p_reason: string; p_report_id?: string };
         Returns: string;
       };
+      admin_delete_story: { Args: { p_reason: string; p_story_id: string }; Returns: undefined };
       admin_get_report: {
         Args: { p_report_id: string };
         Returns: {
@@ -842,6 +889,19 @@ export type Database = {
           resolved_at: string;
           resolved_by_name: string;
           status: Database['public']['Enums']['report_status'];
+        }[];
+      };
+      admin_get_story: {
+        Args: { p_story_id: string };
+        Returns: {
+          caption: string;
+          created_at: string;
+          display_name: string;
+          expires_at: string;
+          id: string;
+          photo_path: string;
+          user_id: string;
+          view_count: number;
         }[];
       };
       admin_get_user: {
@@ -1016,6 +1076,7 @@ export type Database = {
         }[];
       };
       clear_my_status: { Args: Record<PropertyKey, never>; Returns: undefined };
+      create_story: { Args: { p_caption?: string; p_photo_path: string }; Returns: string };
       discover_nearby: {
         Args: {
           p_age_max?: number;
@@ -1180,6 +1241,7 @@ export type Database = {
         }[];
       };
       mark_premium_notice_seen: { Args: Record<PropertyKey, never>; Returns: undefined };
+      mark_story_viewed: { Args: { p_story_id: string }; Returns: undefined };
       my_account_status: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1202,6 +1264,17 @@ export type Database = {
         Returns: {
           mfa_verified: boolean;
           role: string;
+        }[];
+      };
+      my_stories: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          caption: string;
+          created_at: string;
+          hours_left: number;
+          id: string;
+          photo_path: string;
+          view_count: number;
         }[];
       };
       my_verification_status: {
@@ -1244,6 +1317,22 @@ export type Database = {
           role: string;
           status_preset: string;
           status_text: string;
+        }[];
+      };
+      nearby_stories: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          age: number;
+          avatar_path: string;
+          caption: string;
+          display_name: string;
+          distance_bucket_km: number;
+          is_mine: boolean;
+          is_verified: boolean;
+          photo_path: string;
+          seen: boolean;
+          story_id: string;
+          user_id: string;
         }[];
       };
       open_view_once: { Args: { p_message_id: string }; Returns: string };
