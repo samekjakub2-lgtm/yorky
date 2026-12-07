@@ -838,7 +838,7 @@
           "li11": "<b>Status „Práve teraz“, žmurknutia a návštevy profilu</b> – krátky status, ktorý si sám nastavíš (zmizne po 2 alebo 4 hodinách), žmurknutia (kto, komu, typ, kedy) a záznam, že si otvoril cudzí profil (kto, koho, kedy; najviac jeden záznam za 6 hodín). Ak máš zapnuté inkognito, návšteva sa vôbec nezaznamená. Kto si pozrel tvoj profil, vidí po menách iba používateľ s Prémiom; ostatní iba počet. Základ: plnenie zmluvy.",
           "li12": "<b>Overenie profilu (dobrovoľné)</b> – selfie s náhodne prideleným gestom, gesto, stav žiadosti a prípadný dôvod zamietnutia. Účel: overiť, že fotky v profile patria tebe, a zobraziť odznak „Overený“. Selfie porovnáva iba človek (moderátor) s tvojimi profilovými fotkami – nepoužívame automatické rozpoznávanie tváre ani biometrické šablóny. Selfie sa nikdy nezverejní, je v oddelenom úložisku, ku ktorému nemá prístup žiadny používateľ, a moderátor ju vidí iba cez odkaz platný 60 sekúnd. Základ: tvoj výslovný súhlas (čl. 6 ods. 1 písm. a a čl. 9 ods. 2 písm. a GDPR), ktorý odvoláš zrušením žiadosti.",
           "li13": "<b>Preskočené profily (Karty)</b> – koho si v Kartách preskočil a kedy, aby sa ti rovnaký profil hneď neukazoval znova. Nikto iný to nevidí. Záznam platí 30 dní, potom ho natrvalo zmažeme; skôr ho zmažeš tlačidlom „Zobraziť preskočené profily znova“. Základ: plnenie zmluvy.",
-          "li14": "<b>Príbehy</b> – fotka s voliteľným krátkym textom, ktorú sám pridáš. Vidia ju iba ľudia, ktorí ťa vidia v Okolí (do 100 km, bez blokovania a nie v režime inkognito), a pri nej iba pásmo vzdialenosti. Ukladáme, kto si tvoj príbeh pozrel, ale ty vidíš iba počet zobrazení; ak má divák zapnuté inkognito, zobrazenie sa nezapíše. Po 24 hodinách príbeh aj fotku natrvalo zmažeme; skôr ho zmažeš sám. Základ: plnenie zmluvy.",
+          "li14": "<b>Príbehy</b> – fotka s voliteľným krátkym textom, ktorú sám pridáš. Vidia ju iba ľudia, ktorí ťa vidia v Okolí (do 100 km, bez blokovania a nie v režime inkognito), a pri nej iba pásmo vzdialenosti. Ukladáme, kto si príbeh pozrel: autor vidí meno, vek a profilovú fotku divákov (to platí aj vtedy, keď si cudzí príbeh pozrieš ty); ak má divák zapnuté inkognito, zobrazenie sa nezapíše. Po 24 hodinách príbeh aj fotku natrvalo zmažeme; skôr ho zmažeš sám. Základ: plnenie zmluvy.",
           "p1": "Neprofilujeme ťa na reklamu, nepoužívame analytické ani reklamné nástroje tretích strán a údaje nikomu nepredávame. Neprijímame o tebe automatizované rozhodnutia s právnymi účinkami."
         }
       },
@@ -1252,7 +1252,7 @@
     "addHint": "Fotka s textom, zmizne po 24 hodinách",
     "limitReached": "Naraz môžeš mať najviac {max} príbehy",
     "viewMine": "{count, plural, one {Pozrieť môj príbeh} few {Pozrieť moje {count} príbehy} other {Pozrieť mojich {count} príbehov}}",
-    "viewMineHint": "Počet zobrazení a zmazanie",
+    "viewMineHint": "Kto ho videl a zmazanie",
     "setStatus": "Nastaviť status",
     "editStatus": "Zmeniť status",
     "composerTitle": "Nový príbeh",
@@ -1262,7 +1262,7 @@
     "captionPlaceholder": "Napr. Dnes večer v centre na pivko",
     "counter": "{count}/{max}",
     "share": "Zdieľať",
-    "privacyHint": "Príbeh uvidia ľudia, ktorí ťa vidia v Okolí, a po 24 hodinách sa natrvalo zmaže. Z fotky odstránime polohu a ďalšie metadáta. Uvidíš iba počet zobrazení, nie mená.",
+    "privacyHint": "Príbeh uvidia ľudia, ktorí ťa vidia v Okolí, a po 24 hodinách sa natrvalo zmaže. Z fotky odstránime polohu a ďalšie metadáta. Uvidíš, kto si príbeh pozrel (okrem ľudí v inkognito režime).",
     "errors": {
       "incognito": "V režime inkognito nemôžeš pridať príbeh. Najprv ho vypni v Profile.",
       "too_many": "Naraz môžeš mať najviac 3 príbehy. Niektorý najprv zmaž.",
@@ -1287,7 +1287,14 @@
     "views": "{count, plural, one {1 zobrazenie} few {{count} zobrazenia} other {{count} zobrazení}}",
     "delete": "Zmazať príbeh",
     "deleteConfirm": "Naozaj zmazať tento príbeh? Zmizne pre všetkých hneď.",
-    "badge": "{count, plural, one {Príbeh · {views}} few {{count} príbehy · {views}} other {{count} príbehov · {views}}}"
+    "badge": "{count, plural, one {Príbeh · {views}} few {{count} príbehy · {views}} other {{count} príbehov · {views}}}",
+    "viewersHeading": "Kto videl príbeh",
+    "viewersTitle": "{count, plural, one {Videl 1 človek} few {Videli {count} ľudia} other {Videlo {count} ľudí}}",
+    "viewersOpen": "{count, plural, one {1 zobrazenie} few {{count} zobrazenia} other {{count} zobrazení}} – ukázať, kto videl",
+    "viewersEmpty": "Príbeh zatiaľ nikto nevidel.",
+    "viewersFailed": "Zoznam sa nepodarilo načítať.",
+    "viewersHint": "Ľudí v režime inkognito ani zablokovaných tu neuvidíš.",
+    "openAuthorProfile": "Otvoriť profil používateľa {name}"
   },
   "taps": {
     "title": "Žmurknúť",

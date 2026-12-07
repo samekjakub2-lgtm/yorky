@@ -1400,6 +1400,16 @@ export type Database = {
         Returns: string;
       };
       start_conversation: { Args: { p_other: string }; Returns: string };
+      story_viewers: {
+        Args: { p_story_id: string };
+        Returns: {
+          age: number;
+          avatar_path: string;
+          display_name: string;
+          is_verified: boolean;
+          user_id: string;
+        }[];
+      };
       submit_verification: { Args: { p_consent_version: string; p_path: string }; Returns: string };
       touch_activity: { Args: Record<PropertyKey, never>; Returns: undefined };
       unsend_message: { Args: { p_message_id: string }; Returns: undefined };

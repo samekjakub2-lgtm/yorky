@@ -24,6 +24,7 @@ import {
   type StoryAuthor,
   type StoryPosition,
 } from '@/features/stories/group';
+import { StoryViewersPanel } from '@/features/stories/story-viewers-panel';
 
 /** Ako dlho sa ukazuje jeden príbeh. */
 export const STORY_DURATION_MS = 5_000;
@@ -108,7 +109,7 @@ function StoryPlayer({
   const reducedMotion = usePrefersReducedMotion();
   const [position, setPosition] = useState(start);
   const [held, setHeld] = useState(false);
-  const [panel, setPanel] = useState<'none' | 'report' | 'delete'>('none');
+  const [panel, setPanel] = useState<'none' | 'report' | 'delete' | 'viewers'>('none');
   const [loaded, setLoaded] = useState(false);
   const barRef = useRef<HTMLSpanElement>(null);
   const elapsedRef = useRef(0);
@@ -246,6 +247,17 @@ function StoryPlayer({
     author.isMine ? null : formatDistanceBucket(tDiscovery, author.distanceBucketKm),
   ].filter(Boolean);
 
+  const avatar = (
+    <span
+      className={`${seededGradientClass(author.userId)} flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-sm font-bold`}>
+      {avatarUrl ? (
+        <Photo src={avatarUrl} alt="" />
+      ) : (
+        author.displayName.trim().charAt(0).toUpperCase()
+      )}
+    </span>
+  );
+
   return (
     <div className="flex h-full items-center justify-center md:gap-4">
       <button
@@ -307,14 +319,16 @@ function StoryPlayer({
             ))}
           </div>
           <div className="mt-3 flex items-center gap-2">
-            <span
-              className={`${seededGradientClass(author.userId)} flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-sm font-bold`}>
-              {avatarUrl ? (
-                <Photo src={avatarUrl} alt="" />
-              ) : (
-                author.displayName.trim().charAt(0).toUpperCase()
-              )}
-            </span>
+            {author.isMine ? (
+              avatar
+            ) : (
+              <Link
+                href={`/discover/${author.userId}`}
+                aria-label={t('openAuthorProfile', { name: author.displayName })}
+                className="pointer-events-auto -m-1 flex size-11 shrink-0 items-center justify-center rounded-full">
+                {avatar}
+              </Link>
+            )}
             <p className="min-w-0 flex-1 truncate text-sm font-semibold">
               {author.isMine ? t('mine') : author.displayName}
               {author.isVerified ? (
@@ -379,12 +393,23 @@ function StoryPlayer({
                 {tCommon('cancel')}
               </Button>
             </div>
+          ) : panel === 'viewers' && author.isMine ? (
+            <StoryViewersPanel storyId={story.id} onClose={() => setPanel('none')} />
           ) : author.isMine ? (
             <div className="pointer-events-auto flex items-center justify-between gap-3">
-              <span className="flex items-center gap-1.5 text-sm font-semibold">
+              <button
+                type="button"
+                onClick={() => setPanel('viewers')}
+                aria-label={
+                  viewCount === undefined
+                    ? t('viewersHeading')
+                    : t('viewersOpen', { count: viewCount })
+                }
+                className="-ml-2 flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-semibold">
                 <Eye aria-hidden className="size-4" />
                 {viewCount === undefined ? '–' : t('views', { count: viewCount })}
-              </span>
+                <ChevronRight aria-hidden className="size-4 opacity-70" />
+              </button>
               <button
                 type="button"
                 onClick={() => setPanel('delete')}
