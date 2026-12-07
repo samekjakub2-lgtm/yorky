@@ -30,7 +30,7 @@ export function useBlockUser() {
 
 export function useReportUser() {
   return useMutation({
-    mutationFn: async (input: { reportedId: string; reason: ReportReason }) => {
+    mutationFn: async (input: { reportedId: string; reason: ReportReason; storyId?: string }) => {
       const result = await reportUser(input);
       if (!result.ok) throw new Error(result.error);
     },

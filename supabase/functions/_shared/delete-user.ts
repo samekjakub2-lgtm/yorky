@@ -11,6 +11,7 @@ const CHAT_BUCKET = 'chat-photos';
 const VOICE_BUCKET = 'chat-voice';
 const ALBUM_BUCKET = 'album-photos';
 const VERIFICATION_BUCKET = 'verification-selfies';
+const STORIES_BUCKET = 'stories';
 
 type AdminClient = ReturnType<typeof createAdminClient>;
 
@@ -92,8 +93,13 @@ export async function deleteUserCompletely(
     return { ok: false, error: 'verification_storage_remove_failed', status: 500 };
   }
 
-  // 6) Používateľ – kaskádovo zmaže profil, polohu, správy, blokácie, nároky, push odbery,
-  //    albumy, ich fotky a prístupy, žiadosti o overenie (karty albumov u druhých sa ukončia triggerom).
+  // 6) Príbehy – "<user_id>/<uuid>.jpg" (aktívne aj neodoslané súbory).
+  if (!(await emptyFolder(admin, STORIES_BUCKET, userId))) {
+    return { ok: false, error: 'stories_storage_remove_failed', status: 500 };
+  }
+
+  // 7) Používateľ – kaskádovo zmaže profil, polohu, správy, blokácie, nároky, push odbery,
+  //    albumy, ich fotky a prístupy, žiadosti o overenie, príbehy a ich zobrazenia (karty albumov u druhých sa ukončia triggerom).
   const { error: deleteError } = await admin.auth.admin.deleteUser(userId);
   if (deleteError) return { ok: false, error: 'delete_failed', status: 500 };
 

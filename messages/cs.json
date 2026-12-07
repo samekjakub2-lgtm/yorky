@@ -267,9 +267,7 @@
     "verifiedInfo": "Moderátor Yorky ověřil, že fotky v profilu patří tomuto člověku (selfie s náhodným gestem). I tak buď při setkání opatrný.",
     "stories": {
       "label": "Právě teď v okolí",
-      "myStatus": "Můj status",
-      "open": "Otevřít profil uživatele {name} – status: {status}",
-      "empty": "Zatím nikdo v okolí nemá status. Buď první!"
+      "open": "Otevřít profil uživatele {name} – status: {status}"
     },
     "tile": {
       "new": "NOVÝ",
@@ -840,6 +838,7 @@
           "li11": "<b>Status „Právě teď“, mrknutí a návštěvy profilu</b> – krátký status, který si sám nastavíš (zmizí po 2 nebo 4 hodinách), mrknutí (kdo, komu, typ, kdy) a záznam, že jsi otevřel cizí profil (kdo, koho, kdy; nejvýše jeden záznam za 6 hodin). Pokud máš zapnuté inkognito, návštěva se vůbec nezaznamená. Kdo si prohlédl tvůj profil, vidí jménem pouze uživatel s Prémiem; ostatní jen počet. Základ: plnění smlouvy.",
           "li12": "<b>Ověření profilu (dobrovolné)</b> – selfie s náhodně přiděleným gestem, gesto, stav žádosti a případný důvod zamítnutí. Účel: ověřit, že fotky v profilu patří tobě, a zobrazit odznak „Ověřený“. Selfie porovnává pouze člověk (moderátor) s tvými profilovými fotkami – nepoužíváme automatické rozpoznávání obličeje ani biometrické šablony. Selfie se nikdy nezveřejní, je v odděleném úložišti, ke kterému nemá přístup žádný uživatel, a moderátor ji vidí jen přes odkaz platný 60 sekund. Základ: tvůj výslovný souhlas (čl. 6 odst. 1 písm. a a čl. 9 odst. 2 písm. a GDPR), který odvoláš zrušením žádosti.",
           "li13": "<b>Přeskočené profily (Karty)</b> – koho jsi v Kartách přeskočil a kdy, aby se ti stejný profil hned neukazoval znovu. Nikdo jiný to nevidí. Záznam platí 30 dní, pak ho natrvalo smažeme; dříve ho smažeš tlačítkem „Zobrazit přeskočené profily znovu“. Základ: plnění smlouvy.",
+          "li14": "<b>Příběhy</b> – fotka s volitelným krátkým textem, kterou sám přidáš. Vidí ji jen lidé, kteří tě vidí v Okolí (do 100 km, bez blokování a ne v režimu inkognito), a u ní jen pásmo vzdálenosti. Ukládáme, kdo si tvůj příběh zobrazil, ale ty vidíš jen počet zobrazení; pokud má divák zapnuté inkognito, zobrazení se nezapíše. Po 24 hodinách příběh i fotku natrvalo smažeme; dříve ho smažeš sám. Základ: plnění smlouvy.",
           "p1": "Neprofilujeme tě pro reklamu, nepoužíváme analytické ani reklamní nástroje třetích stran a údaje nikomu neprodáváme. Nepřijímáme o tobě automatizovaná rozhodnutí s právními účinky."
         }
       },
@@ -861,7 +860,7 @@
           "li5": "<b>Šifrování:</b> komunikace probíhá pouze přes HTTPS (TLS) a data jsou u poskytovatele šifrovaná i v úložišti. Zprávy nejsou šifrované end-to-end – na serveru jsou uložené, abys je viděl na každém zařízení.",
           "li6": "<b>Žádné sledování:</b> žádné reklamní ani analytické skripty, písmo servírujeme z vlastní domény, filtry v okolí zůstávají pouze v paměti zařízení.",
           "li7": "<b>Další nastavení:</b> skrytí vzdálenosti, skrytí online stavu a inkognito režim (Prémium).",
-          "li8": "<b>Přístup moderátorů:</b> do správy lze vstoupit jen s dvoufázovým ověřením a jen s rolí přidělenou přímo v databázi. Moderátoři vidí jen profil a fotky nahlášeného, celý e-mail jen správce, obsah zpráv nikdo. Fotky se zobrazují přes odkazy platné 60 sekund. Ověřovací selfie vidí moderátor jen při posuzování žádosti a hned poté ji smažeme."
+          "li8": "<b>Přístup moderátorů:</b> do správy lze vstoupit jen s dvoufázovým ověřením a jen s rolí přidělenou přímo v databázi. Moderátoři vidí jen profil a fotky nahlášeného (a nahlášený příběh), celý e-mail jen správce, obsah zpráv nikdo. Fotky se zobrazují přes odkazy platné 60 sekund. Ověřovací selfie vidí moderátor jen při posuzování žádosti a hned poté ji smažeme."
         }
       },
       "recipients": {
@@ -875,13 +874,14 @@
         "title": "6. Jak dlouho údaje uchováváme",
         "items": {
           "li1": "Údaje účtu, profilu, zprávy a fotky uchováváme, dokud máš účet.",
-          "li2": "<b>Smazání účtu</b> jedním tlačítkem v Profilu okamžitě a natrvalo smaže účet, profil, polohu, fotky, lajky, přeskočené profily, mrknutí, návštěvy profilů, status, shody, souhlasy, soukromá alba, žádosti o ověření včetně selfie i konverzace (včetně fotek a hlasových zpráv obou stran v nich) a zruší předplatné ve Stripe. Ze záloh databáze zmizí v rámci jejich běžné rotace.",
+          "li2": "<b>Smazání účtu</b> jedním tlačítkem v Profilu okamžitě a natrvalo smaže účet, profil, polohu, fotky, lajky, přeskočené profily, mrknutí, návštěvy profilů, status, příběhy, shody, souhlasy, soukromá alba, žádosti o ověření včetně selfie i konverzace (včetně fotek a hlasových zpráv obou stran v nich) a zruší předplatné ve Stripe. Ze záloh databáze zmizí v rámci jejich běžné rotace.",
           "li3": "Účetní doklady o platbách uchováváme po dobu, kterou vyžadují účetní a daňové předpisy (zpravidla 10 let).",
           "li4": "Technické logy poskytovatelů se mažou automaticky po krátké době.",
           "li5": "<b>Zablokovaný účet:</b> aby si zablokovaný člověk nemohl založit nový účet, uchováváme jen otisk jeho e-mailu (HMAC-SHA-256 s tajným klíčem, ze kterého nelze e-mail zpětně zjistit) nejvýše 5 let; při odblokování ho hned smažeme. Auditní záznamy moderace uchováváme 3 roky; po smazání účtu v nich zůstává jen identifikátor, který už nikam nevede, a anonymní kategorie.",
           "li6": "<b>Status, mrknutí a návštěvy:</b> status se skryje hned po uplynutí času a smaže nejpozději do 24 hodin, mrknutí mažeme po 30 dnech a záznamy o návštěvách profilu po 7 dnech.",
           "li7": "<b>Ověření profilu:</b> selfie smažeme okamžitě po schválení nebo zamítnutí, při zrušení žádosti a nejpozději po 14 dnech, pokud ji nestihneme posoudit; neodeslanou selfie do 1 hodiny. Záznam o výsledku (gesto, stav, důvod) uchováváme 12 měsíců, rozhodnutí moderátora je v audit logu.",
-          "li8": "<b>Přeskočené profily:</b> záznam o přeskočení profilu v Kartách mažeme po 30 dnech."
+          "li8": "<b>Přeskočené profily:</b> záznam o přeskočení profilu v Kartách mažeme po 30 dnech.",
+          "li9": "<b>Příběhy:</b> příběh, jeho fotku i záznamy o zobrazeních natrvalo mažeme 24 hodin po přidání (do 15 minut po uplynutí času)."
         }
       },
       "storage": {
@@ -1025,7 +1025,13 @@
       "totalReports": "{count, plural, one {Na tohoto uživatele je # nahlášení.} few {Na tohoto uživatele jsou # nahlášení.} other {Na tohoto uživatele je # nahlášení.}}",
       "underageWarning": "Podezření na nezletilou osobu – řeš přednostně.",
       "reportedUser": "Nahlášený uživatel",
-      "openUser": "Detail uživatele"
+      "openUser": "Detail uživatele",
+      "storyTitle": "Nahlášený příběh",
+      "storyAlt": "Fotka z nahlášeného příběhu",
+      "storyCaption": "Text příběhu",
+      "storyNoCaption": "Bez textu.",
+      "storyExpires": "Zmizí",
+      "storyViews": "Zobrazení"
     },
     "user": {
       "title": "Uživatel",
@@ -1151,7 +1157,9 @@
       "revokeVerificationHint": "Odznak „Ověřený“ okamžitě zmizí. Uživatel může požádat o nové ověření.",
       "userMessageLabel": "Zpráva pro uživatele (nepovinná, max. 300 znaků)",
       "userMessagePlaceholder": "Např. Děkujeme, že pomáháš testovat Yorky!",
-      "userMessageHint": "Uživatel ji uvidí v aplikaci spolu s datem konce. Interní důvod výše neuvidí."
+      "userMessageHint": "Uživatel ji uvidí v aplikaci spolu s datem konce. Interní důvod výše neuvidí.",
+      "deleteStory": "Smazat příběh",
+      "deleteStoryHint": "Příběh i fotka se hned natrvalo smažou. Akce se zapíše do auditu."
     },
     "mfa": {
       "title": "Dvoufázové ověření",
@@ -1231,6 +1239,55 @@
     "errors": {
       "failed": "Status se nepodařilo uložit. Zkus to znovu."
     }
+  },
+  "stories": {
+    "myStory": "Můj příběh",
+    "openMyMenu": "Přidat příběh nebo nastavit status",
+    "openMyMenuActive": "{count, plural, one {Můj příběh (1)} few {Moje příběhy ({count})} other {Moje příběhy ({count})}} – přidat, zobrazit nebo nastavit status",
+    "openNew": "{count, plural, one {Nový příběh uživatele {name}} few {{count} nové příběhy uživatele {name}} other {{count} nových příběhů uživatele {name}}}",
+    "openSeen": "{count, plural, one {Příběh uživatele {name} (zobrazený)} few {{count} příběhy uživatele {name} (zobrazené)} other {{count} příběhů uživatele {name} (zobrazené)}}",
+    "empty": "Zatím nikdo v okolí nemá příběh ani status. Buď první!",
+    "menuTitle": "Můj příběh a status",
+    "add": "Přidat příběh",
+    "addHint": "Fotka s textem, zmizí po 24 hodinách",
+    "limitReached": "Najednou můžeš mít nejvýš {max} příběhy",
+    "viewMine": "{count, plural, one {Zobrazit můj příběh} few {Zobrazit moje {count} příběhy} other {Zobrazit mých {count} příběhů}}",
+    "viewMineHint": "Počet zobrazení a smazání",
+    "setStatus": "Nastavit status",
+    "editStatus": "Změnit status",
+    "composerTitle": "Nový příběh",
+    "pickPhoto": "Vybrat fotku",
+    "changePhoto": "Změnit fotku",
+    "captionLabel": "Text (nepovinný)",
+    "captionPlaceholder": "Např. Dnes večer v centru na pivo",
+    "counter": "{count}/{max}",
+    "share": "Sdílet",
+    "privacyHint": "Příběh uvidí lidé, kteří tě vidí v Okolí, a po 24 hodinách se natrvalo smaže. Z fotky odstraníme polohu a další metadata. Uvidíš jen počet zobrazení, ne jména.",
+    "errors": {
+      "incognito": "V režimu inkognito nemůžeš přidat příběh. Nejdřív ho vypni v Profilu.",
+      "too_many": "Najednou můžeš mít nejvýš 3 příběhy. Některý nejdřív smaž.",
+      "rate_limited": "Za posledních 24 hodin jsi přidal příliš mnoho příběhů. Zkus to později.",
+      "decode_failed": "Tuto fotku se nepodařilo načíst. Zkus jinou (JPEG nebo PNG).",
+      "failed": "Příběh se nepodařilo sdílet. Zkus to znovu."
+    },
+    "roleDescription": "příběh",
+    "storyOf": "Příběh uživatele {name}, {index} z {count}",
+    "photoAlt": "Fotka v příběhu uživatele {name}",
+    "loadFailed": "Příběh se nepodařilo načíst. Možná už vypršel.",
+    "mine": "Můj příběh",
+    "paused": "Pozastaveno",
+    "tapToContinue": "Ťukni pro další",
+    "previous": "Předchozí příběh",
+    "next": "Další příběh",
+    "message": "Napsat",
+    "openProfile": "Otevřít profil uživatele {name}",
+    "report": "Nahlásit příběh",
+    "reportTitle": "Proč nahlašuješ tento příběh?",
+    "reported": "Děkujeme, příběh jsme odeslali ke kontrole.",
+    "views": "{count, plural, one {1 zobrazení} few {{count} zobrazení} other {{count} zobrazení}}",
+    "delete": "Smazat příběh",
+    "deleteConfirm": "Opravdu smazat tento příběh? Zmizí pro všechny hned.",
+    "badge": "{count, plural, one {Příběh · {views}} few {{count} příběhy · {views}} other {{count} příběhů · {views}}}"
   },
   "taps": {
     "title": "Mrknout",

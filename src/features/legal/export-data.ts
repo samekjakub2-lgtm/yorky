@@ -70,13 +70,21 @@ export type ExportSource = {
     rejection_code: string | null;
     rejection_reason: string | null;
   }[];
+  /** Moje aktívne príbehy (24 h) – fotka, text, časy a iba POČET zobrazení (nie kto). */
+  stories?: {
+    photo_path: string;
+    caption: string | null;
+    created_at: string;
+    hours_left: number;
+    view_count: number;
+  }[];
   /** Výstup RPC export_my_engagement (žmurknutia, moje návštevy, počet návštev môjho profilu). */
   engagement: unknown;
 };
 
 /** Súbor, ktorý treba do ZIP stiahnuť zo Storage. */
 export type ExportFile = {
-  bucket: 'profile-photos' | 'chat-photos' | 'album-photos';
+  bucket: 'profile-photos' | 'chat-photos' | 'album-photos' | 'stories';
   path: string;
   zipName: string;
 };
@@ -147,6 +155,18 @@ export function assembleExport(source: ExportSource): { json: unknown; files: Ex
     })),
   }));
 
+  const stories = (source.stories ?? []).map((story, index) => {
+    const zipName = `photos/stories/${index + 1}.${extension(story.photo_path)}`;
+    files.push({ bucket: 'stories', path: story.photo_path, zipName });
+    return {
+      file: zipName,
+      caption: story.caption,
+      created_at: story.created_at,
+      hours_left: story.hours_left,
+      view_count: story.view_count,
+    };
+  });
+
   const profile = source.profile
     ? Object.fromEntries(Object.entries(source.profile).filter(([key]) => !PROFILE_OMIT.has(key)))
     : null;
@@ -177,6 +197,8 @@ export function assembleExport(source: ExportSource): { json: unknown; files: Ex
     private_albums: albums,
     private_album_access_received: source.albumAccessReceived ?? [],
     verification_requests: source.verificationRequests ?? [],
+    // Príbehy po 24 h natrvalo zmiznú – v exporte sú iba aktívne; kto si ich pozrel, sa neexportuje.
+    stories,
     // Žmurknutia (odoslané aj prijaté, druhá strana iba menom), návštevy cudzích profilov
     // a iba POČET návštev môjho profilu (kto si ho pozrel, je údaj o tretej osobe).
     engagement: source.engagement ?? null,

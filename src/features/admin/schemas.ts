@@ -19,6 +19,11 @@ export const DeletePhotoSchema = z.object({
   reportId: z.uuid().optional(),
 });
 
+export const DeleteStorySchema = z.object({
+  storyId: z.uuid(),
+  reason: ReasonSchema,
+});
+
 export const UserActionSchema = z.object({
   userId: z.uuid(),
   reason: ReasonSchema,

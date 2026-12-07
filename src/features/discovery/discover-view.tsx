@@ -14,13 +14,14 @@ import { useDiscoveryFilters } from '@/features/discovery/filters-context';
 import { FiltersSheet } from '@/features/discovery/filters-sheet';
 import { LoadFailed, LocationPrompt, useLocationGate } from '@/features/discovery/location-gate';
 import { DiscoverAside } from '@/features/discovery/discover-aside';
-import { pickNewcomers, pickStories } from '@/features/discovery/nearby-highlights';
+import { pickNewcomers } from '@/features/discovery/nearby-highlights';
 import { ProfileTile } from '@/features/discovery/profile-tile';
 import { ActionNotice, QuickActionsSheet, useTileActions } from '@/features/discovery/tile-actions';
 import { parseLookingFor, parseRole } from '@/features/profile/attributes';
 import { useMyPhotos, useMyProfile, useSignedPhotoUrls } from '@/features/profile/api';
 import { useStatusLabel } from '@/features/status/status-label';
 import { StatusStories } from '@/features/status/status-stories';
+import { useNearbyStories } from '@/features/stories/api';
 
 export function DiscoverView() {
   const t = useTranslations('discovery');
@@ -35,11 +36,15 @@ export function DiscoverView() {
   const myProfile = useMyProfile();
   const myPhotos = useMyPhotos();
   const myPhotoPath = myPhotos.data?.[0]?.storage_path;
+  // Príbehy (publikum určuje server – rovnaké ako Okolie, bez filtrov mriežky).
+  const storiesQuery = useNearbyStories(location.ready);
+  const storyAuthors = storiesQuery.data ?? [];
   // Hlavné fotky všetkých dlaždíc (aj moja do pásu „Práve teraz“) jednou dávkovou
   // požiadavkou na podpísané URL.
   const photoUrls = useSignedPhotoUrls([
     ...(nearby.data ?? []).flatMap((p) => (p.primary_photo_path ? [p.primary_photo_path] : [])),
     ...(myPhotoPath ? [myPhotoPath] : []),
+    ...storyAuthors.flatMap((a) => (a.avatarPath ? [a.avatarPath] : [])),
   ]);
   const actions = useTileActions();
   const [quickFor, setQuickFor] = useState<{ id: string; displayName: string } | null>(null);
@@ -57,20 +62,13 @@ export function DiscoverView() {
   const people = nearby.data ?? [];
   const photoUrlOf = (path: string | null | undefined) =>
     path ? photoUrls.data?.get(path) : undefined;
-  const stories = pickStories(people).flatMap((person) => {
-    const status = statusLabel(person.status_preset, person.status_text);
-    return status
-      ? [
-          {
-            id: person.id,
-            displayName: person.display_name,
-            status,
-            isOnline: person.is_online,
-            photoUrl: photoUrlOf(person.primary_photo_path),
-          },
-        ]
-      : [];
-  });
+  const stripPeople = people.map((person) => ({
+    id: person.id,
+    displayName: person.display_name,
+    status: statusLabel(person.status_preset, person.status_text),
+    isOnline: person.is_online,
+    photoUrl: photoUrlOf(person.primary_photo_path),
+  }));
 
   return (
     // Desktop od xl: mriežka v strede + pravý panel (aktivita, noví v okolí, režim).
@@ -117,7 +115,9 @@ export function DiscoverView() {
                 }
               : null
           }
-          people={nearby.isSuccess ? stories : []}
+          people={nearby.isSuccess ? stripPeople : []}
+          storyAuthors={storyAuthors}
+          photoUrlOf={photoUrlOf}
         />
         <FiltersSheet
           open={filtersOpen}
