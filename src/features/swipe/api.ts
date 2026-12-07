@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { REQUEST_TIMEOUT_MS } from '@/features/discovery/api';
 import { type DiscoveryFilters, toDiscoverArgs } from '@/features/discovery/filters';
 import { getSignedPhotoUrls } from '@/features/profile/api';
 import { DECK_BATCH, DECK_REFILL_AT, type SwipeCard } from '@/features/swipe/types';
 import { createClient } from '@/lib/supabase/client';
+import { withTimeout } from '@/lib/with-timeout';
 
 type DeckState = {
   /** Filtre + číslo resetu, pre ktoré stav platí; iný kľúč = prázdny balíček. */
@@ -53,12 +55,17 @@ export function useSwipeDeck(enabled: boolean, filters: DiscoveryFilters) {
     inFlight.current = key;
     const forKey = key;
     const exclude = [...cards.map((c) => c.id), ...recentlySwiped.current].slice(-40);
-    void createClient()
-      .rpc('get_swipe_deck', {
+    // Časový limit + catch: bez nich zaseknutá požiadavka nechala `inFlight` nastavené
+    // a obrazovka ostala navždy na „Načítavam…“.
+    void withTimeout(
+      createClient().rpc('get_swipe_deck', {
         p_limit: DECK_BATCH,
         ...(exclude.length > 0 ? { p_exclude: exclude } : {}),
         ...toDiscoverArgs(JSON.parse(filtersJson) as DiscoveryFilters),
-      })
+      }),
+      REQUEST_TIMEOUT_MS,
+    )
+      .catch(() => ({ data: null, error: new Error('request_failed') }))
       .then(({ data, error: rpcError }) => {
         if (inFlight.current === forKey) inFlight.current = null;
         update(forKey, (s) => {

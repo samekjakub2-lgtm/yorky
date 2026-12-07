@@ -220,7 +220,8 @@
       "permissionTitle": "Povoľ prístup k polohe",
       "permissionBody": "Ostatným ukážeme iba zaokrúhlenú vzdialenosť, nikdy tvoju presnú polohu.",
       "allow": "Povoliť polohu",
-      "denied": "Bez polohy nevieme zobraziť ľudí v okolí."
+      "denied": "Bez polohy nevieme zobraziť ľudí v okolí.",
+      "failed": "Polohu sa nepodarilo zistiť. Skontroluj, či máš zapnuté určovanie polohy, a skús to znova."
     },
     "peopleNearby": "{count, plural, one {# človek v okolí} few {# ľudia v okolí} other {# ľudí v okolí}}",
     "loading": "Načítavam…",

@@ -21,14 +21,23 @@ export function useLocationGate() {
   useEffect(() => {
     const state: Promise<PermissionState> =
       'permissions' in navigator
-        ? navigator.permissions.query({ name: 'geolocation' }).then((status) => status.state)
+        ? navigator.permissions
+            .query({ name: 'geolocation' })
+            .then((status) => status.state)
+            .catch((): PermissionState => 'prompt')
         : Promise.resolve('prompt');
     void state.then((value) => setPermission(value));
   }, []);
 
   const { mutate: sync } = syncLocation;
   useEffect(() => {
-    if (permission === 'granted') sync();
+    if (permission !== 'granted') return;
+    sync(undefined, {
+      // Prehliadač medzitým polohu zakázal – ukáž výzvu s vysvetlením.
+      onError: (error) => {
+        if (error.message === 'denied') setPermission('denied');
+      },
+    });
   }, [permission, sync]);
 
   const allowLocation = () => {
@@ -44,9 +53,25 @@ export function useLocationGate() {
     permission,
     granted: permission === 'granted',
     ready: permission === 'granted' && syncLocation.isSuccess,
+    /** Poloha sa nepodarila (timeout, sieť) – namiesto nekonečného načítavania ponúkni opakovanie. */
+    failed: permission === 'granted' && syncLocation.isError,
+    retry: () => sync(),
     allowLocation,
     isSyncing: syncLocation.isPending,
   };
+}
+
+/** Chybový stav s tlačidlom „Skúsiť znova“ (poloha alebo načítanie ľudí zlyhalo). */
+export function LoadFailed({ message, onRetry }: { message: string; onRetry: () => void }) {
+  const t = useTranslations('common');
+  return (
+    <div role="alert" className="flex flex-col items-center gap-3 px-4 py-10 text-center">
+      <p className="text-muted max-w-xs">{message}</p>
+      <Button variant="secondary" className="max-w-xs" onClick={onRetry}>
+        {t('retry')}
+      </Button>
+    </div>
+  );
 }
 
 /** Obrazovka s výzvou na povolenie polohy. */
