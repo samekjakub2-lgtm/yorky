@@ -26,6 +26,7 @@ import { MessageBubble } from '@/features/chat/message-bubble';
 import { chronological } from '@/features/chat/messages-cache';
 import { PhotoComposer } from '@/features/chat/photo-composer';
 import { useMessageTime } from '@/features/chat/use-message-time';
+import { useAutoGrow } from '@/features/chat/use-auto-grow';
 import { useTyping } from '@/features/chat/use-typing';
 import { VoiceComposer } from '@/features/chat/voice-composer';
 import { useSignedPhotoUrls } from '@/features/profile/api';
@@ -52,6 +53,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const topSentinelRef = useRef<HTMLDivElement>(null);
+  const draftRef = useRef<HTMLTextAreaElement>(null);
   const nearBottomRef = useRef(true);
   const initialScrollDoneRef = useRef(false);
   /** Výška a pozícia pred dočítaním starších správ – po vykreslení ich dorovnáme. */
@@ -127,6 +129,13 @@ export function ConversationView({ conversationId }: { conversationId: string })
     observer.observe(sentinel);
     return () => observer.disconnect();
   }, [hasNextPage, loadOlder]);
+
+  // Pole správy rastie s textom; keď zväčší/zmenší výšku, zoznam správ nad ním ostane dole.
+  const keepBottomOnComposerResize = useCallback(() => {
+    const el = scrollRef.current;
+    if (el && nearBottomRef.current) el.scrollTop = el.scrollHeight;
+  }, []);
+  useAutoGrow(draftRef, draft, keepBottomOnComposerResize);
 
   const onScroll = () => {
     const el = scrollRef.current;
@@ -275,6 +284,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
             {t('messageLabel')}
           </label>
           <textarea
+            ref={draftRef}
             id="chat-message"
             rows={1}
             value={draft}
@@ -284,7 +294,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
             onBlur={typing.stopTyping}
             placeholder={t('inputPlaceholder')}
             enterKeyHint="send"
-            className="bg-surface placeholder:text-muted max-h-32 min-h-11 flex-1 resize-none rounded-2xl px-4 py-2.5 text-base outline-none focus:ring-2 focus:ring-[var(--accent)]"
+            className="bg-surface placeholder:text-muted max-h-41 min-h-11 min-w-0 flex-1 resize-none overflow-y-hidden rounded-2xl px-4 py-2.5 text-base leading-6 outline-none focus:ring-2 focus:ring-[var(--accent)]"
           />
           {/* Prázdne pole → mikrofón (hlasovka), inak Odoslať. */}
           {draft.trim() ? (
