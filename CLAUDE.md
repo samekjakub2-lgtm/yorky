@@ -316,6 +316,9 @@ Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
   oboch strán v každej konverzácii mazaného používateľa (konverzácie zmiznú kaskádou).
 - Selfie pri overení: kamera priamo v stránke cez `src/lib/platform/camera.ts` (getUserMedia, `camera=(self)`),
   nie `<input capture>` – Android pri externom fotoaparáte často zabije kartu a fotka sa stratí. Snímka iba v pamäti.
+- Príbehy (`src/features/stories/`): fotka sa pred uploadom prekóduje (`stripMetadataAndResize`), podpísané URL iba na 60 s
+  a až pri otvorení príbehu; publikum = Okolie (`nearby_stories`), autor vidí iba počet zobrazení (inkognito divák sa
+  nezapočíta), po 24 h maže pg_cron riadok aj súbor. Nová tabuľka/súbor k príbehom → aj `export.ts` a `delete-user.ts`.
 - Web Push na iOS funguje iba v PWA pridanej na plochu (iOS 16.4+) – UI to musí vysvetliť.
 
 ## Rozpracované (ďalšie kroky)
