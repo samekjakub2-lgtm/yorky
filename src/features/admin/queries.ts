@@ -2,7 +2,7 @@ import 'server-only';
 
 import { notFound } from 'next/navigation';
 
-import { PAGE_SIZE, type ReportStatus } from '@/features/admin/schemas';
+import { PAGE_SIZE, type ReportStatus, type UserFilter } from '@/features/admin/schemas';
 import { VERIFICATION_BUCKET, VERIFICATION_URL_TTL_SECONDS } from '@/features/verification/schemas';
 import { tryCreateAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
@@ -42,6 +42,18 @@ export async function getReport(reportId: string) {
   const report = data[0];
   if (!report) notFound();
   return report;
+}
+
+/** Zoznam účtov (najnovšie hore). Každú stranu zapíše databáza do audit logu. */
+export async function listUsers(filter: UserFilter, page: number) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('admin_list_users', {
+    p_filter: filter,
+    p_limit: PAGE_SIZE + 1,
+    p_offset: (page - 1) * PAGE_SIZE,
+  });
+  if (error) fail('list_users', error.code);
+  return { rows: data.slice(0, PAGE_SIZE), hasMore: data.length > PAGE_SIZE };
 }
 
 export async function getUser(userId: string) {

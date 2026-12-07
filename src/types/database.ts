@@ -1001,6 +1001,20 @@ export type Database = {
           storage_path: string;
         }[];
       };
+      admin_list_users: {
+        Args: { p_filter?: string; p_limit?: number; p_offset?: number };
+        Returns: {
+          age: number;
+          created_at: string;
+          display_name: string;
+          email_masked: string;
+          has_profile: boolean;
+          id: string;
+          is_banned: boolean;
+          is_premium: boolean;
+          is_verified: boolean;
+        }[];
+      };
       admin_list_verifications: {
         Args: { p_limit?: number; p_offset?: number };
         Returns: {
