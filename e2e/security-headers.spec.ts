@@ -44,8 +44,12 @@ test.describe('bezpečnostné hlavičky', () => {
   }
 
   test('nonce sa mení pri každej požiadavke', async ({ request }) => {
-    const first = nonceOf((await request.get('/sign-in')).headers()['content-security-policy'] ?? '');
-    const second = nonceOf((await request.get('/sign-in')).headers()['content-security-policy'] ?? '');
+    const first = nonceOf(
+      (await request.get('/sign-in')).headers()['content-security-policy'] ?? '',
+    );
+    const second = nonceOf(
+      (await request.get('/sign-in')).headers()['content-security-policy'] ?? '',
+    );
     expect(first).toBeTruthy();
     expect(second).not.toBe(first);
   });

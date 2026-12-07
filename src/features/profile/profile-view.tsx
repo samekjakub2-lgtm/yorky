@@ -1,207 +1,178 @@
 'use client';
 
-import { useQueryClient } from '@tanstack/react-query';
-import { ChevronRight, Lock, ShieldCheck } from 'lucide-react';
+import { ChevronRight, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
+import { type KeyboardEvent, type ReactNode, useState } from 'react';
 
-import { Button } from '@/components/button';
 import { PageHeader } from '@/components/page-header';
-import { signOut } from '@/features/auth/actions';
-import { PremiumCard } from '@/features/premium/premium-card';
-import { usePremium } from '@/features/premium/use-premium';
-import { deleteMyAccount, updateMyProfile } from '@/features/profile/actions';
-import { profileKeys, useMyProfile } from '@/features/profile/api';
-import { parseLookingFor, parseOrientation, parseRole } from '@/features/profile/attributes';
+import { useMyProfile } from '@/features/profile/api';
 import { PhotoManager } from '@/features/profile/photo-manager';
-import { ProfileAttributesForm } from '@/features/profile/profile-attributes-form';
-import { LanguageSwitcher } from '@/features/locale/language-switcher';
-import { ProfileDetailsForm } from '@/features/profile/profile-details-form';
-import { PushToggle } from '@/features/push/push-toggle';
-import { StatusSection } from '@/features/status/status-button';
-import { VerificationCard } from '@/features/verification/verification-card';
+import { AttributesFields } from '@/features/profile/profile-attributes-form';
+import { AboutFields, BodyFields } from '@/features/profile/profile-details-form';
+import { ProfileHeader } from '@/features/profile/profile-header';
+import { ProfileSettingsTab } from '@/features/profile/profile-settings-tab';
+import { SaveBar } from '@/features/profile/save-bar';
+import { PROFILE_TABS, type ProfileTab } from '@/features/profile/tabs';
+import { useProfileDraft } from '@/features/profile/use-profile-draft';
 
-function Toggle({
-  label,
-  checked,
-  disabled,
-  onChange,
+type MyProfile = NonNullable<ReturnType<typeof useMyProfile>['data']>;
+
+function Section({
+  id,
+  title,
+  hint,
+  children,
 }: {
-  label: string;
-  checked: boolean;
-  disabled?: boolean;
-  onChange: (value: boolean) => void;
+  id: string;
+  title: string;
+  hint?: string;
+  children: ReactNode;
 }) {
   return (
-    <label className="flex min-h-12 items-center justify-between gap-4">
-      <span>{label}</span>
-      <input
-        type="checkbox"
-        role="switch"
-        className="accent-accent size-6"
-        checked={checked}
-        disabled={disabled}
-        onChange={(e) => onChange(e.target.checked)}
-      />
-    </label>
+    <section aria-labelledby={id} className="flex flex-col gap-3">
+      <div className="flex flex-col gap-0.5">
+        <h2 id={id} className="text-lg font-semibold">
+          {title}
+        </h2>
+        {hint ? <p className="text-muted text-xs">{hint}</p> : null}
+      </div>
+      {children}
+    </section>
   );
 }
 
-export function ProfileView() {
+/** Obrazovka Profil: hlavička + záložky „Upraviť profil“ a „Nastavenia a súkromie“. */
+export function ProfileView({ initialTab }: { initialTab: ProfileTab }) {
   const t = useTranslations('profile');
-  const tPrivacy = useTranslations('legal.privacySection');
-  const tAlbums = useTranslations('albums');
-  const tLanguage = useTranslations('language');
-  const queryClient = useQueryClient();
+  const tCommon = useTranslations('common');
   const profile = useMyProfile();
-  const premium = usePremium();
-  const [pending, startTransition] = useTransition();
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const [deleteFailed, setDeleteFailed] = useState(false);
-
-  const onDelete = () =>
-    startTransition(async () => {
-      const result = await deleteMyAccount();
-      if (!result.ok) setDeleteFailed(true);
-    });
-
-  const update = (patch: {
-    hide_distance?: boolean;
-    hide_online?: boolean;
-    is_incognito?: boolean;
-  }) =>
-    startTransition(async () => {
-      await updateMyProfile(patch);
-      await queryClient.invalidateQueries({ queryKey: profileKeys.mine });
-    });
 
   return (
     <>
       <PageHeader title={t('title')} />
       {profile.data ? (
-        <div className="mb-8 flex flex-col gap-8">
-          <PhotoManager />
-          <Link
-            href="/profile/albumy"
-            className="bg-surface -mt-4 flex min-h-14 items-center gap-3 rounded-2xl px-4 py-3">
-            <Lock aria-hidden className="text-accent size-6 shrink-0" />
-            <span className="flex flex-1 flex-col">
-              <span className="font-semibold">{tAlbums('title')}</span>
-              <span className="text-muted text-xs">{tAlbums('linkHint')}</span>
-            </span>
-            <ChevronRight aria-hidden className="text-muted size-5 shrink-0" />
-          </Link>
-          <VerificationCard />
-          <PremiumCard />
-          <StatusSection />
-          <section aria-labelledby="details-title" className="flex flex-col gap-3">
-            <h2 id="details-title" className="text-lg font-semibold">
-              {t('details.title')}
-            </h2>
-            <ProfileDetailsForm
-              initial={{
-                display_name: profile.data.display_name,
-                bio: profile.data.bio,
-                height_cm: profile.data.height_cm,
-                weight_kg: profile.data.weight_kg,
-                penis_length_cm: profile.data.penis_length_cm,
-              }}
-            />
-          </section>
-          <section aria-labelledby="attributes-title" className="flex flex-col gap-3">
-            <h2 id="attributes-title" className="text-lg font-semibold">
-              {t('attributes.title')}
-            </h2>
-            <ProfileAttributesForm
-              initial={{
-                role: parseRole(profile.data.role),
-                orientation: parseOrientation(profile.data.orientation),
-                looking_for: parseLookingFor(profile.data.looking_for),
-              }}
-            />
-          </section>
-        </div>
-      ) : null}
-      {profile.data ? (
-        <section className="flex flex-col divide-y divide-black/5 dark:divide-white/10">
-          <Toggle
-            label={t('hideDistance')}
-            checked={profile.data.hide_distance}
-            disabled={pending}
-            onChange={(hide_distance) => update({ hide_distance })}
-          />
-          <Toggle
-            label={t('hideOnline')}
-            checked={profile.data.hide_online}
-            disabled={pending}
-            onChange={(hide_online) => update({ hide_online })}
-          />
-          <Toggle
-            label={t('incognito')}
-            checked={profile.data.is_incognito}
-            disabled={pending || premium.data !== true}
-            onChange={(is_incognito) => update({ is_incognito })}
-          />
-          {premium.data !== true ? (
-            <p className="text-muted py-2 text-sm">{t('premiumRequired')}</p>
-          ) : null}
-          <p className="text-muted py-2 text-sm">{t('incognitoViewsHint')}</p>
-          <PushToggle />
-        </section>
-      ) : null}
+        <ProfileTabs profile={profile.data} initialTab={initialTab} />
+      ) : profile.isError ? (
+        <p className="text-muted">{tCommon('errors.generic')}</p>
+      ) : (
+        <p className="text-muted">{tCommon('loading')}</p>
+      )}
+    </>
+  );
+}
 
-      <section aria-labelledby="language-title" className="mt-8 flex flex-col gap-2">
-        <div className="flex min-h-12 items-center justify-between gap-4">
-          <h2 id="language-title" className="font-semibold">
-            {tLanguage('label')}
-          </h2>
-          <LanguageSwitcher />
-        </div>
-        <p className="text-muted text-sm">{tLanguage('hint')}</p>
-      </section>
+function ProfileTabs({ profile, initialTab }: { profile: MyProfile; initialTab: ProfileTab }) {
+  const t = useTranslations('profile');
+  const tTabs = useTranslations('profile.tabs');
+  const tAlbums = useTranslations('albums');
+  const [tab, setTab] = useState<ProfileTab>(initialTab);
+  // Koncept žije nad záložkami – pri prepnutí na Nastavenia a späť sa nestratí.
+  const form = useProfileDraft(profile);
 
-      <Link
-        href="/profile/sukromie"
-        className="bg-surface mt-8 flex min-h-14 items-center gap-3 rounded-2xl px-4 py-3">
-        <ShieldCheck aria-hidden className="text-accent size-6 shrink-0" />
-        <span className="flex flex-1 flex-col">
-          <span className="font-semibold">{tPrivacy('title')}</span>
-          <span className="text-muted text-xs">{tPrivacy('linkHint')}</span>
-        </span>
-        <ChevronRight aria-hidden className="text-muted size-5 shrink-0" />
-      </Link>
+  const selectTab = (next: ProfileTab) => {
+    setTab(next);
+    // Adresa bez navigácie (odkaz sa dá zdieľať / otvoriť z Okolia), stav ostáva v pamäti.
+    const url = new URL(window.location.href);
+    if (next === 'upravit') url.searchParams.delete('tab');
+    else url.searchParams.set('tab', next);
+    window.history.replaceState(window.history.state, '', url);
+  };
 
-      <section className="mt-8 flex flex-col gap-3">
-        <form action={signOut}>
-          <Button type="submit" variant="secondary">
-            {t('signOut')}
-          </Button>
-        </form>
-        {confirmDelete ? (
-          <div
-            role="alertdialog"
-            aria-labelledby="delete-confirm"
-            className="bg-surface flex flex-col gap-3 rounded-2xl p-4">
-            <p id="delete-confirm">{t('deleteAccountConfirm')}</p>
-            <Button variant="danger" onClick={onDelete} loading={pending}>
-              {t('deleteAccount')}
-            </Button>
-            {deleteFailed ? (
-              <p role="alert" className="text-sm text-red-600">
-                {t('deleteFailed')}
-              </p>
+  const onTabKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    const index = PROFILE_TABS.indexOf(tab);
+    const next =
+      PROFILE_TABS[
+        (index + (event.key === 'ArrowRight' ? 1 : -1) + PROFILE_TABS.length) % PROFILE_TABS.length
+      ];
+    selectTab(next);
+    document.getElementById(`profile-tab-${next}`)?.focus();
+  };
+
+  return (
+    <>
+      <ProfileHeader profile={profile} hasUnsavedChanges={form.isDirty} />
+      <div
+        role="tablist"
+        aria-label={tTabs('label')}
+        onKeyDown={onTabKey}
+        className="bg-surface mb-5 grid grid-cols-2 gap-1 rounded-2xl p-1">
+        {PROFILE_TABS.map((value) => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            id={`profile-tab-${value}`}
+            aria-selected={tab === value}
+            aria-controls={`profile-panel-${value}`}
+            tabIndex={tab === value ? 0 : -1}
+            onClick={() => selectTab(value)}
+            className={`relative min-h-11 rounded-xl px-2 text-sm font-semibold ${
+              tab === value ? 'bg-background text-foreground shadow-sm' : 'text-muted'
+            }`}>
+            {tTabs(value)}
+            {value === 'upravit' && form.isDirty ? (
+              <span aria-hidden className="bg-accent absolute top-2 right-2 size-2 rounded-full" />
             ) : null}
-            <Button variant="secondary" onClick={() => setConfirmDelete(false)}>
-              {t('cancel')}
-            </Button>
+          </button>
+        ))}
+      </div>
+
+      {/* Obe záložky ostávajú v DOM (druhá skrytá), aby sa rozpísaný koncept nestratil. */}
+      <div
+        role="tabpanel"
+        id="profile-panel-upravit"
+        aria-labelledby="profile-tab-upravit"
+        hidden={tab !== 'upravit'}
+        className="pb-24 md:pb-0">
+        <div className="flex flex-col gap-8">
+          {/* PhotoManager má vlastný nadpis „Fotky“ s počtom. */}
+          <div className="flex flex-col gap-3">
+            <PhotoManager />
+            <Link
+              href="/profile/albumy"
+              className="bg-surface flex min-h-14 items-center gap-3 rounded-2xl px-4 py-3">
+              <Lock aria-hidden className="text-accent size-6 shrink-0" />
+              <span className="flex flex-1 flex-col">
+                <span className="font-semibold">{tAlbums('title')}</span>
+                <span className="text-muted text-xs">{tAlbums('linkHint')}</span>
+              </span>
+              <ChevronRight aria-hidden className="text-muted size-5 shrink-0" />
+            </Link>
           </div>
-        ) : (
-          <Button variant="danger" onClick={() => setConfirmDelete(true)}>
-            {t('deleteAccount')}
-          </Button>
-        )}
-      </section>
+          <Section id="about-title" title={t('details.title')}>
+            <AboutFields draft={form.draft} invalid={form.invalid} onChange={form.set} />
+          </Section>
+          <Section id="body-title" title={t('details.bodyTitle')} hint={t('details.bodyHint')}>
+            <BodyFields draft={form.draft} invalid={form.invalid} onChange={form.set} />
+          </Section>
+          <Section id="attributes-title" title={t('attributes.title')}>
+            <AttributesFields draft={form.draft} onChange={form.set} />
+          </Section>
+        </div>
+        <SaveBar
+          isDirty={form.isDirty}
+          status={form.status}
+          saving={form.saving}
+          onSave={form.save}
+          onDiscard={form.discard}
+        />
+      </div>
+      <div
+        role="tabpanel"
+        id="profile-panel-nastavenia"
+        aria-labelledby="profile-tab-nastavenia"
+        hidden={tab !== 'nastavenia'}>
+        <ProfileSettingsTab
+          flags={{
+            hide_distance: profile.hide_distance,
+            hide_online: profile.hide_online,
+            is_incognito: profile.is_incognito,
+          }}
+        />
+      </div>
     </>
   );
 }

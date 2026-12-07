@@ -37,7 +37,17 @@ import { TapButtons } from '@/features/taps/tap-buttons';
  * Detail cudzieho profilu. Dáta iba z RPC `get_profile` – verejné polia
  * (meno, vek, popis, výška, hmotnosť, dĺžka, fotky) a pásmo vzdialenosti; nikdy poloha.
  */
-export function PublicProfileView({ userId }: { userId: string }) {
+export function PublicProfileView({
+  userId,
+  embedded = false,
+}: {
+  userId: string;
+  /**
+   * Vložený náhľad (Profil → Náhľad profilu): bez odkazu späť a bez desktopového rozloženia
+   * na dva stĺpce – obsah je presne ten istý, aký server (get_profile) vydá ostatným.
+   */
+  embedded?: boolean;
+}) {
   const t = useTranslations('discovery');
   const tProfile = useTranslations('discovery.profile');
   const tSafety = useTranslations('safety');
@@ -65,7 +75,7 @@ export function PublicProfileView({ userId }: { userId: string }) {
 
   // Späť tam, odkiaľ používateľ prišiel (Okolie, chat, žmurknutia…); priamo otvorený
   // odkaz bez histórie vedie do Okolia.
-  const backLink = (
+  const backLink = embedded ? null : (
     <Link
       href="/discover"
       onClick={(event) => {
@@ -154,9 +164,19 @@ export function PublicProfileView({ userId }: { userId: string }) {
   };
 
   return (
-    <article className="flex flex-col gap-4 pb-28 md:pb-24 lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-10 lg:pt-8 lg:pb-8">
+    <article
+      className={
+        embedded
+          ? 'flex flex-col gap-4'
+          : 'flex flex-col gap-4 pb-28 md:pb-24 lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-10 lg:pt-8 lg:pb-8'
+      }>
       {/* Fotky: vodorovné listovanie prstom (scroll-snap), bez fotky farebný prechod s iniciálou. */}
-      <div className="relative -mx-4 -mt-[env(safe-area-inset-top)] md:mx-auto md:mt-6 md:w-full md:max-w-md md:overflow-hidden md:rounded-3xl lg:sticky lg:top-8 lg:mt-0 lg:max-w-none">
+      <div
+        className={
+          embedded
+            ? 'relative overflow-hidden rounded-3xl'
+            : 'relative -mx-4 -mt-[env(safe-area-inset-top)] md:mx-auto md:mt-6 md:w-full md:max-w-md md:overflow-hidden md:rounded-3xl lg:sticky lg:top-8 lg:mt-0 lg:max-w-none'
+        }>
         {photoPaths.length > 0 ? (
           <ul
             ref={photoListRef}
@@ -203,9 +223,11 @@ export function PublicProfileView({ userId }: { userId: string }) {
             </button>
           </>
         ) : null}
-        <div className="absolute top-[calc(env(safe-area-inset-top)+0.5rem)] left-2">
-          {backLink}
-        </div>
+        {backLink ? (
+          <div className="absolute top-[calc(env(safe-area-inset-top)+0.5rem)] left-2">
+            {backLink}
+          </div>
+        ) : null}
         {photoPaths.length > 1 ? (
           <div
             aria-hidden

@@ -387,14 +387,17 @@
       "unitCm": "cm",
       "unitKg": "kg",
       "clear": "Vymazať: {field}",
-      "saved": "Uložené.",
-      "invalid": "Skontroluj označené údaje.",
       "errors": {
         "name": "Meno musí mať 1 – 30 znakov.",
         "height": "Výška musí byť celé číslo od {min} do {max} cm.",
         "weight": "Hmotnosť musí byť celé číslo od {min} do {max} kg.",
         "penisLength": "Dĺžka musí byť celé číslo od {min} do {max} cm."
-      }
+      },
+      "bodyTitle": "Telesné údaje",
+      "bodyHint": "Všetky tri údaje sú nepovinné a vidno ich iba v detaile profilu.",
+      "heightShort": "Výška",
+      "weightShort": "Hmotnosť",
+      "penisLengthShort": "Dĺžka"
     },
     "photos": {
       "title": "Fotky",
@@ -418,7 +421,45 @@
       "lookingFor": "Čo hľadám"
     },
     "incognitoViewsHint": "V inkognite nezanechávaš stopu v návštevách profilov.",
-    "premiumBadge": "Prémium"
+    "premiumBadge": "Prémium",
+    "tabs": {
+      "label": "Sekcie profilu",
+      "upravit": "Upraviť profil",
+      "nastavenia": "Nastavenia a súkromie"
+    },
+    "header": {
+      "verified": "Overený",
+      "preview": "Náhľad profilu",
+      "badgesLabel": "Stav profilu",
+      "verificationPending": "Overenie čaká",
+      "verify": "Overiť profil",
+      "premiumActive": "Prémium aktívne",
+      "premiumActivate": "Aktivovať Prémium",
+      "statusSet": "Práve teraz",
+      "premiumTitle": "Prémium",
+      "premiumSoon": "Predplatné Prémia v aplikácii zatiaľ nie je dostupné.",
+      "previewTitle": "Náhľad profilu",
+      "previewHint": "Takto ťa vidia ostatní v Okolí.",
+      "previewUnsaved": "Máš neuložené zmeny – náhľad ukazuje poslednú uloženú verziu."
+    },
+    "saveBar": {
+      "unsaved": "Máš neuložené zmeny",
+      "invalid": "Skontroluj označené polia.",
+      "saved": "Zmeny uložené",
+      "discard": "Zahodiť",
+      "save": "Uložiť zmeny",
+      "saving": "Ukladám…"
+    },
+    "groups": {
+      "privacy": "Súkromie",
+      "appearance": "Vzhľad a upozornenia",
+      "account": "Účet a dáta",
+      "danger": "Nebezpečná zóna",
+      "dangerHint": "Zmaže natrvalo profil, fotky, správy aj predplatné. Nedá sa vrátiť."
+    },
+    "hideDistanceHint": "Ostatní neuvidia, ako ďaleko si.",
+    "hideOnlineHint": "Nikto neuvidí zelenú bodku, keď si online.",
+    "settingsFailed": "Nastavenie sa nepodarilo uložiť. Skús to znova."
   },
   "albums": {
     "title": "Súkromné albumy",
@@ -499,18 +540,17 @@
     "newLikeTitle": "Yorky",
     "newLikeBody": "Niekto ťa lajkol.",
     "iosHint": "Na iPhone fungujú upozornenia iba po pridaní Yorky na plochu (Zdieľať → Pridať na plochu).",
-    "enable": "Zapnúť upozornenia",
     "enabled": "Upozornenia sú zapnuté na tomto zariadení.",
     "error": "Upozornenia sa nepodarilo zapnúť.",
     "hint": "Dáme ti vedieť o novej správe, lajku, matchi a žmurknutí. V upozornení nikdy nie je meno ani text správy.",
-    "disable": "Vypnúť upozornenia",
     "denied": "Upozornenia máš zablokované v nastaveniach prehliadača. Povoľ ich tam pre Yorky a skús znova.",
     "newTapTitle": "Yorky",
     "newTapBody": "Niekto na teba žmurkol.",
     "verificationTitle": "Yorky",
     "verificationBody": "Tvoja žiadosť o overenie bola posúdená.",
     "premiumTitle": "Yorky",
-    "premiumBody": "Tvoje Prémium je aktívne."
+    "premiumBody": "Tvoje Prémium je aktívne.",
+    "switchLabel": "Upozornenia na tomto zariadení"
   },
   "onboarding": {
     "title": "Vytvor si profil",
