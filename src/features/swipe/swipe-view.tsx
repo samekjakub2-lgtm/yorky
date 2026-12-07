@@ -15,7 +15,7 @@ import { useStartConversation } from '@/features/chat/api';
 import { countActiveFilters } from '@/features/discovery/filters';
 import { useDiscoveryFilters } from '@/features/discovery/filters-context';
 import { FiltersSheet } from '@/features/discovery/filters-sheet';
-import { LocationPrompt, useLocationGate } from '@/features/discovery/location-gate';
+import { LoadFailed, LocationPrompt, useLocationGate } from '@/features/discovery/location-gate';
 import { likesKeys } from '@/features/likes/api';
 import { usePremium } from '@/features/premium/use-premium';
 import { useMyPhotos } from '@/features/profile/api';
@@ -245,13 +245,10 @@ export function SwipeView() {
           </div>
         ) : cards.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 rounded-3xl bg-white/5">
-            {deck.error ? (
-              <>
-                <p className="text-muted">{tCommon('errors.generic')}</p>
-                <Button variant="secondary" className="max-w-xs" onClick={deck.retry}>
-                  {tCommon('retry')}
-                </Button>
-              </>
+            {location.failed ? (
+              <LoadFailed message={tDiscovery('location.failed')} onRetry={location.retry} />
+            ) : deck.error ? (
+              <LoadFailed message={tCommon('errors.generic')} onRetry={deck.retry} />
             ) : (
               <p className="text-muted">{tCommon('loading')}</p>
             )}

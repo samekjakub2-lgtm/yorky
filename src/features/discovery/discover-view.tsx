@@ -12,7 +12,7 @@ import { useNearbyProfiles } from '@/features/discovery/api';
 import { countActiveFilters, EMPTY_FILTERS } from '@/features/discovery/filters';
 import { useDiscoveryFilters } from '@/features/discovery/filters-context';
 import { FiltersSheet } from '@/features/discovery/filters-sheet';
-import { LocationPrompt, useLocationGate } from '@/features/discovery/location-gate';
+import { LoadFailed, LocationPrompt, useLocationGate } from '@/features/discovery/location-gate';
 import { ProfileTile } from '@/features/discovery/profile-tile';
 import { parseRole } from '@/features/profile/attributes';
 import { useSignedPhotoUrls } from '@/features/profile/api';
@@ -21,6 +21,7 @@ import { useStatusLabel } from '@/features/status/status-label';
 
 export function DiscoverView() {
   const t = useTranslations('discovery');
+  const tCommon = useTranslations('common');
   const statusLabel = useStatusLabel();
   const location = useLocationGate();
   // Filtre zdieľané s Kartami, iba v pamäti (nie v URL ani localStorage).
@@ -49,7 +50,7 @@ export function DiscoverView() {
     <>
       <PageHeader title={t('title')}>
         <div className="flex items-center gap-2">
-          {nearby.isPending ? null : (
+          {nearby.isPending || nearby.isError ? null : (
             <span className="bg-accent-soft text-accent rounded-full px-3 py-1 text-xs font-bold">
               {activeFilters > 0
                 ? t('results', { count: people.length })
@@ -90,7 +91,11 @@ export function DiscoverView() {
           setFiltersOpen(false);
         }}
       />
-      {nearby.isPending ? (
+      {location.failed ? (
+        <LoadFailed message={t('location.failed')} onRetry={location.retry} />
+      ) : nearby.isError ? (
+        <LoadFailed message={tCommon('errors.generic')} onRetry={() => void nearby.refetch()} />
+      ) : nearby.isPending ? (
         <p className="text-muted">{t('loading')}</p>
       ) : (
         <>
