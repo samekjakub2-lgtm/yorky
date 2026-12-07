@@ -1029,9 +1029,11 @@ export type Database = {
         };
         Returns: {
           age: number;
+          bio_preview: string;
           display_name: string;
           distance_bucket_km: number;
           id: string;
+          is_new: boolean;
           is_online: boolean;
           is_verified: boolean;
           looking_for: string[];
@@ -1229,9 +1231,11 @@ export type Database = {
         };
         Returns: {
           age: number;
+          bio_preview: string;
           display_name: string;
           distance_bucket_km: number;
           id: string;
+          is_new: boolean;
           is_online: boolean;
           is_verified: boolean;
           looking_for: string[];

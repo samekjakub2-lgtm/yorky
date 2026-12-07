@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
-import { Button } from '@/components/button';
+import { Switch } from '@/components/switch';
 import { deletePushSubscription, savePushSubscription } from '@/features/push/actions';
 import { VAPID_PUBLIC_KEY } from '@/features/push/vapid';
 import {
@@ -83,18 +83,19 @@ export function PushToggle() {
   if (state === 'denied') return <p className="text-muted py-3 text-sm">{t('denied')}</p>;
 
   return (
-    <div className="flex flex-col gap-2 py-3">
-      <p className="text-muted text-sm">{state === 'on' ? t('enabled') : t('hint')}</p>
-      {state === 'on' ? (
-        <Button variant="secondary" onClick={() => void disable()}>
-          {t('disable')}
-        </Button>
-      ) : (
-        <Button variant="secondary" disabled={state === 'busy'} onClick={() => void enable()}>
-          {t('enable')}
-        </Button>
-      )}
-      {error ? <p className="text-sm text-red-600">{t('error')}</p> : null}
+    <div className="flex flex-col">
+      <Switch
+        label={t('switchLabel')}
+        description={state === 'on' ? t('enabled') : t('hint')}
+        checked={state === 'on'}
+        disabled={state === 'busy'}
+        onChange={(on) => void (on ? enable() : disable())}
+      />
+      {error ? (
+        <p role="alert" className="text-sm text-red-600">
+          {t('error')}
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -25,7 +25,7 @@ export function PremiumCard() {
   return (
     <section
       aria-labelledby="premium-card-title"
-      className="bg-surface -mt-4 flex flex-col gap-2 rounded-2xl px-4 py-3">
+      className="bg-surface flex flex-col gap-2 rounded-2xl px-4 py-3">
       <div className="flex min-h-8 items-center gap-3">
         <Crown
           aria-hidden

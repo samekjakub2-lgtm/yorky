@@ -1,0 +1,174 @@
+'use client';
+
+import { Crown, Eye, MessageCircleMore, Plus, ShieldCheck } from 'lucide-react';
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { type ReactNode, useState } from 'react';
+
+import { BottomSheet } from '@/components/bottom-sheet';
+import { seededGradientClass } from '@/components/gradient-seed';
+import { Photo } from '@/components/photo';
+import { VerifiedBadge } from '@/components/verified-badge';
+import { PublicProfileView } from '@/features/discovery/public-profile-view';
+import { PremiumCard } from '@/features/premium/premium-card';
+import { usePremium } from '@/features/premium/use-premium';
+import { useMyPhotos, useSignedPhotoUrls } from '@/features/profile/api';
+import { ageOn } from '@/features/profile/schemas';
+import { useMyStatus } from '@/features/status/api';
+import { useStatusLabel } from '@/features/status/status-label';
+import { StatusSheet } from '@/features/status/status-sheet';
+import { useVerificationStatus } from '@/features/verification/api';
+
+const pillClass = (active: boolean) =>
+  `flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-bold whitespace-nowrap ${
+    active ? 'bg-accent-soft text-accent' : 'bg-surface text-foreground'
+  }`;
+
+function Pill({
+  active,
+  icon,
+  children,
+  href,
+  onClick,
+}: {
+  active: boolean;
+  icon: ReactNode;
+  children: ReactNode;
+  href?: string;
+  onClick?: () => void;
+}) {
+  return href ? (
+    <Link href={href} className={pillClass(active)}>
+      {icon}
+      {children}
+    </Link>
+  ) : (
+    <button type="button" onClick={onClick} className={pillClass(active)}>
+      {icon}
+      {children}
+    </button>
+  );
+}
+
+/**
+ * Hlavička Profilu: hlavná fotka, meno, vek, riadok odznakov (Overený, Prémium, Práve teraz)
+ * a „Náhľad profilu“ – presne to, čo server (get_profile) ukáže ostatným v Okolí.
+ */
+export function ProfileHeader({
+  profile,
+  hasUnsavedChanges,
+}: {
+  profile: { id: string; display_name: string; birth_date: string };
+  hasUnsavedChanges: boolean;
+}) {
+  const t = useTranslations('profile.header');
+  const tCommon = useTranslations('common');
+  const label = useStatusLabel();
+  const photos = useMyPhotos();
+  const mainPath = photos.data?.[0]?.storage_path;
+  const urls = useSignedPhotoUrls(mainPath ? [mainPath] : []);
+  const photoUrl = mainPath ? urls.data?.get(mainPath) : undefined;
+  const verification = useVerificationStatus();
+  const premium = usePremium();
+  const status = useMyStatus();
+  const statusText = status ? label(status.preset, status.text) : null;
+  const [sheet, setSheet] = useState<'status' | 'premium' | 'preview' | null>(null);
+
+  const isVerified = verification.data?.isVerified === true;
+  const verificationPending = verification.data?.request?.status === 'pending';
+  const isPremium = premium.data === true;
+
+  return (
+    <header className="mb-5 flex flex-col gap-4">
+      <div className="flex items-center gap-4">
+        <span
+          className={`${seededGradientClass(profile.id)} relative flex size-[4.5rem] shrink-0 items-center justify-center overflow-hidden rounded-full text-2xl font-bold text-white ring-2 ring-[var(--accent-2)] ring-offset-2 ring-offset-[var(--background)]`}>
+          {photoUrl ? (
+            <Photo src={photoUrl} alt="" />
+          ) : (
+            <span aria-hidden>{profile.display_name.trim().charAt(0).toUpperCase()}</span>
+          )}
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <h1 className="flex items-center gap-1 text-2xl leading-tight font-extrabold tracking-tight">
+            <span className="truncate">
+              {tCommon('nameAge', { name: profile.display_name, age: ageOn(profile.birth_date) })}
+            </span>
+            {isVerified ? <VerifiedBadge label={t('verified')} /> : null}
+          </h1>
+          <button
+            type="button"
+            onClick={() => setSheet('preview')}
+            className="text-accent flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold">
+            <Eye aria-hidden className="size-4" />
+            {t('preview')}
+          </button>
+        </div>
+      </div>
+
+      <ul
+        aria-label={t('badgesLabel')}
+        className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
+        <li>
+          <Pill
+            active={isVerified}
+            href="/profile/overenie"
+            icon={<ShieldCheck aria-hidden className="size-4" />}>
+            {isVerified
+              ? t('verified')
+              : verificationPending
+                ? t('verificationPending')
+                : t('verify')}
+          </Pill>
+        </li>
+        <li>
+          <Pill
+            active={isPremium}
+            onClick={() => setSheet('premium')}
+            icon={<Crown aria-hidden className="size-4" />}>
+            {isPremium ? t('premiumActive') : t('premiumActivate')}
+          </Pill>
+        </li>
+        <li className="min-w-0">
+          <Pill
+            active={!!statusText}
+            onClick={() => setSheet('status')}
+            icon={
+              statusText ? (
+                <MessageCircleMore aria-hidden className="size-4 shrink-0" />
+              ) : (
+                <Plus aria-hidden className="size-4 shrink-0" />
+              )
+            }>
+            <span className="max-w-[12rem] truncate">{statusText ?? t('statusSet')}</span>
+          </Pill>
+        </li>
+      </ul>
+
+      <StatusSheet open={sheet === 'status'} onClose={() => setSheet(null)} />
+      <BottomSheet
+        open={sheet === 'premium'}
+        title={t('premiumTitle')}
+        closeLabel={tCommon('close')}
+        onClose={() => setSheet(null)}>
+        <div className="flex flex-col gap-3 pb-[env(safe-area-inset-bottom)]">
+          <PremiumCard />
+          {isPremium ? null : <p className="text-muted text-sm">{t('premiumSoon')}</p>}
+        </div>
+      </BottomSheet>
+      <BottomSheet
+        open={sheet === 'preview'}
+        title={t('previewTitle')}
+        closeLabel={tCommon('close')}
+        onClose={() => setSheet(null)}>
+        <div className="flex flex-col gap-3 pb-[env(safe-area-inset-bottom)]">
+          <p className="text-muted text-sm">
+            {hasUnsavedChanges ? t('previewUnsaved') : t('previewHint')}
+          </p>
+          {/* Mount iba pri otvorení – načíta čerstvé dáta z get_profile. */}
+          {sheet === 'preview' ? <PublicProfileView userId={profile.id} embedded /> : null}
+        </div>
+      </BottomSheet>
+    </header>
+  );
+}

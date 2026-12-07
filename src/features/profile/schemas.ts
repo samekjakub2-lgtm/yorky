@@ -52,3 +52,14 @@ export const ProfileDetailsSchema = z.object({
 
 /** Cesta fotky v bucketi: "<user_id>/<uuid>.jpg". */
 export const PhotoPathSchema = z.string().regex(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.jpg$/);
+
+/** Vek k dátumu `today` (UTC) z dátumu narodenia YYYY-MM-DD – iba na zobrazenie vlastného veku. */
+export function ageOn(birthDate: string, today: Date = new Date()): number {
+  const [year, month, day] = birthDate.split('-').map(Number);
+  let age = today.getUTCFullYear() - year;
+  const beforeBirthday =
+    today.getUTCMonth() + 1 < month ||
+    (today.getUTCMonth() + 1 === month && today.getUTCDate() < day);
+  if (beforeBirthday) age -= 1;
+  return age;
+}
