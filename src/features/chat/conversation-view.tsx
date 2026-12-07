@@ -300,6 +300,9 @@ export function ConversationView({ conversationId }: { conversationId: string })
           {draft.trim() ? (
             <button
               type="submit"
+              // Na mobile by ťuknutie najprv zobralo fokus poľu: klávesnica sa zavrie, spodná lišta sa
+              // vráti, tlačidlo poskočí a klik ho minie. Bez presunu fokusu sa odošle hneď a klávesnica ostane.
+              onMouseDown={(event) => event.preventDefault()}
               disabled={send.isPending || !conversation.data}
               aria-busy={send.isPending}
               className="bg-brand text-on-brand min-h-11 rounded-2xl px-4 text-sm font-semibold disabled:opacity-50">
