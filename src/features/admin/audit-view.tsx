@@ -16,6 +16,7 @@ const KNOWN_ACTIONS = [
   'user_wipe',
   'user_view',
   'user_search',
+  'user_list',
   'premium_grant',
   'premium_revoke',
   'status_clear',

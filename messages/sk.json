@@ -1087,7 +1087,24 @@
       "results": "{count, plural, one {# výsledok} few {# výsledky} other {# výsledkov}}",
       "premium": "Prémium",
       "banned": "Zabanovaný",
-      "open": "Detail"
+      "open": "Detail",
+      "listTitle": "Všetky účty",
+      "filtersLabel": "Filter účtov",
+      "filters": {
+        "all": "Všetci",
+        "premium": "Prémium",
+        "banned": "Zabanovaní",
+        "verified": "Overení",
+        "no_profile": "Bez profilu"
+      },
+      "listHint": "Najnovšie registrácie hore, 50 na stranu. E-maily sú maskované, celý e-mail je v detaile (iba admin). Každá zobrazená strana sa zapíše do audit logu.",
+      "listEmpty": "V tomto filtri nie je žiadny účet.",
+      "colName": "Meno",
+      "colEmail": "E-mail",
+      "colState": "Stav",
+      "colCreated": "Registrácia",
+      "verified": "Overený",
+      "noProfile": "Bez profilu"
     },
     "audit": {
       "title": "Audit log",
@@ -1110,6 +1127,7 @@
         "user_wipe": "Zabanoval a zmazal dáta",
         "user_view": "Pozrel profil",
         "user_search": "Hľadal používateľov",
+        "user_list": "Prezeral zoznam používateľov",
         "premium_grant": "Udelil prémium",
         "premium_revoke": "Odobral prémium",
         "status_clear": "Zmazal status",

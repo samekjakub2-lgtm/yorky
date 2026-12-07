@@ -51,3 +51,8 @@ export function parsePage(value: string | string[] | undefined): number {
   const n = Number(Array.isArray(value) ? value[0] : value);
   return Number.isInteger(n) && n >= 1 && n <= 1000 ? n : 1;
 }
+
+/** Filtre zoznamu používateľov (?filter=…), rovnaké hodnoty overuje admin_list_users. */
+export const USER_FILTERS = ['all', 'premium', 'banned', 'verified', 'no_profile'] as const;
+export type UserFilter = (typeof USER_FILTERS)[number];
+export const UserFilterSchema = z.enum(USER_FILTERS);

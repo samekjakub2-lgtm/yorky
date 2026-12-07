@@ -1,16 +1,14 @@
-import { getTranslations } from 'next-intl/server';
-
 import { requireStaffPage } from '@/features/admin/guard';
-import { AdminHeading } from '@/features/admin/ui';
-import { UserSearch } from '@/features/admin/user-search';
+import { parsePage, UserFilterSchema } from '@/features/admin/schemas';
+import { UsersView } from '@/features/admin/users-view';
 
-export default async function AdminUsersPage() {
+export default async function AdminUsersPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await requireStaffPage();
-  const t = await getTranslations('admin.users');
-  return (
-    <>
-      <AdminHeading title={t('title')} />
-      <UserSearch />
-    </>
-  );
+  const params = await searchParams;
+  const filter = UserFilterSchema.catch('all').parse(params.filter);
+  return <UsersView filter={filter} page={parsePage(params.page)} />;
 }
