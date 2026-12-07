@@ -1013,6 +1013,19 @@ export type Database = {
           user_id: string;
         }[];
       };
+      admin_report_story: {
+        Args: { p_report_id: string };
+        Returns: {
+          caption: string;
+          created_at: string;
+          display_name: string;
+          expires_at: string;
+          id: string;
+          photo_path: string;
+          user_id: string;
+          view_count: number;
+        }[];
+      };
       admin_reject_verification: {
         Args: { p_code: string; p_reason?: string; p_request_id: string };
         Returns: string;

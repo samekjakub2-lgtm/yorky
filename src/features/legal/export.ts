@@ -113,6 +113,7 @@ export async function buildMyDataExport(): Promise<DataExportResult> {
       albumAccessReceived,
       verificationRequests,
       premiumDetails,
+      stories,
     ] = await Promise.all([
       supabase.from('profiles').select('*').maybeSingle(),
       supabase.from('profile_photos').select('storage_path, position, created_at'),
@@ -145,6 +146,7 @@ export async function buildMyDataExport(): Promise<DataExportResult> {
         .select('gesture_code, status, created_at, reviewed_at, rejection_code, rejection_reason')
         .order('created_at', { ascending: true }),
       supabase.rpc('my_premium_details'),
+      supabase.rpc('my_stories'),
     ]);
     if (profile.error || entitlement.error) throw new Error('export_profile_failed');
 
@@ -178,6 +180,7 @@ export async function buildMyDataExport(): Promise<DataExportResult> {
       albumAccessReceived: must(albumAccessReceived, 'album_access'),
       verificationRequests: must(verificationRequests, 'verification_requests'),
       premiumGrant: manualGrant(must(premiumDetails, 'premium_details')),
+      stories: must(stories, 'stories'),
     });
 
     const entries: ZipEntry[] = [];

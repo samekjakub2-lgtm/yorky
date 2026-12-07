@@ -3,7 +3,7 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 
 import { DATE_TIME } from '@/features/admin/format';
 import { ModerationAction } from '@/features/admin/moderation-action';
-import { getReport } from '@/features/admin/queries';
+import { getReport, getReportStory } from '@/features/admin/queries';
 import type { StaffRole } from '@/features/admin/roles';
 import { AdminHeading, Badge, Card, Field } from '@/features/admin/ui';
 import { UserPanel } from '@/features/admin/user-panel';
@@ -14,6 +14,7 @@ export async function ReportDetailView({ reportId, role }: { reportId: string; r
   const format = await getFormatter();
   // Otvorenie prepne nahlásenie na „rieši sa“ a zapíše sa do audit logu (DB).
   const report = await getReport(reportId);
+  const story = await getReportStory(reportId);
   const when = (value: string) => format.dateTime(new Date(value), DATE_TIME);
   const isOpen = report.status === 'open' || report.status === 'in_review';
   const underage = report.reason === 'underage';
@@ -74,6 +75,31 @@ export async function ReportDetailView({ reportId, role }: { reportId: string; r
           </Card>
         ) : null}
       </div>
+
+      {story ? (
+        <Card className="mb-4 flex flex-col gap-3 sm:flex-row">
+          {story.url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={story.url}
+              alt={t('report.storyAlt')}
+              referrerPolicy="no-referrer"
+              className="aspect-[9/16] w-40 shrink-0 rounded-2xl bg-black object-contain"
+            />
+          ) : null}
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <h2 className="text-lg font-bold">{t('report.storyTitle')}</h2>
+            <dl className="flex flex-col gap-2">
+              <Field label={t('report.storyCaption')}>
+                {story.caption ?? t('report.storyNoCaption')}
+              </Field>
+              <Field label={t('report.storyExpires')}>{when(story.expiresAt)}</Field>
+              <Field label={t('report.storyViews')}>{story.viewCount}</Field>
+            </dl>
+            <ModerationAction kind="deleteStory" target={{ storyId: story.id, reportId }} />
+          </div>
+        </Card>
+      ) : null}
 
       <h2 className="mb-3 text-xl font-bold">{t('report.reportedUser')}</h2>
       <UserPanel userId={report.reported_id} reportId={reportId} role={role} />

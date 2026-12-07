@@ -460,6 +460,37 @@ $$;
 revoke all on function public.admin_get_story(uuid) from public, anon;
 grant execute on function public.admin_get_story(uuid) to authenticated;
 
+-- Príbeh, na ktorý odkazuje nahlásenie (0 riadkov, ak odkaz chýba alebo príbeh už zmizol).
+create or replace function public.admin_report_story(p_report_id uuid)
+returns table (
+  id uuid,
+  user_id uuid,
+  display_name text,
+  photo_path text,
+  caption text,
+  created_at timestamptz,
+  expires_at timestamptz,
+  view_count integer
+)
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  story uuid;
+begin
+  perform private.require_staff('moderator');
+  select r.story_id into story from public.reports r where r.id = p_report_id;
+  if story is null then
+    return;
+  end if;
+  return query select * from public.admin_get_story(story);
+end;
+$$;
+revoke all on function public.admin_report_story(uuid) from public, anon;
+grant execute on function public.admin_report_story(uuid) to authenticated;
+
 create or replace function public.admin_delete_story(p_story_id uuid, p_reason text)
 returns void
 language plpgsql

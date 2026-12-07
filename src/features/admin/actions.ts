@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { requireStaffAction } from '@/features/admin/guard';
 import {
   DeletePhotoSchema,
+  DeleteStorySchema,
   GrantPremiumSchema,
   ReportDecisionSchema,
   SearchQuerySchema,
@@ -78,6 +79,25 @@ export async function deletePhoto(input: unknown): Promise<ActionResult> {
     ? await admin.storage.from('profile-photos').remove([path])
     : { error: null };
   if (storageError) logFailure('delete_photo_file', storageError.name);
+  revalidateAdmin();
+  return ok(undefined);
+}
+
+/** Zmaže príbeh (audit v DB); súbor zmaže fronta mazania (trigger), tu iba hneď navyše. */
+export async function deleteStory(input: unknown): Promise<ActionResult> {
+  const parsed = DeleteStorySchema.safeParse(input);
+  if (!parsed.success) return fail('invalid_input');
+  if (!(await requireStaffAction('moderator'))) return fail('not_allowed');
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('admin_delete_story', {
+    p_story_id: parsed.data.storyId,
+    p_reason: parsed.data.reason,
+  });
+  if (error) {
+    logFailure('delete_story', error.code);
+    return fail(fromDbError(error));
+  }
   revalidateAdmin();
   return ok(undefined);
 }

@@ -11,6 +11,7 @@ import {
   clearStatus,
   decideReport,
   deletePhoto,
+  deleteStory,
   revokePremium,
   revokeVerification,
   unbanUser,
@@ -21,6 +22,7 @@ export type ModerationKind =
   | 'dismiss'
   | 'resolve'
   | 'deletePhoto'
+  | 'deleteStory'
   | 'clearStatus'
   | 'ban'
   | 'wipe'
@@ -28,12 +30,13 @@ export type ModerationKind =
   | 'revokePremium'
   | 'revokeVerification';
 
-type Target = { userId?: string; reportId?: string; photoId?: string };
+type Target = { userId?: string; reportId?: string; photoId?: string; storyId?: string };
 
 const LABELS = {
   dismiss: { label: 'dismiss', hint: 'dismissHint', variant: 'secondary' },
   resolve: { label: 'resolve', hint: 'resolveHint', variant: 'secondary' },
   deletePhoto: { label: 'deletePhoto', hint: 'deletePhotoHint', variant: 'secondary' },
+  deleteStory: { label: 'deleteStory', hint: 'deleteStoryHint', variant: 'secondary' },
   clearStatus: { label: 'clearStatus', hint: 'clearStatusHint', variant: 'secondary' },
   ban: { label: 'ban', hint: 'banHint', variant: 'danger' },
   wipe: { label: 'wipe', hint: 'wipeHint', variant: 'danger' },
@@ -50,7 +53,7 @@ type Outcome =
   { ok: true; message: 'done' | 'wipeDone' | 'wipeFailed' } | { ok: false; error: ActionError };
 
 async function run(kind: ModerationKind, target: Target, reason: string): Promise<Outcome> {
-  const { userId, reportId, photoId } = target;
+  const { userId, reportId, photoId, storyId } = target;
   switch (kind) {
     case 'dismiss':
     case 'resolve': {
@@ -63,6 +66,10 @@ async function run(kind: ModerationKind, target: Target, reason: string): Promis
     }
     case 'deletePhoto': {
       const r = await deletePhoto({ photoId, reportId, reason });
+      return r.ok ? { ok: true, message: 'done' } : r;
+    }
+    case 'deleteStory': {
+      const r = await deleteStory({ storyId, reason });
       return r.ok ? { ok: true, message: 'done' } : r;
     }
     case 'clearStatus': {

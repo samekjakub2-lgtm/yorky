@@ -29,6 +29,8 @@ const ReportSchema = z.object({
     'other',
   ]),
   details: z.string().trim().max(1000).optional(),
+  /** Nahlásenie konkrétneho príbehu (server overí, že patrí nahlásenému). */
+  storyId: z.uuid().optional(),
 });
 
 export async function reportUser(input: unknown): Promise<ActionResult> {
@@ -43,6 +45,7 @@ export async function reportUser(input: unknown): Promise<ActionResult> {
     reported_id: parsed.data.reportedId,
     reason: parsed.data.reason,
     details: parsed.data.details ?? null,
+    story_id: parsed.data.storyId ?? null,
   });
   return error ? fail(fromDbError(error)) : ok(undefined);
 }

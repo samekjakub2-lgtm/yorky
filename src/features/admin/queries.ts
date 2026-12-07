@@ -79,6 +79,35 @@ export async function listUserPhotos(userId: string): Promise<AdminPhoto[]> {
   }));
 }
 
+export type AdminStory = {
+  id: string;
+  caption: string | null;
+  expiresAt: string;
+  viewCount: number;
+  url: string | null;
+};
+
+/** Príbeh z nahlásenia (ak ešte existuje) s podpísanou URL na 60 s – až po admin RPC. */
+export async function getReportStory(reportId: string): Promise<AdminStory | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('admin_report_story', { p_report_id: reportId });
+  if (error) fail('report_story', error.code);
+  const story = data[0];
+  if (!story) return null;
+  const admin = tryCreateAdminClient();
+  const { data: signed, error: signError } = admin
+    ? await admin.storage.from('stories').createSignedUrl(story.photo_path, 60)
+    : { data: null, error: null };
+  if (signError) console.error('admin_sign_story_failed', signError.name);
+  return {
+    id: story.id,
+    caption: story.caption,
+    expiresAt: story.expires_at,
+    viewCount: story.view_count,
+    url: signed?.signedUrl ?? null,
+  };
+}
+
 export async function listAudit(page: number) {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc('admin_list_audit', {

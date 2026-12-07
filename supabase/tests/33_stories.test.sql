@@ -3,7 +3,7 @@
 -- mark_story_viewed (inkognito sa nezapočíta), my_stories (iba počet), expirácia a fronta mazania,
 -- nahlásenie s odkazom na príbeh, admin RPC s auditom, kaskáda pri zmazaní účtu.
 begin;
-select plan(58);
+select plan(59);
 
 -- A = ja (Bratislava). B (~300 m), C (A ho zablokoval), D (zablokoval A), E (inkognito, prémium),
 -- F (zabanovaný), G (Praha, > 100 km), H (skrytá vzdialenosť, ~5 km), M = moderátor.
@@ -232,9 +232,16 @@ select throws_ok(
 -- Admin ------------------------------------------------------------------------------------------
 select throws_ok($$ select * from public.admin_get_story('10000000-0000-0000-0000-0000000000b2') $$,
   '42501', null, 'bežný používateľ nevolá admin_get_story');
+reset role;
+select set_config('test.report_id', (select id::text from public.reports where story_id is not null), true);
+set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000ad","aal":"aal2"}', true);
 select is((select caption from public.admin_get_story('10000000-0000-0000-0000-0000000000b2')), 'ahoj',
   'moderátor vidí nahlásený príbeh');
+select is(
+  (select s.id from public.admin_report_story(
+     current_setting('test.report_id')::uuid) s),
+  '10000000-0000-0000-0000-0000000000b2'::uuid, 'príbeh sa dá otvoriť z nahlásenia');
 select throws_ok($$ select public.admin_delete_story('10000000-0000-0000-0000-0000000000b2', ' ') $$,
   '22023', null, 'zmazanie bez dôvodu neprejde');
 select lives_ok($$ select public.admin_delete_story('10000000-0000-0000-0000-0000000000b2', 'nevhodný obsah') $$,
@@ -244,7 +251,7 @@ reset role;
 select is(
   (select array_agg(action order by id) from private.admin_audit_logs
     where admin_id = '00000000-0000-0000-0000-0000000000ad'),
-  array['story_view', 'story_delete'], 'zobrazenie aj zmazanie sú v audite');
+  array['story_view', 'story_view', 'story_delete'], 'zobrazenia aj zmazanie sú v audite');
 select is((select story_id from public.reports where reported_id = '00000000-0000-0000-0000-00000000000b'),
   null::uuid, 'nahlásenie ostane, odkaz na zmazaný príbeh je null');
 

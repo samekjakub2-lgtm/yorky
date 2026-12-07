@@ -1,6 +1,6 @@
 'use client';
 
-import { Crown, Eye, MessageCircleMore, Plus, ShieldCheck } from 'lucide-react';
+import { Crown, Eye, ImagePlus, MessageCircleMore, Plus, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
@@ -17,6 +17,10 @@ import { ageOn } from '@/features/profile/schemas';
 import { useMyStatus } from '@/features/status/api';
 import { useStatusLabel } from '@/features/status/status-label';
 import { StatusSheet } from '@/features/status/status-sheet';
+import { useMyStories } from '@/features/stories/api';
+import type { StoryAuthor } from '@/features/stories/group';
+import { StoryComposer } from '@/features/stories/story-composer';
+import { StoryViewer } from '@/features/stories/story-viewer';
 import { useVerificationStatus } from '@/features/verification/api';
 
 const pillClass = (active: boolean) =>
@@ -72,7 +76,34 @@ export function ProfileHeader({
   const premium = usePremium();
   const status = useMyStatus();
   const statusText = status ? label(status.preset, status.text) : null;
-  const [sheet, setSheet] = useState<'status' | 'premium' | 'preview' | null>(null);
+  const [sheet, setSheet] = useState<
+    'status' | 'premium' | 'preview' | 'story' | 'composer' | null
+  >(null);
+  const tStories = useTranslations('stories');
+  const myStories = useMyStories();
+  const stories = myStories.data ?? [];
+  const totalViews = stories.reduce((sum, s) => sum + s.view_count, 0);
+  const myAuthor: StoryAuthor[] =
+    stories.length > 0
+      ? [
+          {
+            userId: profile.id,
+            displayName: profile.display_name,
+            age: null,
+            avatarPath: mainPath ?? null,
+            isVerified: false,
+            distanceBucketKm: null,
+            isMine: true,
+            allSeen: true,
+            stories: stories.map((s) => ({
+              id: s.id,
+              photoPath: s.photo_path,
+              caption: s.caption,
+              seen: true,
+            })),
+          },
+        ]
+      : [];
 
   const isVerified = verification.data?.isVerified === true;
   const verificationPending = verification.data?.request?.status === 'pending';
@@ -129,6 +160,19 @@ export function ProfileHeader({
             {isPremium ? t('premiumActive') : t('premiumActivate')}
           </Pill>
         </li>
+        <li>
+          <Pill
+            active={stories.length > 0}
+            onClick={() => setSheet(stories.length > 0 ? 'story' : 'composer')}
+            icon={<ImagePlus aria-hidden className="size-4" />}>
+            {stories.length > 0
+              ? tStories('badge', {
+                  count: stories.length,
+                  views: tStories('views', { count: totalViews }),
+                })
+              : tStories('add')}
+          </Pill>
+        </li>
         <li className="min-w-0">
           <Pill
             active={!!statusText}
@@ -146,6 +190,17 @@ export function ProfileHeader({
       </ul>
 
       <StatusSheet open={sheet === 'status'} onClose={() => setSheet(null)} />
+      <StoryComposer
+        open={sheet === 'composer'}
+        userId={profile.id}
+        onClose={() => setSheet(null)}
+      />
+      <StoryViewer
+        authors={myAuthor}
+        start={sheet === 'story' && myAuthor.length > 0 ? { author: 0, story: 0 } : null}
+        photoUrlOf={(path) => (path && path === mainPath ? photoUrl : undefined)}
+        onClose={() => setSheet(null)}
+      />
       <BottomSheet
         open={sheet === 'premium'}
         title={t('premiumTitle')}
