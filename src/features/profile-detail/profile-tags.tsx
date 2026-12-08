@@ -5,7 +5,12 @@ import { useTranslations } from 'next-intl';
 
 import type { PublicProfile } from '@/features/profile/api';
 import { useAttributeLabels } from '@/features/profile/attribute-labels';
-import { parseLookingFor, parseOrientation, parseRole } from '@/features/profile/attributes';
+import {
+  type LookingFor,
+  parseLookingFor,
+  parseOrientation,
+  parseRole,
+} from '@/features/profile/attributes';
 import { sharedLookingFor } from '@/features/profile-detail/shared-tags';
 
 /**
@@ -24,7 +29,9 @@ export function ProfileTags({
   const role = parseRole(person.role);
   const orientation = parseOrientation(person.orientation);
   const lookingFor = parseLookingFor(person.looking_for);
-  const shared = myLookingFor ? sharedLookingFor(myLookingFor, person.looking_for) : new Set();
+  const shared = myLookingFor
+    ? sharedLookingFor(myLookingFor, person.looking_for)
+    : new Set<LookingFor>();
   const basics = [
     ...(role ? [labels.role(role)] : []),
     ...(orientation ? [labels.orientation(orientation)] : []),
