@@ -16,19 +16,28 @@ export function isCameraSupported(): boolean {
   return typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
 }
 
-/** Spustí kameru a pripojí ju k <video>. Pri zamietnutí/nedostupnosti hodí výnimku. */
+/**
+ * Spustí kameru a pripojí ju k <video>. Pri zamietnutí/nedostupnosti hodí výnimku.
+ *
+ * `wide`: celé zorné pole snímača (pomer 4:3 ako natívny režim väčšiny kamier). Požiadavka na iný
+ * pomer (napr. na výšku) núti telefón orezať snímač – najmä predná kamera potom pôsobí priblížene.
+ */
 export async function startCamera(
   video: HTMLVideoElement,
   facing: CameraFacing = 'user',
+  options: { wide?: boolean } = {},
 ): Promise<MediaStream> {
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: false,
-    video: {
-      facingMode: facing,
-      width: { ideal: 1280 },
-      height: { ideal: 1600 },
-    },
+    video: options.wide
+      ? { facingMode: facing, width: { ideal: 1920 }, aspectRatio: { ideal: 4 / 3 } }
+      : {
+          facingMode: facing,
+          width: { ideal: 1280 },
+          height: { ideal: 1600 },
+        },
   });
+  if (options.wide) await resetZoom(stream);
   video.srcObject = stream;
   video.muted = true;
   video.playsInline = true;
@@ -39,6 +48,19 @@ export async function startCamera(
     throw error;
   }
   return stream;
+}
+
+/** Niektoré Androidy štartujú s digitálnym zoomom > 1 – nastav najmenší, ak ho kamera podporuje. */
+async function resetZoom(stream: MediaStream) {
+  const [track] = stream.getVideoTracks();
+  if (!track || typeof track.getCapabilities !== 'function') return;
+  const zoom = (track.getCapabilities() as { zoom?: { min?: number } }).zoom;
+  if (typeof zoom?.min !== 'number') return;
+  try {
+    await track.applyConstraints({ advanced: [{ zoom: zoom.min } as MediaTrackConstraintSet] });
+  } catch {
+    // Zoom je iba vylepšenie – kamera funguje aj bez neho.
+  }
 }
 
 export function stopCamera(stream: MediaStream | null, video?: HTMLVideoElement | null) {
