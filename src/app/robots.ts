@@ -19,6 +19,9 @@ export default function robots(): MetadataRoute.Robots {
         ...Object.values(LEGAL_PATHS),
         '/_next/static/',
         OG_IMAGE.path,
+        // Favicon a logo pre výsledky vyhľadávania (Google ich musí vedieť stiahnuť).
+        '/brand/',
+        '/favicon.ico',
       ],
       disallow: '/',
     },

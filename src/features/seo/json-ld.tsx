@@ -1,7 +1,7 @@
 import { SITE_URL } from '@/config/legal';
 import type { Locale } from '@/i18n/config';
 
-import { absoluteUrl, SITE_NAME } from './metadata';
+import { absoluteUrl, BRAND_LOGO, SITE_NAME } from './metadata';
 
 type JsonLdData = Record<string, unknown>;
 
@@ -22,12 +22,25 @@ export function serializeJsonLd(data: JsonLdData | JsonLdData[]): string {
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }
 
+const ORGANIZATION_ID = `${SITE_URL}/#organization`;
+
 const ORGANIZATION = {
   '@type': 'Organization',
+  '@id': ORGANIZATION_ID,
   name: SITE_NAME,
   url: SITE_URL,
-  logo: absoluteUrl('/icons/icon-512.png'),
+  logo: {
+    '@type': 'ImageObject',
+    url: absoluteUrl(BRAND_LOGO.path),
+    width: BRAND_LOGO.size,
+    height: BRAND_LOGO.size,
+  },
 } as const;
+
+/** Organizácia s logom na úvodke – Google z nej berie logo značky. */
+export function organizationJsonLd(): JsonLdData {
+  return { '@context': 'https://schema.org', ...ORGANIZATION };
+}
 
 export function webApplicationJsonLd(input: {
   locale: Locale;

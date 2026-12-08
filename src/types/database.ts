@@ -483,7 +483,6 @@ export type Database = {
           height_cm: number | null;
           hide_distance: boolean;
           hide_online: boolean;
-          show_albums: boolean;
           id: string;
           is_incognito: boolean;
           is_verified: boolean;
@@ -495,6 +494,7 @@ export type Database = {
           preferred_language: string | null;
           prompts: NonNullable<Json>;
           role: string | null;
+          show_albums: boolean;
           status_expires_at: string | null;
           status_preset: string | null;
           status_text: string | null;
@@ -512,7 +512,6 @@ export type Database = {
           height_cm?: number | null;
           hide_distance?: boolean;
           hide_online?: boolean;
-          show_albums?: boolean;
           id: string;
           is_incognito?: boolean;
           is_verified?: boolean;
@@ -524,6 +523,7 @@ export type Database = {
           preferred_language?: string | null;
           prompts?: NonNullable<Json>;
           role?: string | null;
+          show_albums?: boolean;
           status_expires_at?: string | null;
           status_preset?: string | null;
           status_text?: string | null;
@@ -540,7 +540,6 @@ export type Database = {
           height_cm?: number | null;
           hide_distance?: boolean;
           hide_online?: boolean;
-          show_albums?: boolean;
           id?: string;
           is_incognito?: boolean;
           is_verified?: boolean;
@@ -552,6 +551,7 @@ export type Database = {
           preferred_language?: string | null;
           prompts?: NonNullable<Json>;
           role?: string | null;
+          show_albums?: boolean;
           status_expires_at?: string | null;
           status_preset?: string | null;
           status_text?: string | null;
@@ -1516,8 +1516,8 @@ export type Database = {
       submit_verification: { Args: { p_consent_version: string; p_path: string }; Returns: string };
       touch_activity: { Args: Record<PropertyKey, never>; Returns: undefined };
       unsend_message: { Args: { p_message_id: string }; Returns: undefined };
-      users_with_albums: { Args: { p_user_ids: string[] }; Returns: string[] };
       update_my_location: { Args: { lat: number; lng: number }; Returns: undefined };
+      users_with_albums: { Args: { p_user_ids: string[] }; Returns: string[] };
     };
     Enums: {
       report_reason:
