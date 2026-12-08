@@ -100,7 +100,7 @@ function normalized(draft: ProfileDraft, field: DraftField): string {
     case 'orientation':
       return draft[field] ?? '';
     case 'looking_for':
-      return parseLookingFor(draft.looking_for).join(',');
+      return parseLookingFor(draft.looking_for).sort().join(',');
     case 'prompts':
       return JSON.stringify(
         draft.prompts.map((item) => [item.prompt_key, item.answer.trim()] as const),

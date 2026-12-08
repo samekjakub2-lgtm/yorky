@@ -5,10 +5,14 @@ import { revalidatePath } from 'next/cache';
 import { requireStaffAction } from '@/features/admin/guard';
 import {
   DeletePhotoSchema,
+  DeleteProfileOptionSchema,
   DeleteStorySchema,
   GrantPremiumSchema,
+  MoveProfileOptionSchema,
   ReportDecisionSchema,
+  SaveProfileOptionSchema,
   SearchQuerySchema,
+  SetProfileOptionActiveSchema,
   UserActionSchema,
 } from '@/features/admin/schemas';
 import { RejectSchema, VERIFICATION_BUCKET } from '@/features/verification/schemas';
@@ -365,4 +369,99 @@ export async function revokeVerification(input: unknown): Promise<ActionResult> 
   }
   revalidateAdmin();
   return ok(undefined);
+}
+
+// --- Voľby „O mne v skratke“ (/admin/moznosti) – iba rola admin -------------------------
+
+export type ProfileOptionError = ActionError | 'duplicate' | 'limit_reached';
+
+function optionError(code: string | undefined): ProfileOptionError {
+  if (code === '23505') return 'duplicate';
+  if (code === 'P0413') return 'limit_reached';
+  return fromDbError({ code });
+}
+
+function revalidateOptions() {
+  revalidatePath('/admin/moznosti');
+  // Appka si katalóg načíta v layoute; nové načítanie stránky ukáže zmenu hneď.
+  revalidatePath('/', 'layout');
+}
+
+export async function saveProfileOption(
+  input: unknown,
+): Promise<{ ok: true; data: string } | { ok: false; error: ProfileOptionError }> {
+  const parsed = SaveProfileOptionSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: 'invalid_input' };
+  if (!(await requireStaffAction('admin'))) return { ok: false, error: 'not_allowed' };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('admin_save_profile_option', {
+    p_attribute: parsed.data.attribute,
+    // RPC berie null ako „nová voľba“; vygenerované typy null nepoznajú.
+    p_key: parsed.data.key as string,
+    p_label_sk: parsed.data.labelSk,
+    p_label_cs: parsed.data.labelCs,
+  });
+  if (error) {
+    logFailure('save_profile_option', error.code);
+    return { ok: false, error: optionError(error.code) };
+  }
+  revalidateOptions();
+  return { ok: true, data };
+}
+
+export async function setProfileOptionActive(input: unknown): Promise<ActionResult> {
+  const parsed = SetProfileOptionActiveSchema.safeParse(input);
+  if (!parsed.success) return fail('invalid_input');
+  if (!(await requireStaffAction('admin'))) return fail('not_allowed');
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('admin_set_profile_option_active', {
+    p_attribute: parsed.data.attribute,
+    p_key: parsed.data.key,
+    p_active: parsed.data.active,
+  });
+  if (error) {
+    logFailure('set_profile_option_active', error.code);
+    return fail(fromDbError(error));
+  }
+  revalidateOptions();
+  return ok(undefined);
+}
+
+export async function moveProfileOption(input: unknown): Promise<ActionResult> {
+  const parsed = MoveProfileOptionSchema.safeParse(input);
+  if (!parsed.success) return fail('invalid_input');
+  if (!(await requireStaffAction('admin'))) return fail('not_allowed');
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('admin_move_profile_option', {
+    p_attribute: parsed.data.attribute,
+    p_key: parsed.data.key,
+    p_direction: parsed.data.direction,
+  });
+  if (error) {
+    logFailure('move_profile_option', error.code);
+    return fail(fromDbError(error));
+  }
+  revalidateOptions();
+  return ok(undefined);
+}
+
+export async function deleteProfileOption(input: unknown): Promise<ActionResult<number>> {
+  const parsed = DeleteProfileOptionSchema.safeParse(input);
+  if (!parsed.success) return fail('invalid_input');
+  if (!(await requireStaffAction('admin'))) return fail('not_allowed');
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('admin_delete_profile_option', {
+    p_attribute: parsed.data.attribute,
+    p_key: parsed.data.key,
+  });
+  if (error) {
+    logFailure('delete_profile_option', error.code);
+    return fail(fromDbError(error));
+  }
+  revalidateOptions();
+  return ok(data);
 }

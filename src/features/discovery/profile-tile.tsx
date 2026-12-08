@@ -71,15 +71,12 @@ export function ProfileTile({
   const liked = like.isLiked(userId);
   const hasPhoto = !!photoUrl;
   const bio = bioPreview?.trim();
+  const roleLabel = labels.role(role);
   const tags = hasPhoto
-    ? role
-      ? [labels.roleShort(role)]
+    ? roleLabel
+      ? [roleLabel]
       : []
-    : tileTags(
-        role ? labels.roleShort(role) : null,
-        lookingFor.map((value) => labels.lookingFor(value)),
-        2,
-      );
+    : tileTags(roleLabel, labels.lookingForLabels(lookingFor), 2);
 
   return (
     <article

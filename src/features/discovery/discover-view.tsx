@@ -17,7 +17,6 @@ import { DiscoverAside } from '@/features/discovery/discover-aside';
 import { pickNewcomers } from '@/features/discovery/nearby-highlights';
 import { ProfileTile } from '@/features/discovery/profile-tile';
 import { ActionNotice, QuickActionsSheet, useTileActions } from '@/features/discovery/tile-actions';
-import { parseLookingFor, parseRole } from '@/features/profile/attributes';
 import { useMyPhotos, useMyProfile, useSignedPhotoUrls } from '@/features/profile/api';
 import { useStatusLabel } from '@/features/status/status-label';
 import { StatusStories } from '@/features/status/status-stories';
@@ -165,10 +164,10 @@ export function DiscoverView() {
                       age={person.age}
                       distanceBucketKm={person.distance_bucket_km}
                       isOnline={person.is_online}
-                      role={parseRole(person.role)}
+                      role={person.role}
                       status={statusLabel(person.status_preset, person.status_text)}
                       isVerified={person.is_verified}
-                      lookingFor={parseLookingFor(person.looking_for)}
+                      lookingFor={person.looking_for ?? []}
                       bioPreview={person.bio_preview}
                       isNew={person.is_new}
                       photoUrl={photoUrlOf(person.primary_photo_path)}

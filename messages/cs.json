@@ -595,37 +595,6 @@
     "exploreLabel": "Průvodce a města"
   },
   "attributes": {
-    "role": {
-      "top": "Aktiv",
-      "bottom": "Pasiv",
-      "versatile": "Versatil",
-      "married": "Ženáč",
-      "scat": "Hovnožrout",
-      "fake_gay": "Fejkový gay"
-    },
-    "roleShort": {
-      "top": "Aktiv",
-      "bottom": "Pasiv",
-      "versatile": "Versatil",
-      "married": "Ženáč",
-      "scat": "Hovnožrout",
-      "fake_gay": "Fejkový gay"
-    },
-    "orientation": {
-      "gay": "Gay",
-      "bi": "Bi",
-      "curious": "Zvědavý"
-    },
-    "lookingFor": {
-      "relationship": "Vztah",
-      "casual": "Nezávazně",
-      "chat": "Pokec",
-      "friends": "Přátelství",
-      "fling": "Úlet",
-      "rimming": "Rimming",
-      "facesitting": "Facesitting",
-      "gloryhole": "Gloryhole"
-    },
     "notSpecified": "Neuvádím",
     "online": "Online"
   },
@@ -972,7 +941,8 @@
       "audit": "Audit log",
       "backToApp": "Zpět do aplikace",
       "verifications": "Ověření",
-      "pendingCount": "{count, plural, one {# čekající žádost} few {# čekající žádosti} other {# čekajících žádostí}}"
+      "pendingCount": "{count, plural, one {# čekající žádost} few {# čekající žádosti} other {# čekajících žádostí}}",
+      "options": "Možnosti profilu"
     },
     "pagination": {
       "prev": "Novější",
@@ -1136,6 +1106,12 @@
         "premium_grant": "Udělil prémium",
         "premium_revoke": "Odebral prémium",
         "status_clear": "Smazal status",
+        "profile_option_create": "Přidal volbu profilu",
+        "profile_option_rename": "Přejmenoval volbu profilu",
+        "profile_option_hide": "Skryl volbu profilu",
+        "profile_option_show": "Zobrazil volbu profilu",
+        "profile_option_move": "Změnil pořadí voleb profilu",
+        "profile_option_delete": "Smazal volbu profilu",
         "other": "Jiná akce"
       }
     },
@@ -1231,6 +1207,48 @@
       "notVerified": "Neověřený",
       "open": "Otevřít",
       "signingUnavailable": "Server nemá nastavený klíč SUPABASE_SECRET_KEY, proto nelze zobrazit selfie ani fotky. Doplň ho ve Vercel → Settings → Environment Variables (Production) a nasaď znovu."
+    },
+    "options": {
+      "title": "Možnosti profilu",
+      "intro": "Volby, ze kterých si lidé vybírají v sekci „O mně ve zkratce“. Změnu uvidí nejpozději do 5 minut, po obnovení stránky hned.",
+      "groups": {
+        "role": "Pozice",
+        "orientation": "Orientace",
+        "looking_for": "Co hledám"
+      },
+      "groupCount": "{count}/{max}",
+      "labelSk": "Název – slovensky",
+      "labelCs": "Název – česky",
+      "add": "Přidat volbu",
+      "addTitle": "Nová volba – {group}",
+      "save": "Uložit",
+      "cancel": "Zrušit",
+      "rename": "Přejmenovat: {name}",
+      "moveUp": "Posunout nahoru: {name}",
+      "moveDown": "Posunout dolů: {name}",
+      "hide": "Skrýt",
+      "show": "Zobrazit",
+      "hideLabel": "Skrýt volbu {name}",
+      "showLabel": "Znovu zobrazit volbu {name}",
+      "hidden": "Skrytá",
+      "profileCount": "{count, plural, =0 {nikdo ji nemá} one {má ji # profil} few {mají ji # profily} other {má ji # profilů}}",
+      "delete": "Smazat",
+      "deleteLabel": "Smazat volbu {name}",
+      "deleteConfirm": "Volba „{name}“ se natrvalo smaže {count, plural, =0 {(zatím ji nikdo nemá).} one {a zmizí z # profilu.} few {a zmizí z # profilů.} other {a zmizí z # profilů.}} Pokud ji chceš jen dočasně schovat, použij Skrýt.",
+      "deleteConfirmButton": "Ano, smazat",
+      "saved": "Uloženo.",
+      "empty": "V této skupině zatím není žádná volba.",
+      "hiddenHint": "Skrytou volbu si nikdo nevybere a nikomu se nezobrazí. Kdo ji už má, zůstane mu uložená, dokud ji znovu nezobrazíš nebo nesmažeš.",
+      "keyHint": "Interní klíč: {key}",
+      "errors": {
+        "invalid_input": "Název musí mít 1 – 24 znaků slovensky i česky.",
+        "duplicate": "Volba s tímto názvem už ve skupině existuje.",
+        "limit_reached": "Skupina už má maximum 30 voleb.",
+        "not_authenticated": "Přihlas se znovu.",
+        "not_allowed": "Tuto akci může provést jen admin s ověřením 2. faktorem.",
+        "rate_limited": "Příliš mnoho pokusů. Zkus to za chvíli.",
+        "generic": "Něco se pokazilo. Zkus to znovu."
+      }
     }
   },
   "status": {

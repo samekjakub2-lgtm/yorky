@@ -367,6 +367,40 @@ export type Database = {
           },
         ];
       };
+      profile_attribute_options: {
+        Row: {
+          attribute: string;
+          created_at: string;
+          is_active: boolean;
+          key: string;
+          label_cs: string;
+          label_sk: string;
+          sort_order: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attribute: string;
+          created_at?: string;
+          is_active?: boolean;
+          key: string;
+          label_cs: string;
+          label_sk: string;
+          sort_order: number;
+          updated_at?: string;
+        };
+        Update: {
+          attribute?: string;
+          created_at?: string;
+          is_active?: boolean;
+          key?: string;
+          label_cs?: string;
+          label_sk?: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       profile_passes: {
         Row: {
           created_at: string;
@@ -876,6 +910,10 @@ export type Database = {
         Args: { p_photo_id: string; p_reason: string; p_report_id?: string };
         Returns: string;
       };
+      admin_delete_profile_option: {
+        Args: { p_attribute: string; p_key: string };
+        Returns: number;
+      };
       admin_delete_story: { Args: { p_reason: string; p_story_id: string }; Returns: undefined };
       admin_get_report: {
         Args: { p_report_id: string };
@@ -974,6 +1012,18 @@ export type Database = {
           target_user_id: string;
         }[];
       };
+      admin_list_profile_options: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          attribute: string;
+          is_active: boolean;
+          key: string;
+          label_cs: string;
+          label_sk: string;
+          profile_count: number;
+          sort_order: number;
+        }[];
+      };
       admin_list_reports: {
         Args: {
           p_limit?: number;
@@ -1031,6 +1081,10 @@ export type Database = {
           user_id: string;
         }[];
       };
+      admin_move_profile_option: {
+        Args: { p_attribute: string; p_direction: string; p_key: string };
+        Returns: undefined;
+      };
       admin_reject_verification: {
         Args: { p_code: string; p_reason?: string; p_request_id: string };
         Returns: string;
@@ -1053,6 +1107,10 @@ export type Database = {
         Args: { p_reason: string; p_user_id: string };
         Returns: undefined;
       };
+      admin_save_profile_option: {
+        Args: { p_attribute: string; p_key: string; p_label_cs: string; p_label_sk: string };
+        Returns: string;
+      };
       admin_search_users: {
         Args: { p_query: string };
         Returns: {
@@ -1064,6 +1122,10 @@ export type Database = {
           is_banned: boolean;
           is_premium: boolean;
         }[];
+      };
+      admin_set_profile_option_active: {
+        Args: { p_active: boolean; p_attribute: string; p_key: string };
+        Returns: undefined;
       };
       admin_set_report_status: {
         Args: {

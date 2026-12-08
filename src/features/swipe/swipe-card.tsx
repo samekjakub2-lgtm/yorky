@@ -10,7 +10,6 @@ import { Photo } from '@/components/photo';
 import { VerifiedBadge } from '@/components/verified-badge';
 import { formatDistanceBucket } from '@/features/discovery/distance';
 import { useAttributeLabels } from '@/features/profile/attribute-labels';
-import { parseOrientation, parseRole } from '@/features/profile/attributes';
 import { useStatusLabel } from '@/features/status/status-label';
 import { photoStep, type SwipeDirection } from '@/features/swipe/gesture';
 import type { SwipeCard as SwipeCardData } from '@/features/swipe/types';
@@ -55,13 +54,10 @@ export function SwipeCard({ card, photoUrls, isTop, onSwiped, onOpenDetail, ref 
   });
   useImperativeHandle(ref, () => ({ swipe: (direction) => flyOut(direction) }), [flyOut]);
 
-  const role = parseRole(card.role);
-  const orientation = parseOrientation(card.orientation);
+  const role = labels.role(card.role);
+  const orientation = labels.orientation(card.orientation);
   const status = statusLabel(card.status_preset, card.status_text);
-  const tags = [
-    ...(role ? [labels.role(role)] : []),
-    ...(orientation ? [labels.orientation(orientation)] : []),
-  ];
+  const tags = [...(role ? [role] : []), ...(orientation ? [orientation] : [])];
 
   return (
     <div

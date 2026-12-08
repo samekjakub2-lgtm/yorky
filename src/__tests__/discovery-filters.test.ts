@@ -20,13 +20,13 @@ describe('DiscoveryFiltersSchema', () => {
     ).toBe(false);
   });
 
-  it('odmietne neznámu rolu a deduplikuje výber', () => {
-    expect(DiscoveryFiltersSchema.safeParse({ ...EMPTY_FILTERS, roles: ['xyz'] }).success).toBe(
+  it('odmietne rolu mimo formátu kľúča a deduplikuje výber (platnosť voľby overí DB)', () => {
+    expect(DiscoveryFiltersSchema.safeParse({ ...EMPTY_FILTERS, roles: ['X y'] }).success).toBe(
       false,
     );
     expect(
       DiscoveryFiltersSchema.parse({ ...EMPTY_FILTERS, roles: ['scat', 'top', 'scat'] }).roles,
-    ).toEqual(['top', 'scat']);
+    ).toEqual(['scat', 'top']);
   });
 });
 

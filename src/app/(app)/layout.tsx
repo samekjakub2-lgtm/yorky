@@ -7,7 +7,8 @@ import { UserIdProvider } from '@/features/auth/user-context';
 import { hasMyCurrentConsents } from '@/features/legal/queries';
 import { PremiumNotice } from '@/features/premium/premium-notice';
 import { ActivityHeartbeat } from '@/features/presence/use-activity-heartbeat';
-import { hasMyProfile } from '@/features/profile/queries';
+import { AttributeCatalogProvider } from '@/features/profile/attribute-catalog-context';
+import { getAttributeCatalog, hasMyProfile } from '@/features/profile/queries';
 import { isMyAccountBanned } from '@/features/safety/queries';
 import { SUSPENDED_PATH } from '@/lib/route-access';
 import { getAuthUser } from '@/lib/supabase/server';
@@ -24,21 +25,25 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   if (!(await hasMyProfile())) redirect('/onboarding');
   // Bez súhlasu k aktuálnym verziám VOP a zásad (vrátane čl. 9 GDPR) ďalej nepustíme.
   if (!(await hasMyCurrentConsents())) redirect('/suhlas');
+  // Voľby „O mne v skratke“ (spravuje admin) – klient ich potom obnovuje sám.
+  const catalog = await getAttributeCatalog();
 
   return (
     <UserIdProvider userId={user.userId}>
-      <ActivityHeartbeat />
-      <DiscoveryFiltersProvider>
-        {/* Mobil: úzky stĺpec nad spodnou lištou. Od `md` bočná navigácia vľavo a širší obsah;
+      <AttributeCatalogProvider catalog={catalog}>
+        <ActivityHeartbeat />
+        <DiscoveryFiltersProvider>
+          {/* Mobil: úzky stĺpec nad spodnou lištou. Od `md` bočná navigácia vľavo a širší obsah;
             obrazovky s formulármi si šírku zúžia samy (`max-w-2xl`). */}
-        <div className="md:pl-20 lg:pl-64">
-          <main className="mx-auto min-h-dvh max-w-md px-4 pt-[env(safe-area-inset-top)] pb-[calc(var(--bottom-nav)+env(safe-area-inset-bottom))] md:max-w-6xl md:px-8 md:pb-8">
-            {children}
-          </main>
-        </div>
-      </DiscoveryFiltersProvider>
-      <AppNav />
-      <PremiumNotice />
+          <div className="md:pl-20 lg:pl-64">
+            <main className="mx-auto min-h-dvh max-w-md px-4 pt-[env(safe-area-inset-top)] pb-[calc(var(--bottom-nav)+env(safe-area-inset-bottom))] md:max-w-6xl md:px-8 md:pb-8">
+              {children}
+            </main>
+          </div>
+        </DiscoveryFiltersProvider>
+        <AppNav />
+        <PremiumNotice />
+      </AttributeCatalogProvider>
     </UserIdProvider>
   );
 }

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getFormatter, getTranslations } from 'next-intl/server';
+import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 
 import { Photo } from '@/components/photo';
 import { DATE } from '@/features/admin/format';
@@ -8,13 +8,11 @@ import { ModerationAction } from '@/features/admin/moderation-action';
 import { getUser, getUserVerification, listUserPhotos } from '@/features/admin/queries';
 import type { StaffRole } from '@/features/admin/roles';
 import { Badge, Card, Field } from '@/features/admin/ui';
-import { LOOKING_FOR, ORIENTATIONS, ROLES } from '@/features/profile/attributes';
+import { labelFor } from '@/features/profile/attribute-catalog';
+import type { AttributeKind } from '@/features/profile/attributes';
+import { getAttributeCatalog } from '@/features/profile/queries';
 import { parsePrompts } from '@/features/profile/prompts';
 import { parseStatusPreset } from '@/features/status/schemas';
-
-function isOneOf<T extends string>(values: readonly T[], value: unknown): value is T {
-  return typeof value === 'string' && (values as readonly string[]).includes(value);
-}
 
 /**
  * Profil, stav, fotky a akcie jedného používateľa – v detaile nahlásenia aj v správe
@@ -30,14 +28,15 @@ export async function UserPanel({
   role: StaffRole;
 }) {
   const t = await getTranslations('admin');
-  const tAttr = await getTranslations('attributes');
+  const locale = await getLocale();
   const tStatus = await getTranslations('status.presets');
   const tPrompts = await getTranslations('prompts.questions');
   const format = await getFormatter();
-  const [user, photos, verification] = await Promise.all([
+  const [user, photos, verification, catalog] = await Promise.all([
     getUser(userId),
     listUserPhotos(userId),
     getUserVerification(userId),
+    getAttributeCatalog(),
   ]);
   const isAdmin = role === 'admin';
   const date = (value: string) => format.dateTime(new Date(value), DATE);
@@ -45,6 +44,11 @@ export async function UserPanel({
   const statusPreset = parseStatusPreset(user.status_preset);
   const status = statusPreset ? tStatus(statusPreset) : user.status_text;
   const prompts = parsePrompts(user.prompts);
+  // Skrytú (alebo zmazanú) voľbu admin vidí aspoň ako kľúč.
+  const attr = (kind: AttributeKind, key: string) => labelFor(catalog, kind, key, locale) ?? key;
+  const roleLabel = user.role ? attr('role', user.role) : null;
+  const orientationLabel = user.orientation ? attr('orientation', user.orientation) : null;
+  const lookingForLabels = (user.looking_for ?? []).map((key) => attr('looking_for', key));
 
   const premium =
     user.premium_source === 'manual' && user.premium_until
@@ -109,20 +113,9 @@ export async function UserPanel({
           <Field label={t('user.length')}>
             {user.penis_length_cm ? t('user.cm', { value: user.penis_length_cm }) : none}
           </Field>
-          <Field label={t('user.role')}>
-            {isOneOf(ROLES, user.role) ? tAttr(`role.${user.role}`) : none}
-          </Field>
-          <Field label={t('user.orientation')}>
-            {isOneOf(ORIENTATIONS, user.orientation)
-              ? tAttr(`orientation.${user.orientation}`)
-              : none}
-          </Field>
-          <Field label={t('user.lookingFor')}>
-            {(user.looking_for ?? [])
-              .filter((v) => isOneOf(LOOKING_FOR, v))
-              .map((v) => (isOneOf(LOOKING_FOR, v) ? tAttr(`lookingFor.${v}`) : v))
-              .join(', ') || none}
-          </Field>
+          <Field label={t('user.role')}>{roleLabel ?? none}</Field>
+          <Field label={t('user.orientation')}>{orientationLabel ?? none}</Field>
+          <Field label={t('user.lookingFor')}>{lookingForLabels.join(', ') || none}</Field>
           <Field label={t('user.locale')}>{user.locale ?? none}</Field>
           <Field label={t('user.privacy')}>{privacy.join(', ') || none}</Field>
           <Field label={t('user.premium')}>{premium}</Field>

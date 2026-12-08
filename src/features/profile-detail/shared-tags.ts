@@ -1,4 +1,4 @@
-import { type LookingFor, parseLookingFor } from '@/features/profile/attributes';
+import { parseLookingFor } from '@/features/profile/attributes';
 
 /**
  * Spoločné položky „Čo hľadám“ – porovnanie robí klient z vlastného profilu (vlastný riadok
@@ -7,7 +7,7 @@ import { type LookingFor, parseLookingFor } from '@/features/profile/attributes'
 export function sharedLookingFor(
   mine: readonly string[] | null | undefined,
   theirs: readonly string[] | null | undefined,
-): Set<LookingFor> {
+): Set<string> {
   const own = new Set(parseLookingFor(mine));
   return new Set(parseLookingFor(theirs).filter((value) => own.has(value)));
 }

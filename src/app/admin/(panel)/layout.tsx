@@ -14,7 +14,7 @@ export default async function AdminPanelLayout({ children }: { children: ReactNo
       <aside className="md:sticky md:top-0 md:h-dvh md:w-52 md:shrink-0 md:py-6">
         <p className="pt-4 text-lg font-extrabold tracking-tight md:pt-0">{t('title')}</p>
         <p className="text-muted mb-3 text-sm">{t(`roles.${session.role}`)}</p>
-        <AdminNav pendingVerifications={pendingVerifications} />
+        <AdminNav pendingVerifications={pendingVerifications} isAdmin={session.role === 'admin'} />
       </aside>
       <main className="min-w-0 flex-1 pb-12 md:py-6">{children}</main>
     </div>
