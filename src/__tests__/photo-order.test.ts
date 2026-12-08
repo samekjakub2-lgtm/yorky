@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isSameOrder, moveBy, moveToFront } from '@/features/profile/photo-order';
+import { isSameOrder, moveBy, moveTo, moveToFront } from '@/features/profile/photo-order';
 
 describe('photo-order', () => {
   const ids = ['a', 'b', 'c', 'd'];
@@ -30,5 +30,13 @@ describe('photo-order', () => {
     expect(isSameOrder(ids, [...ids])).toBe(true);
     expect(isSameOrder(ids, moveToFront(ids, 'b'))).toBe(false);
     expect(isSameOrder(ids, ['a', 'b'])).toBe(false);
+  });
+
+  it('moveTo presunie fotku na daný index', () => {
+    expect(moveTo(ids, 'd', 0)).toEqual(['d', 'a', 'b', 'c']);
+    expect(moveTo(ids, 'a', 2)).toEqual(['b', 'c', 'a', 'd']);
+    expect(moveTo(ids, 'b', 1)).toEqual(ids);
+    expect(moveTo(ids, 'b', 9)).toEqual(ids);
+    expect(moveTo(ids, 'x', 0)).toEqual(ids);
   });
 });

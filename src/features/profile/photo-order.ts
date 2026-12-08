@@ -24,3 +24,10 @@ export function moveBy(ids: readonly string[], id: string, delta: number): strin
 export function isSameOrder(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((x, i) => x === b[i]);
 }
+
+/** Presunie fotku na index `to` (pri ťahaní prstom); mimo rozsahu sa nič nezmení. */
+export function moveTo(ids: readonly string[], id: string, to: number): string[] {
+  const from = ids.indexOf(id);
+  if (from === -1 || to < 0 || to >= ids.length) return [...ids];
+  return moveBy(ids, id, to - from);
+}

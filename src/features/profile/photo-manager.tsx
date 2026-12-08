@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, ArrowRight, Expand, Plus, Star, Trash2 } from 'lucide-react';
+import { Expand, Plus, Star, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type ChangeEvent, type ReactNode, useRef, useState } from 'react';
 
@@ -16,7 +16,8 @@ import {
   useSignedPhotoUrls,
   useUploadPhoto,
 } from '@/features/profile/api';
-import { moveBy, moveToFront } from '@/features/profile/photo-order';
+import { moveToFront } from '@/features/profile/photo-order';
+import { useDragReorder } from '@/features/profile/use-drag-reorder';
 import { MAX_PHOTOS } from '@/features/profile/schemas';
 
 /** Max. veľkosť vybraného súboru pred prekódovaním (výsledok má max. 1600 px a pár stoviek kB). */
@@ -57,7 +58,8 @@ function SheetAction({
 
 /**
  * Profilové fotky ako album: mriežka, prvá fotka je profilová (väčšia dlaždica). Ťuknutie na
- * fotku otvorí spodný panel – nastaviť ako profilovú, posunúť, zobraziť, zmazať (s potvrdením).
+ * fotku otvorí spodný panel – nastaviť ako profilovú, zobraziť, zmazať (s potvrdením). Poradie
+ * sa mení podržaním a potiahnutím fotky (`useDragReorder`).
  * Poradie mení RPC `reorder_my_photos`; nové fotky idú na koniec albumu.
  */
 export function PhotoManager() {
@@ -104,6 +106,13 @@ export function PhotoManager() {
     reorder.mutate(next, { onError: () => setError('failed') });
   };
 
+  const drag = useDragReorder(ids, applyOrder);
+  const byId = new Map(list.map((p) => [p.id, p]));
+  const shown = drag.order.flatMap((id) => {
+    const photo = byId.get(id);
+    return photo ? [photo] : [];
+  });
+
   const onMakeMain = () => {
     if (!selectedId) return;
     applyOrder(moveToFront(ids, selectedId));
@@ -134,15 +143,21 @@ export function PhotoManager() {
           {t('count', { count: list.length, max: MAX_PHOTOS })}
         </span>
       </div>
-      <ul className="grid grid-cols-3 gap-2" data-testid="photo-album">
-        {list.map((photo, index) => {
+      <ul {...drag.listProps} className="grid grid-cols-3 gap-2" data-testid="photo-album">
+        {shown.map((photo, index) => {
           const url = urls.data?.get(photo.storage_path);
           const isMain = index === 0;
+          const isDragged = drag.draggingId === photo.id;
           return (
             <li
               key={photo.id}
-              className={`bg-surface relative aspect-[3/4] overflow-hidden rounded-2xl ${
+              data-photo-id={photo.id}
+              className={`bg-surface relative aspect-[3/4] touch-manipulation overflow-hidden rounded-2xl select-none [-webkit-touch-callout:none] ${
                 isMain ? 'col-span-2 row-span-2' : ''
+              } ${
+                isDragged
+                  ? 'z-10 scale-105 opacity-90 shadow-2xl ring-2 ring-[var(--accent)]'
+                  : 'transition-transform'
               }`}>
               <button
                 type="button"
@@ -237,22 +252,6 @@ export function PhotoManager() {
                 </Button>
               )}
               <ul className="flex flex-col">
-                {list.length > 1 ? (
-                  <>
-                    <SheetAction
-                      icon={<ArrowLeft className="size-5" />}
-                      disabled={selectedIndex <= 0}
-                      onClick={() => selectedId && applyOrder(moveBy(ids, selectedId, -1))}>
-                      {t('moveEarlier')}
-                    </SheetAction>
-                    <SheetAction
-                      icon={<ArrowRight className="size-5" />}
-                      disabled={selectedIndex >= list.length - 1}
-                      onClick={() => selectedId && applyOrder(moveBy(ids, selectedId, 1))}>
-                      {t('moveLater')}
-                    </SheetAction>
-                  </>
-                ) : null}
                 <SheetAction
                   icon={<Expand className="size-5" />}
                   onClick={() => {
