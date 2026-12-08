@@ -54,6 +54,19 @@ function Pill({
   );
 }
 
+function AvatarFace({ seed, name, photoUrl }: { seed: string; name: string; photoUrl?: string }) {
+  return (
+    <span
+      className={`${seededGradientClass(seed)} relative flex size-full items-center justify-center overflow-hidden rounded-full text-2xl font-bold text-white`}>
+      {photoUrl ? (
+        <Photo src={photoUrl} alt="" />
+      ) : (
+        <span aria-hidden>{name.trim().charAt(0).toUpperCase()}</span>
+      )}
+    </span>
+  );
+}
+
 /**
  * Hlavička Profilu: hlavná fotka, meno, vek, riadok odznakov (Overený, Prémium, Práve teraz)
  * a „Náhľad profilu“ – presne to, čo server (get_profile) ukáže ostatným v Okolí.
@@ -82,6 +95,7 @@ export function ProfileHeader({
   const tStories = useTranslations('stories');
   const myStories = useMyStories();
   const stories = myStories.data ?? [];
+  const hasStories = stories.length > 0;
   const totalViews = stories.reduce((sum, s) => sum + s.view_count, 0);
   const myAuthor: StoryAuthor[] =
     stories.length > 0
@@ -112,14 +126,33 @@ export function ProfileHeader({
   return (
     <header className="mb-5 flex flex-col gap-4">
       <div className="flex items-center gap-4">
-        <span
-          className={`${seededGradientClass(profile.id)} relative flex size-[4.5rem] shrink-0 items-center justify-center overflow-hidden rounded-full text-2xl font-bold text-white ring-2 ring-[var(--accent-2)] ring-offset-2 ring-offset-[var(--background)]`}>
-          {photoUrl ? (
-            <Photo src={photoUrl} alt="" />
+        {/* Klik na fotku: s aktívnym príbehom ho prehrá (ako v Okolí), inak otvorí pridanie príbehu. */}
+        <button
+          type="button"
+          onClick={() => setSheet(hasStories ? 'story' : 'composer')}
+          aria-label={
+            hasStories ? tStories('viewMine', { count: stories.length }) : tStories('add')
+          }
+          className="relative shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)]">
+          {hasStories ? (
+            <span className="bg-brand story-glow flex size-[4.75rem] items-center justify-center rounded-full p-[3px]">
+              <span className="bg-background flex size-full items-center justify-center rounded-full p-[2px]">
+                <AvatarFace seed={profile.id} name={profile.display_name} photoUrl={photoUrl} />
+              </span>
+            </span>
           ) : (
-            <span aria-hidden>{profile.display_name.trim().charAt(0).toUpperCase()}</span>
+            <span className="flex size-[4.5rem] rounded-full ring-2 ring-[var(--accent-2)] ring-offset-2 ring-offset-[var(--background)]">
+              <AvatarFace seed={profile.id} name={profile.display_name} photoUrl={photoUrl} />
+            </span>
           )}
-        </span>
+          {hasStories ? null : (
+            <span
+              aria-hidden
+              className="bg-brand text-on-brand ring-background absolute -right-0.5 -bottom-0.5 flex size-6 items-center justify-center rounded-full ring-2">
+              <Plus className="size-4" />
+            </span>
+          )}
+        </button>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h1 className="flex items-center gap-1 text-2xl leading-tight font-extrabold tracking-tight">
             <span className="truncate">
