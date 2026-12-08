@@ -227,8 +227,14 @@ export function useSwipeGesture({ onSwiped, onTap, disabled = false }: Options) 
       onPointerMove,
       onPointerUp: (event: PointerEvent<HTMLDivElement>) => finish(event, false),
       onPointerCancel: (event: PointerEvent<HTMLDivElement>) => finish(event, true),
-      // Stratené zachytenie (napr. prepnutie okna počas ťahu) = karta sa vráti.
-      onLostPointerCapture: (event: PointerEvent<HTMLDivElement>) => finish(event, true),
+      // Stratené zachytenie (napr. prepnutie okna počas ťahu) = karta sa vráti. Iba vlastné
+      // zachytenie karty: pri dotyku má prst implicitné zachytenie na prvku pod ním (napr. tlačidlo
+      // s menom). Keď si ho karta pri ťahu prevezme, prehliadač pošle `lostpointercapture` tomu
+      // prvku a event prebuble sem – bez tejto kontroly by sa ťah hneď zrušil a karta zasekla.
+      onLostPointerCapture: (event: PointerEvent<HTMLDivElement>) => {
+        if (event.target !== event.currentTarget) return;
+        finish(event, true);
+      },
     },
   };
 }
