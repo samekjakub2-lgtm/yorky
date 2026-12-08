@@ -9,6 +9,7 @@ import { getUser, getUserVerification, listUserPhotos } from '@/features/admin/q
 import type { StaffRole } from '@/features/admin/roles';
 import { Badge, Card, Field } from '@/features/admin/ui';
 import { LOOKING_FOR, ORIENTATIONS, ROLES } from '@/features/profile/attributes';
+import { parsePrompts } from '@/features/profile/prompts';
 import { parseStatusPreset } from '@/features/status/schemas';
 
 function isOneOf<T extends string>(values: readonly T[], value: unknown): value is T {
@@ -31,6 +32,7 @@ export async function UserPanel({
   const t = await getTranslations('admin');
   const tAttr = await getTranslations('attributes');
   const tStatus = await getTranslations('status.presets');
+  const tPrompts = await getTranslations('prompts.questions');
   const format = await getFormatter();
   const [user, photos, verification] = await Promise.all([
     getUser(userId),
@@ -42,6 +44,7 @@ export async function UserPanel({
   const none = t('user.none');
   const statusPreset = parseStatusPreset(user.status_preset);
   const status = statusPreset ? tStatus(statusPreset) : user.status_text;
+  const prompts = parsePrompts(user.prompts);
 
   const premium =
     user.premium_source === 'manual' && user.premium_until
@@ -82,6 +85,20 @@ export async function UserPanel({
           <Field label={t('user.age')}>{user.age ?? none}</Field>
           <Field label={t('user.bio')}>
             <span className="whitespace-pre-line">{user.bio ?? none}</span>
+          </Field>
+          <Field label={t('user.prompts')}>
+            {prompts.length > 0 ? (
+              <ul className="flex flex-col gap-1">
+                {prompts.map((item) => (
+                  <li key={item.prompt_key}>
+                    <span className="text-muted">{tPrompts(item.prompt_key)}</span>{' '}
+                    <span className="whitespace-pre-line">{item.answer}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              none
+            )}
           </Field>
           <Field label={t('user.height')}>
             {user.height_cm ? t('user.cm', { value: user.height_cm }) : none}

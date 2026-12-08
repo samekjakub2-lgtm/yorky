@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { addMyPhoto, deleteMyPhoto } from '@/features/profile/actions';
 import { stripMetadataAndResize } from '@/lib/platform/images';
 import { createClient, PROFILE_PHOTOS_BUCKET } from '@/lib/supabase/client';
+import type { Database } from '@/types/database';
 
 /** Platnosť podpísaných URL fotiek; v cache ich držíme kratšie, aby nevypršali na obrazovke. */
 const SIGNED_URL_TTL_SECONDS = 600;
@@ -39,6 +40,9 @@ export function useProfile(userId: string) {
     },
   });
 }
+
+/** Riadok z RPC get_profile (verejné polia cudzieho profilu, nikdy poloha). */
+export type PublicProfile = Database['public']['Functions']['get_profile']['Returns'][number];
 
 /** Moje fotky (RLS: iba vlastné riadky) zoradené podľa pozície; prvá je hlavná. */
 export function useMyPhotos() {

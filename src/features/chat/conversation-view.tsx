@@ -24,6 +24,7 @@ import { ShareAlbumButton } from '@/features/albums/share-album-button';
 import { isSendShortcut } from '@/features/chat/compose-keys';
 import { MessageBubble } from '@/features/chat/message-bubble';
 import { chronological } from '@/features/chat/messages-cache';
+import { clearPendingDraft, peekPendingDraft } from '@/features/chat/pending-draft';
 import { PhotoComposer } from '@/features/chat/photo-composer';
 import { useMessageTime } from '@/features/chat/use-message-time';
 import { useAutoGrow } from '@/features/chat/use-auto-grow';
@@ -48,7 +49,9 @@ export function ConversationView({ conversationId }: { conversationId: string })
   const partnerPhotoPath = conversation.data?.primary_photo_path;
   const partnerPhotos = useSignedPhotoUrls(partnerPhotoPath ? [partnerPhotoPath] : []);
   const partnerPhotoUrl = partnerPhotoPath ? partnerPhotos.data?.get(partnerPhotoPath) : undefined;
-  const [draft, setDraft] = useState('');
+  // Text z profilu („Odpovedať na toto“, žiadosť o album) – iba z pamäte, nikdy z URL.
+  const [prefill] = useState(() => peekPendingDraft(conversationId));
+  const [draft, setDraft] = useState(prefill ?? '');
   const [showNewPill, setShowNewPill] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -68,6 +71,16 @@ export function ConversationView({ conversationId }: { conversationId: string })
   const { mutate: markAsRead } = markRead;
   const { fetchNextPage, hasNextPage, isFetchingNextPage } = messages;
   const { clearOtherTyping } = typing;
+
+  // Predvyplnený text: použi raz, kurzor na koniec, aby sa dalo hneď dopísať a odoslať.
+  useEffect(() => {
+    if (prefill === undefined) return;
+    clearPendingDraft(conversationId);
+    const el = draftRef.current;
+    if (!el) return;
+    el.focus();
+    el.setSelectionRange(el.value.length, el.value.length);
+  }, [conversationId, prefill]);
 
   // Pri otvorení a pri novej prijatej správe označ konverzáciu ako prečítanú.
   useEffect(() => {

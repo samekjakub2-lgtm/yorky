@@ -455,6 +455,7 @@ export type Database = {
           orientation: string | null;
           penis_length_cm: number | null;
           preferred_language: string | null;
+          prompts: Json;
           role: string | null;
           status_expires_at: string | null;
           status_preset: string | null;
@@ -482,6 +483,7 @@ export type Database = {
           orientation?: string | null;
           penis_length_cm?: number | null;
           preferred_language?: string | null;
+          prompts?: Json;
           role?: string | null;
           status_expires_at?: string | null;
           status_preset?: string | null;
@@ -508,6 +510,7 @@ export type Database = {
           orientation?: string | null;
           penis_length_cm?: number | null;
           preferred_language?: string | null;
+          prompts?: Json;
           role?: string | null;
           status_expires_at?: string | null;
           status_preset?: string | null;
@@ -927,6 +930,7 @@ export type Database = {
           photo_count: number;
           premium_source: string;
           premium_until: string;
+          prompts: Json;
           registered_at: string;
           reports_open: number;
           reports_received: number;
@@ -1151,6 +1155,8 @@ export type Database = {
           orientation: string;
           penis_length_cm: number;
           photo_paths: string[];
+          private_photos_count: number;
+          prompts: Json;
           role: string;
           status_preset: string;
           status_text: string;

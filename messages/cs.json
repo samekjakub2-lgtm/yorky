@@ -457,7 +457,11 @@
     },
     "hideDistanceHint": "Ostatní neuvidí, jak daleko jsi.",
     "hideOnlineHint": "Nikdo neuvidí zelenou tečku, když jsi online.",
-    "settingsFailed": "Nastavení se nepodařilo uložit. Zkus to znovu."
+    "settingsFailed": "Nastavení se nepodařilo uložit. Zkus to znovu.",
+    "promptsSection": {
+      "title": "Profilové otázky",
+      "hint": "Zobrazí se v tvém profilu jako karty, na které ti ostatní můžou rovnou odpovědět."
+    }
   },
   "albums": {
     "title": "Soukromá alba",
@@ -826,7 +830,7 @@
         "title": "2. Jaké údaje zpracováváme, proč a na jakém základě",
         "items": {
           "li1": "<b>Účet</b> – e-mail, heslo (pouze v zašifrované podobě – hash), datum registrace. Účel: přihlášení a komunikace o účtu. Základ: plnění smlouvy (čl. 6 odst. 1 písm. b GDPR).",
-          "li2": "<b>Profil</b> – jméno nebo přezdívka, datum narození (ostatní vidí pouze věk), popis, výška, fotky, jazyk; volitelně hmotnost, délka penisu, pozice, orientace a co hledáš. Účel: fungování seznamky. Základ: plnění smlouvy a u údajů o orientaci, sexuálním životě a preferencích výslovný souhlas (část 3).",
+          "li2": "<b>Profil</b> – jméno nebo přezdívka, datum narození (ostatní vidí pouze věk), popis, výška, fotky, jazyk; volitelně hmotnost, délka penisu, pozice, orientace, co hledáš a odpovědi na profilové otázky (nejvýše 3, vidí je ostatní v tvém profilu). Účel: fungování seznamky. Základ: plnění smlouvy a u údajů o orientaci, sexuálním životě a preferencích výslovný souhlas (část 3).",
           "li3": "<b>Poloha</b> – pouze když ji v prohlížeči povolíš a aplikaci máš otevřenou. Na server posíláme souřadnice zaokrouhlené na 3 desetinná místa a server je uloží zaokrouhlené na mřížku přibližně 500 m. Účel: zobrazení lidí v okolí. Základ: plnění smlouvy.",
           "li4": "<b>Aktivita</b> – čas poslední aktivity (nejvýše jednou za 4 minuty) pro zobrazení zelené tečky „online“. Ostatní nikdy nevidí čas, pouze zda jsi byl aktivní za posledních 10 minut, a online stav můžeš skrýt. Základ: plnění smlouvy.",
           "li5": "<b>Lajky, shody, konverzace a zprávy</b> včetně fotek a hlasových zpráv v chatu a <b>soukromých alb</b> (název, fotky a komu a do kdy jsi dal přístup). Základ: plnění smlouvy.",
@@ -1044,6 +1048,7 @@
       "photoExpired": "Fotku nelze načíst",
       "noProfile": "Uživatel si ještě nevytvořil profil.",
       "bio": "O mně",
+      "prompts": "Profilové otázky",
       "age": "Věk",
       "height": "Výška",
       "weight": "Hmotnost",
@@ -1533,5 +1538,62 @@
     "light": "Světlý",
     "error": "Vzhled se nepodařilo uložit. Zkus to znovu.",
     "hint": "Výchozí je tmavý režim. Volba platí na tomto zařízení."
+  },
+  "prompts": {
+    "sectionTitle": "Profilové otázky",
+    "questions": {
+      "ideal_evening": "Můj ideální večer vypadá takhle…",
+      "first_date": "Na prvním rande mě nejvíc potěší…",
+      "looking_for_vibe": "Hledám někoho, kdo…",
+      "turn_on": "Nejvíc mě přitahuje, když…",
+      "kink_secret": "Malé tajemství, které prozradím až po první zprávě…",
+      "unpopular_opinion": "Můj nepopulární názor je…",
+      "green_flag": "Moje největší „green flag“ u chlapa…",
+      "weekend_plan": "Víkend se mnou znamená…",
+      "guilty_pleasure": "Stydím se přiznat, ale miluju…",
+      "win_me_over": "Získáš si mě, když…"
+    },
+    "reply": "Odpovědět na tohle",
+    "replyLabel": "Odpovědět na otázku: {question}",
+    "replyDraft": "„{question} {answer}“\n\n",
+    "editEmpty": "Vyber si až 3 otázky a odpověz po svém – snáz se s tebou začne konverzace.",
+    "add": "Přidat otázku ({count}/{max})",
+    "limitReached": "Máš všechny {max} otázky. Pokud chceš jinou, jednu smaž.",
+    "pickTitle": "Vyber otázku",
+    "remove": "Odstranit otázku: {question}",
+    "answerPlaceholder": "Tvoje odpověď…",
+    "counter": "{count}/{max}",
+    "errors": {
+      "empty": "Doplň odpověď, nebo otázku odstraň."
+    }
+  },
+  "lightbox": {
+    "title": "Zvětšená fotka",
+    "roleDescription": "galerie fotek",
+    "loading": "Načítám fotku…",
+    "counter": "{current} / {total}",
+    "close": "Zavřít",
+    "prev": "Předchozí fotka",
+    "next": "Další fotka",
+    "hint": "Dvakrát ťukni nebo roztáhni prsty pro přiblížení",
+    "hintZoomed": "Dvakrát ťukni pro oddálení",
+    "open": "Zvětšit fotku {current} z {total}",
+    "show": "Zobrazit fotku {current} z {total}",
+    "thumbnails": "Náhledy fotek"
+  },
+  "profileDetail": {
+    "lookingFor": "Co hledá",
+    "sharedCount": "Společné s tebou: {count}",
+    "sharedTag": "společné s tebou",
+    "menu": {
+      "title": "Možnosti",
+      "open": "Možnosti pro profil {name}"
+    },
+    "albumTeaser": {
+      "title": "Má soukromé album ({count, plural, one {# fotka} few {# fotky} other {# fotek}})",
+      "body": "Napiš mu a požádej o přístup – až ti album nasdílí, uvidíš ho přímo ve zprávách.",
+      "request": "Požádat o přístup",
+      "requestDraft": "Ahoj, můžu vidět tvoje soukromé album? 🙂"
+    }
   }
 }

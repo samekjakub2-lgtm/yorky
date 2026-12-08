@@ -7,6 +7,7 @@ import {
   ProfileAttributesSchema,
   type Role,
 } from '@/features/profile/attributes';
+import { type ProfilePrompt, parsePrompts, PromptsSchema } from '@/features/profile/prompts';
 import { ProfileDetailsSchema } from '@/features/profile/schemas';
 import type { z } from '@/lib/zod';
 
@@ -23,12 +24,17 @@ export type ProfileDraft = {
   role: Role | null;
   orientation: Orientation | null;
   looking_for: LookingFor[];
+  /** Profilové otázky v poradí zobrazenia; odpoveď je text z poľa (orezaný až pri uložení). */
+  prompts: ProfilePrompt[];
 };
 
 export type DraftField = keyof ProfileDraft;
 
 /** Zlúčená schéma – tie isté pravidlá ako Server Action `updateMyProfile` a CHECK v DB. */
-export const ProfileEditSchema = ProfileDetailsSchema.extend(ProfileAttributesSchema.shape);
+export const ProfileEditSchema = ProfileDetailsSchema.extend({
+  ...ProfileAttributesSchema.shape,
+  prompts: PromptsSchema,
+});
 export type ProfileEditValues = z.output<typeof ProfileEditSchema>;
 
 type ProfileRow = {
@@ -40,6 +46,8 @@ type ProfileRow = {
   role: string | null;
   orientation: string | null;
   looking_for: readonly string[] | null;
+  /** jsonb z DB – neznáme alebo neplatné položky sa vynechajú. */
+  prompts?: unknown;
 };
 
 const toText = (value: number | null) => value?.toString() ?? '';
@@ -54,6 +62,7 @@ export function draftFromProfile(profile: ProfileRow): ProfileDraft {
     role: parseRole(profile.role),
     orientation: parseOrientation(profile.orientation),
     looking_for: parseLookingFor(profile.looking_for),
+    prompts: parsePrompts(profile.prompts),
   };
 }
 
@@ -71,6 +80,7 @@ export function draftToInput(draft: ProfileDraft) {
     role: draft.role,
     orientation: draft.orientation,
     looking_for: draft.looking_for,
+    prompts: draft.prompts,
   };
 }
 
@@ -91,6 +101,10 @@ function normalized(draft: ProfileDraft, field: DraftField): string {
       return draft[field] ?? '';
     case 'looking_for':
       return parseLookingFor(draft.looking_for).join(',');
+    case 'prompts':
+      return JSON.stringify(
+        draft.prompts.map((item) => [item.prompt_key, item.answer.trim()] as const),
+      );
   }
 }
 
@@ -103,6 +117,7 @@ export const DRAFT_FIELDS: readonly DraftField[] = [
   'role',
   'orientation',
   'looking_for',
+  'prompts',
 ];
 
 /** Polia, ktoré sa líšia od uloženej verzie (keď zmenu vrátiš ručne, pole tu už nie je). */
