@@ -24,10 +24,14 @@ const base = draftFromProfile(row);
 const edit = (patch: Partial<ProfileDraft>): ProfileDraft => ({ ...base, ...patch });
 
 describe('koncept profilu', () => {
-  it('z profilu urobí koncept (čísla ako text, looking_for v kanonickom poradí)', () => {
+  it('z profilu urobí koncept (čísla ako text, looking_for bez zmeny)', () => {
     expect(base.height_cm).toBe('180');
     expect(base.weight_kg).toBe('');
-    expect(base.looking_for).toEqual(['relationship', 'chat']);
+    expect(base.looking_for).toEqual(['chat', 'relationship']);
+  });
+
+  it('iné poradie „Čo hľadám“ nie je zmena', () => {
+    expect(changedFields(base, edit({ looking_for: ['relationship', 'chat'] }))).toEqual([]);
   });
 
   it('bez zmeny nie je nič neuložené; ručne vrátená zmena tiež nie', () => {

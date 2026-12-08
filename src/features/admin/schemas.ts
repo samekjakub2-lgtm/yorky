@@ -1,5 +1,7 @@
 import { z } from '@/lib/zod';
 
+import { ATTRIBUTE_KINDS, AttributeKeySchema } from '@/features/profile/attributes';
+
 export const REPORT_STATUSES = ['open', 'in_review', 'resolved', 'dismissed'] as const;
 export type ReportStatus = (typeof REPORT_STATUSES)[number];
 export const ReportStatusSchema = z.enum(REPORT_STATUSES);
@@ -56,3 +58,27 @@ export function parsePage(value: string | string[] | undefined): number {
 export const USER_FILTERS = ['all', 'premium', 'banned', 'verified', 'no_profile'] as const;
 export type UserFilter = (typeof USER_FILTERS)[number];
 export const UserFilterSchema = z.enum(USER_FILTERS);
+
+/** Voľby „O mne v skratke“ (/admin/moznosti) – rovnaké pravidlá overujú admin_*_profile_option. */
+export const MAX_OPTION_LABEL = 24;
+const OptionLabelSchema = z
+  .string()
+  .transform((value) => value.replace(/\s+/g, ' ').trim())
+  .pipe(z.string().min(1).max(MAX_OPTION_LABEL));
+const OptionRefSchema = z.object({
+  attribute: z.enum(ATTRIBUTE_KINDS),
+  key: AttributeKeySchema,
+});
+
+export const SaveProfileOptionSchema = z.object({
+  attribute: z.enum(ATTRIBUTE_KINDS),
+  /** null = nová voľba (kľúč vytvorí DB zo SK názvu). */
+  key: AttributeKeySchema.nullable(),
+  labelSk: OptionLabelSchema,
+  labelCs: OptionLabelSchema,
+});
+export const SetProfileOptionActiveSchema = OptionRefSchema.extend({ active: z.boolean() });
+export const MoveProfileOptionSchema = OptionRefSchema.extend({
+  direction: z.enum(['up', 'down']),
+});
+export const DeleteProfileOptionSchema = OptionRefSchema;

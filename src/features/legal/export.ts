@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { getFormatter, getTranslations } from 'next-intl/server';
+import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 
 import { CONTACT } from '@/config/legal';
 import {
@@ -8,6 +8,8 @@ import {
   type ExportAlbum,
   type ExportConversation,
 } from '@/features/legal/export-data';
+import { type AttributeCatalog, labelFor } from '@/features/profile/attribute-catalog';
+import { getAttributeCatalog } from '@/features/profile/queries';
 import { createClient } from '@/lib/supabase/server';
 import { createZip, type ZipEntry } from '@/lib/zip';
 
@@ -85,6 +87,23 @@ function manualGrant(
   };
 }
 
+/** Čitateľné názvy volieb „O mne v skratke“ k uloženým kľúčom (skrytá voľba = kľúč). */
+function attributeLabels(
+  catalog: AttributeCatalog,
+  row: { role: string | null; orientation: string | null; looking_for: string[] | null },
+  locale: string,
+) {
+  return {
+    role: row.role ? (labelFor(catalog, 'role', row.role, locale) ?? row.role) : null,
+    orientation: row.orientation
+      ? (labelFor(catalog, 'orientation', row.orientation, locale) ?? row.orientation)
+      : null,
+    looking_for: (row.looking_for ?? []).map(
+      (key) => labelFor(catalog, 'looking_for', key, locale) ?? key,
+    ),
+  };
+}
+
 export async function buildMyDataExport(): Promise<DataExportResult> {
   const supabase = await createClient();
   const { data: userData } = await supabase.auth.getUser();
@@ -149,6 +168,7 @@ export async function buildMyDataExport(): Promise<DataExportResult> {
       supabase.rpc('my_stories'),
     ]);
     if (profile.error || entitlement.error) throw new Error('export_profile_failed');
+    const [catalog, locale] = await Promise.all([getAttributeCatalog(), getLocale()]);
 
     const conversationRows = must(conversations, 'conversations');
     const withMessages: ExportConversation[] = [];
@@ -163,7 +183,9 @@ export async function buildMyDataExport(): Promise<DataExportResult> {
       userId: user.id,
       generatedAt: new Date().toISOString(),
       account: { email: user.email ?? null, created_at: user.created_at },
-      profile: profile.data,
+      profile: profile.data
+        ? { ...profile.data, attribute_labels: attributeLabels(catalog, profile.data, locale) }
+        : null,
       profilePhotos: must(photos, 'photos'),
       consents: must(consents, 'consents'),
       likesSent: must(likes, 'likes'),

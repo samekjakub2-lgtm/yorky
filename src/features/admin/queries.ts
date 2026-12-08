@@ -215,3 +215,11 @@ export async function getUserVerification(userId: string) {
   if (error) fail('user_verification', error.code);
   return data[0] ?? null;
 }
+
+/** Všetky voľby „O mne v skratke“ vrátane skrytých + počet profilov (iba admin). */
+export async function listProfileOptions() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('admin_list_profile_options');
+  if (error) fail('list_profile_options', error.code);
+  return data;
+}

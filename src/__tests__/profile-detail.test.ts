@@ -94,9 +94,9 @@ describe('profilové otázky – schéma', () => {
 });
 
 describe('spoločné štítky „Čo hľadám“', () => {
-  it('vráti prienik známych hodnôt', () => {
+  it('vráti prienik platných kľúčov (zobrazenie ešte filtruje katalóg)', () => {
     expect([
-      ...sharedLookingFor(['chat', 'relationship', 'x'], ['relationship', 'friends', 'x']),
+      ...sharedLookingFor(['chat', 'relationship', 'X!'], ['relationship', 'friends', 'X!']),
     ]).toEqual(['relationship']);
     expect(sharedLookingFor(null, ['chat']).size).toBe(0);
   });

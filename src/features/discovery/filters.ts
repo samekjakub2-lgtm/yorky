@@ -1,6 +1,10 @@
 import { z } from '@/lib/zod';
 
-import { LookingForListSchema, RoleSchema, ROLES } from '@/features/profile/attributes';
+import {
+  LookingForListSchema,
+  MAX_OPTIONS_PER_ATTRIBUTE,
+  RoleSchema,
+} from '@/features/profile/attributes';
 
 export const FILTER_AGE_MIN = 18;
 export const FILTER_AGE_MAX = 99;
@@ -14,8 +18,8 @@ export const DiscoveryFiltersSchema = z
     ageMax: AgeSchema,
     roles: z
       .array(RoleSchema)
-      .max(ROLES.length)
-      .transform((values) => ROLES.filter((role) => values.includes(role))),
+      .max(MAX_OPTIONS_PER_ATTRIBUTE)
+      .transform((values) => [...new Set(values)]),
     lookingFor: LookingForListSchema,
     withPhoto: z.boolean(),
     onlineOnly: z.boolean(),

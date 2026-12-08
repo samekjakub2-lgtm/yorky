@@ -5,12 +5,6 @@ import { useTranslations } from 'next-intl';
 
 import type { PublicProfile } from '@/features/profile/api';
 import { useAttributeLabels } from '@/features/profile/attribute-labels';
-import {
-  type LookingFor,
-  parseLookingFor,
-  parseOrientation,
-  parseRole,
-} from '@/features/profile/attributes';
 import { sharedLookingFor } from '@/features/profile-detail/shared-tags';
 
 /**
@@ -26,16 +20,12 @@ export function ProfileTags({
 }) {
   const t = useTranslations('profileDetail');
   const labels = useAttributeLabels();
-  const role = parseRole(person.role);
-  const orientation = parseOrientation(person.orientation);
-  const lookingFor = parseLookingFor(person.looking_for);
-  const shared = myLookingFor
-    ? sharedLookingFor(myLookingFor, person.looking_for)
-    : new Set<LookingFor>();
-  const basics = [
-    ...(role ? [labels.role(role)] : []),
-    ...(orientation ? [labels.orientation(orientation)] : []),
-  ];
+  const role = labels.role(person.role);
+  const orientation = labels.orientation(person.orientation);
+  // Iba voľby, ktoré katalóg pozná (skryté adminom sa nezobrazia), v poradí z admin panela.
+  const lookingFor = labels.visibleLookingFor(person.looking_for);
+  const shared = myLookingFor ? sharedLookingFor(myLookingFor, lookingFor) : new Set<string>();
+  const basics = [...(role ? [role] : []), ...(orientation ? [orientation] : [])];
 
   if (basics.length === 0 && lookingFor.length === 0) return null;
 

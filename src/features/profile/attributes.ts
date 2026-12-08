@@ -1,32 +1,32 @@
 import { z } from '@/lib/zod';
 
-/** Povolené hodnoty profilových atribútov – musia sedieť s check obmedzeniami v DB. */
-export const ROLES = ['top', 'bottom', 'versatile', 'married', 'scat', 'fake_gay'] as const;
-export const ORIENTATIONS = ['gay', 'bi', 'curious'] as const;
-export const LOOKING_FOR = [
-  'relationship',
-  'casual',
-  'chat',
-  'friends',
-  'fling',
-  'rimming',
-  'facesitting',
-  'gloryhole',
-] as const;
+/**
+ * Profilové atribúty „O mne v skratke“. Zoznam volieb a ich názvy sú v DB
+ * (`public.profile_attribute_options`, spravuje admin v /admin/moznosti) – v kóde je iba
+ * formát kľúča. Či je kľúč platná aktívna voľba, overí server (trigger na profiles).
+ */
+export const ATTRIBUTE_KINDS = ['role', 'orientation', 'looking_for'] as const;
+export type AttributeKind = (typeof ATTRIBUTE_KINDS)[number];
 
-export type Role = (typeof ROLES)[number];
-export type Orientation = (typeof ORIENTATIONS)[number];
-export type LookingFor = (typeof LOOKING_FOR)[number];
+/** Najviac volieb v jednej skupine (stráži aj DB). */
+export const MAX_OPTIONS_PER_ATTRIBUTE = 30;
 
-export const RoleSchema = z.enum(ROLES);
-export const OrientationSchema = z.enum(ORIENTATIONS);
-export const LookingForSchema = z.enum(LOOKING_FOR);
+const KEY_PATTERN = /^[a-z0-9_]{1,32}$/;
 
-/** Multi-select: bez duplicít, v kanonickom poradí. */
+export type Role = string;
+export type Orientation = string;
+export type LookingFor = string;
+
+export const AttributeKeySchema = z.string().regex(KEY_PATTERN);
+export const RoleSchema = AttributeKeySchema;
+export const OrientationSchema = AttributeKeySchema;
+export const LookingForSchema = AttributeKeySchema;
+
+/** Multi-select: bez duplicít, v poradí výberu (zobrazenie radí podľa katalógu). */
 export const LookingForListSchema = z
   .array(LookingForSchema)
-  .max(LOOKING_FOR.length)
-  .transform((values) => LOOKING_FOR.filter((value) => values.includes(value)));
+  .max(MAX_OPTIONS_PER_ATTRIBUTE)
+  .transform((values) => [...new Set(values)]);
 
 export const ProfileAttributesSchema = z.object({
   role: RoleSchema.nullable(),
@@ -34,17 +34,18 @@ export const ProfileAttributesSchema = z.object({
   looking_for: LookingForListSchema,
 });
 
-/** Hodnota z DB (text) → známa hodnota alebo null (neznáme hodnoty ignorujeme). */
+const isKey = (value: unknown): value is string =>
+  typeof value === 'string' && KEY_PATTERN.test(value);
+
+/** Hodnota z DB (text) → kľúč alebo null. Či ho zobraziť, rozhodne katalóg. */
 export function parseRole(value: string | null | undefined): Role | null {
-  const parsed = RoleSchema.safeParse(value);
-  return parsed.success ? parsed.data : null;
+  return isKey(value) ? value : null;
 }
 
 export function parseOrientation(value: string | null | undefined): Orientation | null {
-  const parsed = OrientationSchema.safeParse(value);
-  return parsed.success ? parsed.data : null;
+  return isKey(value) ? value : null;
 }
 
 export function parseLookingFor(values: readonly string[] | null | undefined): LookingFor[] {
-  return LOOKING_FOR.filter((value) => values?.includes(value));
+  return [...new Set((values ?? []).filter(isKey))];
 }

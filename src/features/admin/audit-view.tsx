@@ -20,6 +20,12 @@ const KNOWN_ACTIONS = [
   'premium_grant',
   'premium_revoke',
   'status_clear',
+  'profile_option_create',
+  'profile_option_rename',
+  'profile_option_hide',
+  'profile_option_show',
+  'profile_option_move',
+  'profile_option_delete',
 ] as const;
 type KnownAction = (typeof KNOWN_ACTIONS)[number];
 

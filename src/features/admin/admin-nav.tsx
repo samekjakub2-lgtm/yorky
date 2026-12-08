@@ -10,16 +10,24 @@ const ITEMS = [
   { href: '/admin/verifications', key: 'verifications' },
   { href: '/admin/users', key: 'users' },
   { href: '/admin/audit', key: 'audit' },
+  { href: '/admin/moznosti', key: 'options', adminOnly: true },
 ] as const;
 
 /** Na mobile vodorovné záložky, na desktope bočné menu. */
-export function AdminNav({ pendingVerifications }: { pendingVerifications: number }) {
+export function AdminNav({
+  pendingVerifications,
+  isAdmin,
+}: {
+  pendingVerifications: number;
+  /** Moderátor nevidí admin-only položky (stránka by mu aj tak vrátila 404). */
+  isAdmin: boolean;
+}) {
   const t = useTranslations('admin.nav');
   const pathname = usePathname();
   return (
     <nav aria-label={t('label')} className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
       <ul className="flex gap-2 md:flex-col md:gap-1">
-        {ITEMS.map((item) => {
+        {ITEMS.filter((item) => isAdmin || !('adminOnly' in item)).map((item) => {
           const active =
             item.href === '/admin' ? pathname === '/admin' : pathname.startsWith(item.href);
           return (
