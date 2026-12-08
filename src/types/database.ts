@@ -1123,6 +1123,10 @@ export type Database = {
           is_premium: boolean;
         }[];
       };
+      admin_set_profile_option_active: {
+        Args: { p_active: boolean; p_attribute: string; p_key: string };
+        Returns: undefined;
+      };
       admin_set_report_status: {
         Args: {
           p_note?: string;
@@ -1132,10 +1136,6 @@ export type Database = {
         Returns: undefined;
       };
       admin_unban_user: { Args: { p_reason: string; p_user_id: string }; Returns: undefined };
-      admin_set_profile_option_active: {
-        Args: { p_active: boolean; p_attribute: string; p_key: string };
-        Returns: undefined;
-      };
       admin_user_verification: {
         Args: { p_user_id: string };
         Returns: {
