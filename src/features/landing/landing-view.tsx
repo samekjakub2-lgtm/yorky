@@ -6,7 +6,7 @@ import { BrandHero } from '@/components/brand-mark';
 import { buttonClassName } from '@/components/button';
 import { LegalLinks } from '@/features/legal/legal-links';
 import { LanguageSwitcher } from '@/features/locale/language-switcher';
-import { JsonLd, webApplicationJsonLd } from '@/features/seo/json-ld';
+import { JsonLd, organizationJsonLd, webApplicationJsonLd } from '@/features/seo/json-ld';
 import { ContentLinks } from '@/features/seo/content-links';
 import { HOME_PATHS } from '@/features/seo/paths';
 
@@ -73,11 +73,14 @@ export async function LandingView() {
           <LegalLinks className="text-white/60" />
         </section>
         <JsonLd
-          data={webApplicationJsonLd({
-            locale,
-            path: HOME_PATHS[locale],
-            description: t('metaDescription'),
-          })}
+          data={[
+            organizationJsonLd(),
+            webApplicationJsonLd({
+              locale,
+              path: HOME_PATHS[locale],
+              description: t('metaDescription'),
+            }),
+          ]}
         />
       </main>
     </div>

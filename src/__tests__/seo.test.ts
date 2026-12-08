@@ -5,8 +5,14 @@ import sitemap from '@/app/sitemap';
 import { CITIES } from '@/features/cities/content';
 import { ARTICLES } from '@/features/guide/content';
 import { headingId, parseMarkdown } from '@/features/guide/markdown';
-import { faqPageJsonLd, serializeJsonLd } from '@/features/seo/json-ld';
-import { languageAlternates, seoMetadata } from '@/features/seo/metadata';
+import { faqPageJsonLd, organizationJsonLd, serializeJsonLd } from '@/features/seo/json-ld';
+import {
+  BRAND_ICON_SIZES,
+  BRAND_ICONS,
+  BRAND_LOGO,
+  languageAlternates,
+  seoMetadata,
+} from '@/features/seo/metadata';
 import { contentLocaleForPath, isPublicContentPath } from '@/features/seo/paths';
 
 describe('jazyk verejného obsahu podľa URL', () => {
@@ -44,6 +50,14 @@ describe('robots.txt', () => {
       ]),
     );
     expect(rule?.disallow).toBe('/');
+  });
+
+  it('povoľuje favicon a logo, aby ich Google ukázal vo výsledkoch', () => {
+    const allow = (Array.isArray(rule?.allow) ? rule.allow : [rule?.allow]) as string[];
+    const allowed = (path: string) => allow.some((prefix) => path.startsWith(prefix));
+    for (const { url } of BRAND_ICONS.icon) expect(allowed(url)).toBe(true);
+    expect(allowed(BRAND_LOGO.path)).toBe(true);
+    expect(allowed('/favicon.ico')).toBe(true);
   });
 
   it('nemenuje admin panel ani interné cesty', () => {
@@ -99,6 +113,12 @@ describe('metadata', () => {
     expect(meta.title).toEqual({ absolute: 'Brno · Yorky' });
     expect(meta.robots).toEqual({ index: true, follow: true });
     expect(meta.openGraph).toMatchObject({ locale: 'cs_CZ', alternateLocale: ['sk_SK'] });
+    expect(meta.icons).toEqual(BRAND_ICONS);
+  });
+
+  it('favicon pre Google je štvorcový a má rozmer násobku 48 px', () => {
+    for (const size of BRAND_ICON_SIZES) expect(size % 48).toBe(0);
+    for (const { sizes } of BRAND_ICONS.icon) expect(sizes).toMatch(/^(\d+)x\1$/);
   });
 });
 
@@ -113,6 +133,14 @@ describe('JSON-LD', () => {
     );
     expect(out).not.toContain('<');
     expect(JSON.parse(out)).toMatchObject({ '@type': 'FAQPage' });
+  });
+
+  it('Organization má logo na vlastnej doméne', () => {
+    expect(organizationJsonLd()).toMatchObject({
+      '@type': 'Organization',
+      url: 'https://www.yorky.sk',
+      logo: { url: `https://www.yorky.sk${BRAND_LOGO.path}` },
+    });
   });
 });
 

@@ -8,6 +8,7 @@ import type { ReactNode } from 'react';
 
 import { Providers } from '@/app/providers';
 import { SITE_URL } from '@/config/legal';
+import { NEUTRAL_APPLE_ICON } from '@/features/seo/metadata';
 import { readTheme } from '@/features/theme/server';
 import { THEME_COLOR } from '@/features/theme/theme';
 
@@ -27,7 +28,11 @@ export async function generateMetadata(): Promise<Metadata> {
     applicationName: t('title'),
     appleWebApp: { capable: true, title: t('title'), statusBarStyle: 'black-translucent' },
     formatDetection: { telephone: false },
-    icons: { apple: '/icons/apple-touch-icon.png' },
+    // Neutrálna ikona vnútri aplikácie; verejné stránky majú symbol loga (features/seo/metadata.ts).
+    icons: {
+      icon: [{ url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+      apple: NEUTRAL_APPLE_ICON,
+    },
     // Predvolene sa neindexuje nič; verejné stránky to prepíšu (features/seo/metadata.ts).
     robots: { index: false, follow: false },
   };
