@@ -1,6 +1,6 @@
 'use client';
 
-import { ImagePlus } from 'lucide-react';
+import { Camera, ImagePlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
 
@@ -8,6 +8,8 @@ import { BottomSheet } from '@/components/bottom-sheet';
 import { Button } from '@/components/button';
 import { useCreateStory } from '@/features/stories/api';
 import { normalizeCaption, STORY_CAPTION_MAX } from '@/features/stories/schemas';
+import { StoryCamera } from '@/features/stories/story-camera';
+import { isCameraSupported } from '@/lib/platform/camera';
 
 /** Chyby, ktoré má zmysel ukázať samostatne; ostatné = všeobecná chyba. */
 const KNOWN_ERRORS = ['incognito', 'too_many', 'rate_limited', 'decode_failed'] as const;
@@ -16,7 +18,8 @@ const isKnownError = (value: string): value is KnownError =>
   (KNOWN_ERRORS as readonly string[]).includes(value);
 
 /**
- * Nový príbeh: výber fotky (prekóduje sa – bez EXIF/GPS), voliteľný text do 120 znakov, Zdieľať.
+ * Nový príbeh: fotka z galérie alebo z fotoaparátu v stránke (prekóduje sa – bez EXIF/GPS),
+ * voliteľný text do 120 znakov, Zdieľať.
  * Náhľad je iba v pamäti (blob URL), nič sa neukladá v zariadení.
  */
 export function StoryComposer({
@@ -41,6 +44,7 @@ export function StoryComposer({
   const [caption, setCaption] = useState('');
   const [error, setError] = useState<string>();
   const [wasOpen, setWasOpen] = useState(open);
+  const [cameraOpen, setCameraOpen] = useState(false);
 
   // Pri každom otvorení začni načisto.
   if (open !== wasOpen) {
@@ -51,7 +55,14 @@ export function StoryComposer({
       setCaption('');
       setError(undefined);
     }
+    setCameraOpen(false);
   }
+
+  const applyPhoto = (picked: File) => {
+    setFile(picked);
+    setPreview(URL.createObjectURL(picked));
+    setError(undefined);
+  };
 
   useEffect(() => {
     if (!preview) return;
@@ -84,7 +95,7 @@ export function StoryComposer({
       footer={
         <Button
           loading={create.isPending}
-          disabled={!file || tooLong}
+          disabled={!file || tooLong || cameraOpen}
           onClick={() => void onShare()}>
           {t('share')}
         </Button>
@@ -100,35 +111,62 @@ export function StoryComposer({
           onChange={(event) => {
             const picked = event.target.files?.[0] ?? null;
             event.target.value = '';
-            if (picked) {
-              setFile(picked);
-              setPreview(URL.createObjectURL(picked));
-              setError(undefined);
-            }
+            if (picked) applyPhoto(picked);
           }}
         />
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          aria-label={file ? t('changePhoto') : t('pickPhoto')}
-          className="bg-surface relative mx-auto flex aspect-[9/16] w-full max-w-[15rem] items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed border-black/10 outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] dark:border-white/15">
-          {preview ? (
-            <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={preview} alt="" className="size-full object-cover" />
-              {clean ? (
-                <span className="absolute inset-x-3 bottom-3 rounded-2xl bg-black/55 px-3 py-2 text-center text-sm font-semibold break-words text-white">
-                  {clean}
+        {cameraOpen ? (
+          <StoryCamera
+            onCapture={(photo) => {
+              setCameraOpen(false);
+              applyPhoto(photo);
+            }}
+            onCancel={() => setCameraOpen(false)}
+            onError={() => {
+              setCameraOpen(false);
+              setError(t('cameraError'));
+            }}
+          />
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              aria-label={file ? t('changePhoto') : t('pickPhoto')}
+              className="bg-surface relative mx-auto flex aspect-[9/16] w-full max-w-[15rem] items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed border-black/10 outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] dark:border-white/15">
+              {preview ? (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={preview} alt="" className="size-full object-cover" />
+                  {clean ? (
+                    <span className="absolute inset-x-3 bottom-3 rounded-2xl bg-black/55 px-3 py-2 text-center text-sm font-semibold break-words text-white">
+                      {clean}
+                    </span>
+                  ) : null}
+                </>
+              ) : (
+                <span className="text-muted flex flex-col items-center gap-2 px-6 text-center text-sm font-semibold">
+                  <ImagePlus aria-hidden className="text-accent size-8" />
+                  {t('pickPhoto')}
                 </span>
-              ) : null}
-            </>
-          ) : (
-            <span className="text-muted flex flex-col items-center gap-2 px-6 text-center text-sm font-semibold">
-              <ImagePlus aria-hidden className="text-accent size-8" />
-              {t('pickPhoto')}
-            </span>
-          )}
-        </button>
+              )}
+            </button>
+            <div className="grid grid-cols-2 gap-3">
+              <Button
+                variant="secondary"
+                onClick={() =>
+                  // Bez getUserMedia (starý prehliadač) aspoň systémový výber fotky.
+                  isCameraSupported() ? setCameraOpen(true) : inputRef.current?.click()
+                }>
+                <Camera aria-hidden className="mr-2 size-5" />
+                {t('takePhoto')}
+              </Button>
+              <Button variant="secondary" onClick={() => inputRef.current?.click()}>
+                <ImagePlus aria-hidden className="mr-2 size-5" />
+                {t('fromGallery')}
+              </Button>
+            </div>
+          </>
+        )}
 
         <div className="flex flex-col gap-1">
           <label htmlFor={captionId} className="text-sm font-semibold">

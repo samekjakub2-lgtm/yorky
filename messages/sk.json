@@ -1317,7 +1317,16 @@
     "viewersEmpty": "Príbeh zatiaľ nikto nevidel.",
     "viewersFailed": "Zoznam sa nepodarilo načítať.",
     "viewersHint": "Ľudí v režime inkognito ani zablokovaných tu neuvidíš.",
-    "openAuthorProfile": "Otvoriť profil používateľa {name}"
+    "openAuthorProfile": "Otvoriť profil používateľa {name}",
+    "takePhoto": "Odfotiť",
+    "fromGallery": "Z galérie",
+    "camera": {
+      "preview": "Náhľad fotoaparátu",
+      "flip": "Prepnúť prednú a zadnú kameru",
+      "cancel": "Zrušiť",
+      "shoot": "Odfotiť"
+    },
+    "cameraError": "Fotoaparát sa nepodarilo spustiť. Povoľ prístup ku kamere v nastaveniach prehliadača alebo vyber fotku z galérie."
   },
   "taps": {
     "title": "Žmurknúť",
