@@ -2,12 +2,13 @@
 
 import { ChevronLeft, ChevronRight, Lock, X } from 'lucide-react';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { type PointerEvent, useEffect, useRef, useState } from 'react';
 
 import { Photo } from '@/components/photo';
 import { useAlbumPhotoUrls, useRevokeAlbumAccess, useSharedAlbum } from '@/features/albums/api';
 import { albumCardStatusFromMessage } from '@/features/albums/schemas';
 import type { ChatMessage } from '@/features/chat/messages-cache';
+import { type Point, swipeResult } from '@/lib/gestures/zoom-math';
 
 /**
  * Karta súkromného albumu v chate. Odosielateľ vidí stav prístupu a môže ho jedným ťukom
@@ -113,9 +114,14 @@ export function AlbumCard({
   );
 }
 
+/** Pohyb do tejto vzdialenosti (px) je ešte ťuk, nie ťah. */
+const TAP_SLOP = 10;
+
 /**
  * Prehliadač albumu na celú obrazovku. URL sa podpisujú až pri otvorení (60 s) a držia
  * sa iba v pamäti. Prijaté fotky sú rozmazané, kým ich používateľ neodkryje.
+ * Listovanie: potiahnutie prstom doľava/doprava (aj myšou), šípky, klávesnica;
+ * potiahnutie nadol zatvorí.
  */
 function AlbumViewer({
   title,
@@ -135,6 +141,36 @@ function AlbumViewer({
   const closeRef = useRef<HTMLButtonElement>(null);
   const path = paths[index];
   const url = path ? urls.data?.get(path) : undefined;
+  const swipe = useRef<{ start: Point; at: number; id: number } | null>(null);
+  // Ťah nesmie zároveň „ťuknúť“ na Zobraziť fotku.
+  const dragged = useRef(false);
+
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (!event.isPrimary) return;
+    swipe.current = {
+      start: { x: event.clientX, y: event.clientY },
+      at: event.timeStamp,
+      id: event.pointerId,
+    };
+    dragged.current = false;
+  };
+  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    const start = swipe.current;
+    swipe.current = null;
+    if (!start || start.id !== event.pointerId) return;
+    const delta = { x: event.clientX - start.start.x, y: event.clientY - start.start.y };
+    if (Math.hypot(delta.x, delta.y) > TAP_SLOP) dragged.current = true;
+    const result = swipeResult(
+      delta,
+      event.timeStamp - start.at,
+      event.currentTarget.clientWidth,
+      index,
+      paths.length,
+    );
+    if (result === 'next') setIndex((i) => Math.min(i + 1, paths.length - 1));
+    else if (result === 'prev') setIndex((i) => Math.max(i - 1, 0));
+    else if (result === 'close') onClose();
+  };
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -168,7 +204,13 @@ function AlbumViewer({
         </button>
       </header>
 
-      <div className="relative flex min-h-0 flex-1 items-center justify-center py-4">
+      <div
+        className="relative flex min-h-0 flex-1 touch-none items-center justify-center py-4 select-none"
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => {
+          swipe.current = null;
+        }}>
         {url ? (
           <div className="relative max-h-full overflow-hidden rounded-2xl">
             <Photo
@@ -179,7 +221,9 @@ function AlbumViewer({
             {revealed ? null : (
               <button
                 type="button"
-                onClick={() => setRevealed(true)}
+                onClick={() => {
+                  if (!dragged.current) setRevealed(true);
+                }}
                 className="absolute inset-0 flex items-center justify-center bg-black/20 text-sm font-semibold">
                 {t('reveal')}
               </button>
