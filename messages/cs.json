@@ -1317,7 +1317,16 @@
     "viewersEmpty": "Příběh zatím nikdo neviděl.",
     "viewersFailed": "Seznam se nepodařilo načíst.",
     "viewersHint": "Lidi v režimu inkognito ani zablokované tu neuvidíš.",
-    "openAuthorProfile": "Otevřít profil uživatele {name}"
+    "openAuthorProfile": "Otevřít profil uživatele {name}",
+    "takePhoto": "Vyfotit",
+    "fromGallery": "Z galerie",
+    "camera": {
+      "preview": "Náhled fotoaparátu",
+      "flip": "Přepnout přední a zadní kameru",
+      "cancel": "Zrušit",
+      "shoot": "Vyfotit"
+    },
+    "cameraError": "Fotoaparát se nepodařilo spustit. Povol přístup ke kameře v nastavení prohlížeče nebo vyber fotku z galerie."
   },
   "taps": {
     "title": "Mrknout",
