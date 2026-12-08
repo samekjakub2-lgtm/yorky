@@ -11,6 +11,7 @@ import { PhotoManager } from '@/features/profile/photo-manager';
 import { AttributesFields } from '@/features/profile/profile-attributes-form';
 import { AboutFields, BodyFields } from '@/features/profile/profile-details-form';
 import { ProfileHeader } from '@/features/profile/profile-header';
+import { PromptsFields } from '@/features/profile/profile-prompts-form';
 import { ProfileSettingsTab } from '@/features/profile/profile-settings-tab';
 import { SaveBar } from '@/features/profile/save-bar';
 import { PROFILE_TABS, type ProfileTab } from '@/features/profile/tabs';
@@ -144,6 +145,16 @@ function ProfileTabs({ profile, initialTab }: { profile: MyProfile; initialTab: 
           </div>
           <Section id="about-title" title={t('details.title')}>
             <AboutFields draft={form.draft} invalid={form.invalid} onChange={form.set} />
+          </Section>
+          <Section
+            id="prompts-title"
+            title={t('promptsSection.title')}
+            hint={t('promptsSection.hint')}>
+            <PromptsFields
+              prompts={form.draft.prompts}
+              invalid={form.invalid}
+              onChange={form.set}
+            />
           </Section>
           <Section id="body-title" title={t('details.bodyTitle')} hint={t('details.bodyHint')}>
             <BodyFields draft={form.draft} invalid={form.invalid} onChange={form.set} />

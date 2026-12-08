@@ -277,3 +277,24 @@ body {
 .story-glow {
   box-shadow: 0 0 14px -2px color-mix(in srgb, var(--accent-2) 70%, transparent);
 }
+
+/* Žmurknutie: krátke „pop“ emoji po kliknutí (bez animácie pri prefers-reduced-motion). */
+@keyframes tap-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35) rotate(-8deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@utility animate-tap-pop {
+  animation: tap-pop 360ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-tap-pop {
+    animation: none;
+  }
+}

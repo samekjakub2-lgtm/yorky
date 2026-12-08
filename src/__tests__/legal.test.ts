@@ -144,6 +144,12 @@ describe('GDPR export', () => {
     });
   });
 
+  it('profil obsahuje profilové otázky s odpoveďami', () => {
+    const prompts = [{ prompt_key: 'ideal_evening', answer: 'Kino a víno' }];
+    const { json } = assembleExport({ ...source, profile: { ...source.profile, prompts } });
+    expect((json as { profile: Record<string, unknown> }).profile).toMatchObject({ prompts });
+  });
+
   it('druhú stranu uvádza iba menom, bez ID, a neobsahuje polohu', () => {
     const { json } = assembleExport(source);
     const text = JSON.stringify(json);

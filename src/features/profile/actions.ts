@@ -8,6 +8,7 @@ import { z } from '@/lib/zod';
 import { recordMyConsents } from '@/features/legal/actions';
 import { ConsentInputSchema } from '@/features/legal/schemas';
 import { ProfileAttributesSchema } from '@/features/profile/attributes';
+import { PromptsSchema } from '@/features/profile/prompts';
 import {
   CreateProfileSchema,
   MAX_PHOTOS,
@@ -26,6 +27,7 @@ const ProfileUpdateSchema = ProfileDetailsSchema.extend({
   hide_online: z.boolean(),
   is_incognito: z.boolean(), // server overí prémium (trigger enforce_premium_features)
   locale: z.enum(['sk', 'cs']),
+  prompts: PromptsSchema,
 }).partial();
 
 const OnboardingSchema = CreateProfileSchema.extend({ consents: ConsentInputSchema });
