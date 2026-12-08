@@ -1445,6 +1445,7 @@ export type Database = {
           match_id: string;
         }[];
       };
+      reorder_my_photos: { Args: { p_photo_ids: string[] }; Returns: undefined };
       reset_passes: { Args: Record<PropertyKey, never>; Returns: number };
       revoke_album_access: { Args: { p_album_id: string; p_user_id: string }; Returns: undefined };
       rewind_last_swipe: {

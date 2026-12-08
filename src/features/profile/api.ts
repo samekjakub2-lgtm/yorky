@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { addMyPhoto, deleteMyPhoto } from '@/features/profile/actions';
+import { addMyPhoto, deleteMyPhoto, reorderMyPhotos } from '@/features/profile/actions';
 import { stripMetadataAndResize } from '@/lib/platform/images';
 import { createClient, PROFILE_PHOTOS_BUCKET } from '@/lib/supabase/client';
 import type { Database } from '@/types/database';
@@ -104,10 +104,55 @@ export async function uploadProfilePhoto(userId: string, file: File) {
   return path;
 }
 
+/**
+ * Nahrá jednu alebo viac fotiek postupne (poradie výberu = poradie v albume). Vráti počet
+ * nahraných; pri chybe sa zastaví a už nahrané fotky ostanú.
+ */
 export function useUploadPhoto(userId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (file: File) => uploadProfilePhoto(userId, file),
+    mutationFn: async (files: readonly File[]) => {
+      let uploaded = 0;
+      for (const file of files) {
+        await uploadProfilePhoto(userId, file);
+        uploaded += 1;
+        await queryClient.invalidateQueries({ queryKey: profileKeys.myPhotos });
+      }
+      return uploaded;
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: profileKeys.myPhotos }),
+  });
+}
+
+type MyPhoto = { id: string; storage_path: string; position: number };
+
+/**
+ * Zmena poradia fotiek (prvá = profilová). Optimisticky prekreslí album aj avatar v hlavičke,
+ * pri chybe vráti pôvodné poradie.
+ */
+export function useReorderPhotos() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (ids: string[]) => {
+      const result = await reorderMyPhotos(ids);
+      if (!result.ok) throw new Error(result.error);
+    },
+    onMutate: async (ids) => {
+      await queryClient.cancelQueries({ queryKey: profileKeys.myPhotos });
+      const previous = queryClient.getQueryData<MyPhoto[]>(profileKeys.myPhotos);
+      if (previous) {
+        const byId = new Map(previous.map((p) => [p.id, p]));
+        const next = ids.flatMap((id, position) => {
+          const photo = byId.get(id);
+          return photo ? [{ ...photo, position }] : [];
+        });
+        queryClient.setQueryData(profileKeys.myPhotos, next);
+      }
+      return { previous };
+    },
+    onError: (_error, _ids, context) => {
+      if (context?.previous) queryClient.setQueryData(profileKeys.myPhotos, context.previous);
+    },
     onSettled: () => queryClient.invalidateQueries({ queryKey: profileKeys.myPhotos }),
   });
 }

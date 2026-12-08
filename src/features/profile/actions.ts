@@ -73,7 +73,8 @@ export async function updateMyProfile(input: unknown): Promise<ActionResult> {
 
 /**
  * Zaeviduje fotku, ktorú klient už nahral do Storage (vyčistenú od EXIF).
- * Pozíciu vyberá server – prvé voľné miesto 0–5.
+ * Nová fotka ide vždy na koniec albumu – profilová (prvá) sa tak nikdy nezmení sama od seba.
+ * Ak je za poslednou fotkou plno (medzery po zmazaní), poradie sa najprv zhutní.
  */
 export async function addMyPhoto(input: unknown): Promise<ActionResult> {
   const parsed = PhotoPathSchema.safeParse(input);
@@ -85,17 +86,42 @@ export async function addMyPhoto(input: unknown): Promise<ActionResult> {
   const supabase = await createClient();
   const { data: photos, error: listError } = await supabase
     .from('profile_photos')
-    .select('position')
-    .eq('user_id', userId);
+    .select('id, position')
+    .eq('user_id', userId)
+    .order('position');
   if (listError) return fail(fromDbError(listError));
+  if (photos.length >= MAX_PHOTOS) return fail('invalid_input');
 
-  const taken = new Set(photos.map((p) => p.position));
-  const position = Array.from({ length: MAX_PHOTOS }, (_, i) => i).find((i) => !taken.has(i));
-  if (position === undefined) return fail('invalid_input');
+  const last = photos.at(-1)?.position ?? -1;
+  if (last + 1 >= MAX_PHOTOS) {
+    const { error: compactError } = await supabase.rpc('reorder_my_photos', {
+      p_photo_ids: photos.map((p) => p.id),
+    });
+    if (compactError) return fail(fromDbError(compactError));
+  }
+  const position = last + 1 >= MAX_PHOTOS ? photos.length : last + 1;
 
   const { error } = await supabase
     .from('profile_photos')
     .insert({ user_id: userId, storage_path: parsed.data, position });
+  if (error) return fail(fromDbError(error));
+  return ok(undefined);
+}
+
+const PhotoOrderSchema = z.array(UuidSchema).min(1).max(MAX_PHOTOS);
+
+/**
+ * Nové poradie VŠETKÝCH mojich fotiek (prvá = profilová). Úplnosť a vlastníctvo overí
+ * RPC `reorder_my_photos` (cudzie či chýbajúce ID → invalid_input).
+ */
+export async function reorderMyPhotos(input: unknown): Promise<ActionResult> {
+  const parsed = PhotoOrderSchema.safeParse(input);
+  if (!parsed.success) return fail('invalid_input');
+  const userId = await getUserId();
+  if (!userId) return fail('not_authenticated');
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('reorder_my_photos', { p_photo_ids: parsed.data });
   if (error) return fail(fromDbError(error));
   return ok(undefined);
 }
