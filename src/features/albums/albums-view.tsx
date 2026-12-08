@@ -8,10 +8,12 @@ import { type FormEvent, useState } from 'react';
 
 import { Button } from '@/components/button';
 import { PageHeader } from '@/components/page-header';
+import { Switch } from '@/components/switch';
 import { TextField } from '@/components/text-field';
-import { useCreateAlbum, useMyAlbums } from '@/features/albums/api';
+import { useCreateAlbum, useMyAlbums, useSetShowAlbums } from '@/features/albums/api';
 import { albumLimits, isAlbumUnlocked } from '@/features/albums/schemas';
 import { usePremium } from '@/features/premium/use-premium';
+import { useMyProfile } from '@/features/profile/api';
 
 /** Profil → Súkromné albumy (/profile/albumy): zoznam a vytvorenie albumu. */
 export function AlbumsView() {
@@ -24,6 +26,10 @@ export function AlbumsView() {
   const limits = albumLimits(isPremium);
   const create = useCreateAlbum();
   const [title, setTitle] = useState('');
+  const myProfile = useMyProfile();
+  const setShow = useSetShowAlbums();
+  // Optimisticky prepnutá hodnota, kým server nepotvrdí.
+  const showAlbums = setShow.isPending ? setShow.variables : (myProfile.data?.show_albums ?? true);
 
   const list = albums.data ?? [];
   const canCreate = albums.isSuccess && list.length < limits.albums;
@@ -51,6 +57,23 @@ export function AlbumsView() {
       </PageHeader>
 
       <p className="text-muted text-sm">{t('intro')}</p>
+
+      {myProfile.data ? (
+        <div className="bg-surface rounded-2xl px-4">
+          <Switch
+            label={t('showOnProfile')}
+            description={t('showOnProfileHint')}
+            checked={showAlbums}
+            disabled={setShow.isPending}
+            onChange={(value) => setShow.mutate(value)}
+          />
+          {setShow.isError ? (
+            <p role="alert" className="pb-3 text-sm text-red-600">
+              {t(`errors.${setShow.error.code}`)}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
 
       {albums.isPending ? (
         <p className="text-muted">{tCommon('loading')}</p>

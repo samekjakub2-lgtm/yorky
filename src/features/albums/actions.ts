@@ -12,16 +12,22 @@ import { type ChatMessage, MESSAGE_COLUMNS } from '@/features/chat/messages-cach
 import { type ActionError, fromDbError, UuidSchema } from '@/lib/action-result';
 import { createClient, getUserId } from '@/lib/supabase/server';
 
-export type AlbumError = ActionError | 'limit_reached' | 'premium_required';
+export type AlbumError =
+  ActionError | 'limit_reached' | 'premium_required' | 'already_requested' | 'no_album';
 export type AlbumResult<T = undefined> = { ok: true; data: T } | { ok: false; error: AlbumError };
 
 const ok = <T>(data: T): AlbumResult<T> => ({ ok: true, data });
 const fail = (error: AlbumError): AlbumResult<never> => ({ ok: false, error });
 
-/** Chyby albumov: P0413 = limit albumov/fotiek, P0402 = treba Prémium (časovač, zamknutý album). */
+/**
+ * Chyby albumov: P0413 = limit albumov/fotiek, P0402 = treba Prémium (časovač, zamknutý album),
+ * P0409 = žiadosť o prístup už odišla (do 24 h), P0002 = nie je o aký album žiadať.
+ */
 function fromAlbumDbError(error: { code?: string } | null): AlbumError {
   if (error?.code === 'P0413') return 'limit_reached';
   if (error?.code === 'P0402') return 'premium_required';
+  if (error?.code === 'P0409') return 'already_requested';
+  if (error?.code === 'P0002') return 'no_album';
   return fromDbError(error);
 }
 
@@ -174,5 +180,45 @@ export async function revokeAlbumAccess(input: unknown): Promise<AlbumResult> {
     p_album_id: parsed.data.albumId,
     p_user_id: parsed.data.userId,
   });
+  return error ? fail(fromAlbumDbError(error)) : ok(undefined);
+}
+
+/**
+ * Žiadosť o prístup k albumom človeka z profilu – karta v chate (iba RPC; server overí blok,
+ * viditeľnosť albumov a limity: 1× za 24 h tomu istému, max. 20 za hodinu). Vráti ID konverzácie.
+ */
+export async function requestAlbumAccess(userId: unknown): Promise<AlbumResult<string>> {
+  const parsed = UuidSchema.safeParse(userId);
+  if (!parsed.success) return fail('invalid_input');
+  if (!(await getUserId())) return fail('not_authenticated');
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('request_album_access', { p_user_id: parsed.data });
+  return error || !data ? fail(fromAlbumDbError(error)) : ok(data);
+}
+
+/** Vlastník potichu zavrie žiadosť (žiadateľ odmietnutie nerozozná od zdieľania). */
+export async function dismissAlbumRequest(messageId: unknown): Promise<AlbumResult> {
+  const parsed = UuidSchema.safeParse(messageId);
+  if (!parsed.success) return fail('invalid_input');
+  if (!(await getUserId())) return fail('not_authenticated');
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('dismiss_album_request', { p_message_id: parsed.data });
+  return error ? fail(fromAlbumDbError(error)) : ok(undefined);
+}
+
+/** Ukazovať moje albumy (zamknuté dlaždice) na profile – predvolene áno. */
+export async function setShowAlbums(show: unknown): Promise<AlbumResult> {
+  const parsed = z.boolean().safeParse(show);
+  if (!parsed.success) return fail('invalid_input');
+  const userId = await getUserId();
+  if (!userId) return fail('not_authenticated');
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from('profiles')
+    .update({ show_albums: parsed.data })
+    .eq('id', userId);
   return error ? fail(fromAlbumDbError(error)) : ok(undefined);
 }

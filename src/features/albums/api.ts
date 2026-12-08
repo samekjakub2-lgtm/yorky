@@ -8,8 +8,11 @@ import {
   createAlbum,
   deleteAlbum,
   deleteAlbumPhoto,
+  dismissAlbumRequest,
   renameAlbum,
+  requestAlbumAccess,
   revokeAlbumAccess,
+  setShowAlbums,
   shareAlbum,
 } from '@/features/albums/actions';
 import {
@@ -21,6 +24,7 @@ import {
   type ShareDuration,
 } from '@/features/albums/schemas';
 import { chatKeys } from '@/features/chat/api';
+import { profileKeys } from '@/features/profile/api';
 import { type ChatMessage, type MessagesData, upsertMessage } from '@/features/chat/messages-cache';
 import { stripMetadataAndResize } from '@/lib/platform/images';
 import { createClient } from '@/lib/supabase/client';
@@ -31,6 +35,8 @@ export const albumKeys = {
   grants: (albumId: string) => ['albums', 'grants', albumId] as const,
   signedUrls: (paths: readonly string[]) => ['albums', 'signed', ...paths] as const,
   shared: (messageId: string, version: string) => ['albums', 'shared', messageId, version] as const,
+  profile: (userId: string) => ['albums', 'profile', userId] as const,
+  badges: (userIds: readonly string[]) => ['albums', 'badges', ...userIds] as const,
 };
 
 /** Chyba s kódom pre preklad v UI. */
@@ -255,5 +261,110 @@ export function useSharedAlbum(messageId: string, version: string) {
         photoPaths: row?.photo_paths ?? [],
       };
     },
+  });
+}
+
+/** Dlaždica albumu v detaile profilu. Bez prístupu iba počet fotiek (server nevráti nič iné). */
+export type ProfileAlbum =
+  | { kind: 'locked'; key: string; photoCount: number }
+  | {
+      kind: 'open';
+      key: string;
+      albumId: string;
+      title: string;
+      photoCount: number;
+      expiresAt: string | null;
+      photoPaths: string[];
+    };
+
+export type ProfileAlbums = { albums: ProfileAlbum[]; requested: boolean };
+
+/**
+ * Súkromné albumy človeka v detaile profilu (RPC get_profile_albums – blok, ban, inkognito
+ * a skrytie albumov rieši server). Odomknuté sú prvé.
+ */
+export function useProfileAlbums(userId: string, enabled = true) {
+  return useQuery({
+    queryKey: albumKeys.profile(userId),
+    enabled,
+    staleTime: ALBUM_URL_STALE_MS,
+    queryFn: async (): Promise<ProfileAlbums> => {
+      const { data, error } = await createClient().rpc('get_profile_albums', {
+        p_user_id: userId,
+      });
+      if (error) throw error;
+      return {
+        requested: data.some((row) => row.requested),
+        albums: data.map((row, index): ProfileAlbum =>
+          row.has_access && row.album_id
+            ? {
+                kind: 'open',
+                key: row.album_id,
+                albumId: row.album_id,
+                title: row.title,
+                photoCount: row.photo_count,
+                expiresAt: row.expires_at,
+                photoPaths: row.photo_paths,
+              }
+            : { kind: 'locked', key: `locked-${index}`, photoCount: row.photo_count },
+        ),
+      };
+    },
+  });
+}
+
+/** Ktorí z ľudí (max. 100) majú album viditeľný na profile – odznak zámku v Okolí a Kartách. */
+export function useUsersWithAlbums(userIds: readonly string[]) {
+  const ids = [...new Set(userIds)].sort().slice(0, 100);
+  return useQuery({
+    queryKey: albumKeys.badges(ids),
+    enabled: ids.length > 0,
+    staleTime: 5 * 60_000,
+    // Pri ďalšej karte / stránke nech odznaky neblikajú, kým príde odpoveď.
+    placeholderData: (previous) => previous,
+    queryFn: async () => {
+      const { data, error } = await createClient().rpc('users_with_albums', { p_user_ids: ids });
+      if (error) throw error;
+      return new Set(data);
+    },
+  });
+}
+
+/** Žiadosť o prístup z profilu; „už odoslaná“ berieme ako úspech. Vráti ID konverzácie. */
+export function useRequestAlbumAccess(userId: string) {
+  const queryClient = useQueryClient();
+  return useMutation<string | null, AlbumMutationError>({
+    mutationFn: async () => {
+      const result = await requestAlbumAccess(userId);
+      if (!result.ok && result.error === 'already_requested') return null;
+      return unwrap(result);
+    },
+    onSuccess: () => {
+      queryClient.setQueryData<ProfileAlbums>(albumKeys.profile(userId), (data) =>
+        data ? { ...data, requested: true } : data,
+      );
+      void queryClient.invalidateQueries({ queryKey: chatKeys.conversations });
+    },
+  });
+}
+
+/** Vlastník zavrie žiadosť – kartu v chate upraví Realtime aj lokálne. */
+export function useDismissAlbumRequest(conversationId: string) {
+  const queryClient = useQueryClient();
+  return useMutation<undefined, AlbumMutationError, ChatMessage>({
+    mutationFn: async (message) => unwrap(await dismissAlbumRequest(message.id)),
+    onSuccess: (_, message) => {
+      queryClient.setQueryData<MessagesData>(chatKeys.messages(conversationId), (data) =>
+        upsertMessage(data, { ...message, album_request_status: 'closed' }),
+      );
+    },
+  });
+}
+
+export function useSetShowAlbums() {
+  const queryClient = useQueryClient();
+  return useMutation<undefined, AlbumMutationError, boolean>({
+    mutationFn: async (show) => unwrap(await setShowAlbums(show)),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: profileKeys.mine }),
   });
 }

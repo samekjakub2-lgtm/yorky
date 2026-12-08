@@ -1,14 +1,14 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { BottomSheet } from '@/components/bottom-sheet';
 import { useMyProfile, useProfile } from '@/features/profile/api';
 import { parsePrompts } from '@/features/profile/prompts';
-import { AlbumTeaser } from '@/features/profile-detail/album-teaser';
 import { PhotoGallery } from '@/features/profile-detail/photo-gallery';
 import { ProfileActionsMenu } from '@/features/profile-detail/profile-actions-menu';
+import { AlbumsPhotoBadge, ProfileAlbums } from '@/features/profile-detail/profile-albums';
 import { ProfileFacts } from '@/features/profile-detail/profile-facts';
 import { ProfilePromptCards } from '@/features/profile-detail/profile-prompts';
 import { ProfileTags } from '@/features/profile-detail/profile-tags';
@@ -18,7 +18,7 @@ import { useRecordProfileView } from '@/features/profile-views/api';
 /**
  * Detail profilu nad balíčkom (spodný panel) – zásobník kariet ostáva v pamäti. Dáta iba
  * z RPC get_profile; rovnaké sekcie ako samostatná stránka profilu (fotky so zväčšením,
- * otázky, upútavka na album, menu •••). Otvorenie zapíše návštevu (inkognito = nič).
+ * otázky, súkromné albumy, menu •••). Otvorenie zapíše návštevu (inkognito = nič).
  */
 export function CardDetailSheet({
   userId,
@@ -38,6 +38,7 @@ export function CardDetailSheet({
   const myProfile = useMyProfile();
   const [error, setError] = useState(false);
   const chat = useProfileChat(userId, () => setError(true));
+  const albumsId = `albums-${useId().replace(/:/g, '')}`;
   useRecordProfileView(userId, profile.isSuccess && !!profile.data);
 
   const person = profile.data;
@@ -57,6 +58,7 @@ export function CardDetailSheet({
             name={person.display_name}
             photoPaths={person.photo_paths}
             embedded
+            badge={<AlbumsPhotoBadge userId={person.id} targetId={albumsId} />}
           />
           <ProfileFacts
             person={person}
@@ -75,6 +77,13 @@ export function CardDetailSheet({
               {tCommon('errors.generic')}
             </p>
           ) : null}
+          <ProfileAlbums
+            userId={person.id}
+            sectionId={albumsId}
+            headingLevel={3}
+            onOpenChat={() => void chat.message()}
+            chatPending={chat.isPending}
+          />
           <ProfileTags person={person} myLookingFor={myProfile.data?.looking_for ?? null} />
           {person.bio ? (
             <section className="bg-surface flex flex-col gap-1 rounded-3xl p-4">
@@ -85,11 +94,6 @@ export function CardDetailSheet({
           <ProfilePromptCards
             prompts={parsePrompts(person.prompts)}
             onReply={(prompt) => void chat.replyTo(prompt)}
-            pending={chat.isPending}
-          />
-          <AlbumTeaser
-            count={person.private_photos_count}
-            onRequest={() => void chat.requestAlbum()}
             pending={chat.isPending}
           />
         </div>

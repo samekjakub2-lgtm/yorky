@@ -26,6 +26,7 @@ function msg(n: number, extra: Partial<ChatMessage> = {}): ChatMessage {
     deleted_at: null,
     voice_path: null,
     voice_duration_ms: null,
+    album_request_status: null,
     created_at: new Date(Date.UTC(2026, 10, 30, 12, 0, n)).toISOString(),
     read_at: null,
     ...extra,
