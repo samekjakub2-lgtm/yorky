@@ -128,11 +128,27 @@ export function StoryComposer({
           />
         ) : (
           <>
+            {/* Voľba zdroja hore – na malom displeji musí byť vidieť bez scrollovania. */}
+            <div className="grid grid-cols-2 gap-3">
+              <Button
+                variant={file ? 'secondary' : 'primary'}
+                onClick={() =>
+                  // Bez getUserMedia (starý prehliadač) aspoň systémový výber fotky.
+                  isCameraSupported() ? setCameraOpen(true) : inputRef.current?.click()
+                }>
+                <Camera aria-hidden className="mr-2 size-5" />
+                {t('takePhoto')}
+              </Button>
+              <Button variant="secondary" onClick={() => inputRef.current?.click()}>
+                <ImagePlus aria-hidden className="mr-2 size-5" />
+                {t('fromGallery')}
+              </Button>
+            </div>
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
               aria-label={file ? t('changePhoto') : t('pickPhoto')}
-              className="bg-surface relative mx-auto flex aspect-[9/16] w-full max-w-[15rem] items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed border-black/10 outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] dark:border-white/15">
+              className={`bg-surface relative mx-auto flex w-full max-w-[15rem] ${preview ? 'aspect-[9/16]' : 'aspect-[4/3]'} items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed border-black/10 outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] dark:border-white/15`}>
               {preview ? (
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -150,21 +166,6 @@ export function StoryComposer({
                 </span>
               )}
             </button>
-            <div className="grid grid-cols-2 gap-3">
-              <Button
-                variant="secondary"
-                onClick={() =>
-                  // Bez getUserMedia (starý prehliadač) aspoň systémový výber fotky.
-                  isCameraSupported() ? setCameraOpen(true) : inputRef.current?.click()
-                }>
-                <Camera aria-hidden className="mr-2 size-5" />
-                {t('takePhoto')}
-              </Button>
-              <Button variant="secondary" onClick={() => inputRef.current?.click()}>
-                <ImagePlus aria-hidden className="mr-2 size-5" />
-                {t('fromGallery')}
-              </Button>
-            </div>
           </>
         )}
 
