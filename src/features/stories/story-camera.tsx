@@ -47,7 +47,7 @@ export function StoryCamera({
     // Štart až v ďalšom tiku: dvojitý efekt (StrictMode) ani rýchle prepínanie nespustí dva
     // streamy naraz – ich play() by sa navzájom prerušili (AbortError).
     const timer = setTimeout(() => {
-      startCamera(video, facing).then(
+      startCamera(video, facing, { wide: true }).then(
         (stream) => {
           if (cancelled) return stopCamera(stream, video.srcObject === stream ? video : null);
           streamRef.current = stream;
@@ -102,7 +102,8 @@ export function StoryCamera({
         autoPlay
         muted
         playsInline
-        className={`absolute inset-0 size-full object-cover ${facing === 'user' ? '-scale-x-100' : ''}`}
+        // Predná kamera celá (object-contain): fotka = presne to, čo vidíš, bez orezania a priblíženia.
+        className={`absolute inset-0 size-full ${facing === 'user' ? '-scale-x-100 object-contain' : 'object-cover'}`}
       />
       <div className="absolute inset-x-0 top-0 flex items-center justify-between px-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
         <button
