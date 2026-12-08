@@ -192,6 +192,28 @@
         "loadFailed": "Hlasovou zprávu se nepodařilo načíst.",
         "unplayable": "Tento prohlížeč neumí hlasovou zprávu přehrát."
       }
+    },
+    "manage": {
+      "open": "Možnosti chatu s {name}",
+      "title": "Možnosti chatu",
+      "archive": "Archivovat chat",
+      "unarchive": "Vrátit z archivu",
+      "archiveHint": "Archiv i smazání platí jen pro tebe – druhá strana o nic nepřijde a nedozví se to. Když ti přijde nová zpráva, chat se z archivu vrátí sám.",
+      "delete": "Smazat chat",
+      "deleteTitle": "Smazat chat",
+      "deleteConfirm": "Smazat chat s {name}? Zprávy, fotky a hlasovky z něj už neuvidíš. Druhá strana svou kopii chatu má dál. Pokud ti napíše znovu, uvidíš jen nové zprávy.",
+      "revokeAlbums": "Zrušit i přístup k mým soukromým albům",
+      "deleteAction": "Smazat chat",
+      "archiveShort": "Archivovat",
+      "unarchiveShort": "Vrátit",
+      "deleteShort": "Smazat",
+      "archivedLink": "Archivované ({count})",
+      "archivedTitle": "Archivované",
+      "archivedEmpty": "V archivu nemáš žádné chaty.",
+      "allArchived": "Všechny chaty máš v archivu.",
+      "backToChats": "Zprávy",
+      "archivedToast": "Chat je v archivu.",
+      "undo": "Zpět"
     }
   },
   "common": {
@@ -882,7 +904,7 @@
       "retention": {
         "title": "6. Jak dlouho údaje uchováváme",
         "items": {
-          "li1": "Údaje účtu, profilu, zprávy a fotky uchováváme, dokud máš účet.",
+          "li1": "Údaje účtu, profilu, zprávy a fotky uchováváme, dokud máš účet. Když si chat smažeš, jeho staré zprávy a soubory už neuvidíš, druhé straně však zůstávají, dokud si ho nesmaže i ona – pak je natrvalo vymažeme. Archivace chatu nic nemaže.",
           "li2": "<b>Smazání účtu</b> jedním tlačítkem v Profilu okamžitě a natrvalo smaže účet, profil, polohu, fotky, lajky, přeskočené profily, mrknutí, návštěvy profilů, status, příběhy, shody, souhlasy, soukromá alba, žádosti o ověření včetně selfie i konverzace (včetně fotek a hlasových zpráv obou stran v nich) a zruší předplatné ve Stripe. Ze záloh databáze zmizí v rámci jejich běžné rotace.",
           "li3": "Účetní doklady o platbách uchováváme po dobu, kterou vyžadují účetní a daňové předpisy (zpravidla 10 let).",
           "li4": "Technické logy poskytovatelů se mažou automaticky po krátké době.",

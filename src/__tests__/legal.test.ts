@@ -179,6 +179,53 @@ describe('GDPR export', () => {
     });
   });
 
+  it('archív a zmazané chaty: iba moje odoslané správy, bez ID a bez súborov', () => {
+    const CONV = '60000000-0000-0000-0000-0000000000ab';
+    const { json, files } = assembleExport({
+      ...source,
+      conversations: [{ ...source.conversations[0]!, archived: true }],
+      deletedChatMessages: [
+        {
+          conversation_id: CONV,
+          with_display_name: 'C',
+          cleared_at: '9',
+          created_at: '7',
+          body: 'ahoj',
+          has_photo: false,
+          has_voice: false,
+          deleted_at: null,
+        },
+        {
+          conversation_id: CONV,
+          with_display_name: 'C',
+          cleared_at: '9',
+          created_at: '8',
+          body: null,
+          has_photo: true,
+          has_voice: false,
+          deleted_at: null,
+        },
+      ],
+    });
+    const data = json as {
+      conversations: { archived?: boolean }[];
+      deleted_chats: unknown[];
+    };
+    expect(data.conversations[0]?.archived).toBe(true);
+    expect(data.deleted_chats).toEqual([
+      {
+        with: 'C',
+        deleted_for_me_at: '9',
+        my_sent_messages: [
+          { text: 'ahoj', sent_at: '7' },
+          { text: null, photo: 'not_included', sent_at: '8' },
+        ],
+      },
+    ]);
+    expect(JSON.stringify(json)).not.toContain(CONV);
+    expect(files.filter((f) => f.bucket === 'chat-photos')).toHaveLength(1);
+  });
+
   it('preskočené profily iba s časom, bez ID druhej strany', () => {
     const { json } = assembleExport(source);
     expect((json as { profile_passes: unknown }).profile_passes).toEqual([

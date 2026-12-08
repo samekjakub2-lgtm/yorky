@@ -5,10 +5,12 @@ import { useEffect } from 'react';
 
 import {
   type ChatError,
+  deleteConversationForMe,
   markConversationRead,
   sendMessage,
   sendPhotoMessage,
   sendVoiceMessage,
+  setConversationArchived,
   startConversation,
   unsendMessage,
 } from '@/features/chat/actions';
@@ -49,6 +51,14 @@ export const chatKeys = {
   voice: (path: string) => ['chat', 'voice', path] as const,
 };
 
+type ConversationList = Awaited<ReturnType<typeof fetchConversations>>;
+
+async function fetchConversations() {
+  const { data, error } = await createClient().rpc('list_conversations');
+  if (error) throw error;
+  return data;
+}
+
 /** Moje konverzácie (meno druhej strany, náhľad, neprečítané) – cez RPC, nie priamy SELECT profilov. */
 export function useConversations() {
   const queryClient = useQueryClient();
@@ -69,11 +79,7 @@ export function useConversations() {
 
   return useQuery({
     queryKey: chatKeys.conversations,
-    queryFn: async () => {
-      const { data, error } = await createClient().rpc('list_conversations');
-      if (error) throw error;
-      return data;
-    },
+    queryFn: fetchConversations,
   });
 }
 
@@ -97,11 +103,7 @@ export function useUnreadTotal() {
 
   const { data } = useQuery({
     queryKey: chatKeys.conversations,
-    queryFn: async () => {
-      const { data, error } = await createClient().rpc('list_conversations');
-      if (error) throw error;
-      return data;
-    },
+    queryFn: fetchConversations,
   });
   return data?.reduce((sum, c) => sum + c.unread_count, 0) ?? 0;
 }
@@ -358,6 +360,64 @@ export function useStartConversation() {
       const result = await startConversation(otherUserId);
       if (!result.ok) throw new Error(result.error);
       return result.data;
+    },
+  });
+}
+
+/**
+ * Archivovať / vrátiť z archívu – iba pre mňa. Zoznam sa prepne hneď (optimisticky),
+ * pri chybe sa vráti späť.
+ */
+export function useSetConversationArchived() {
+  const queryClient = useQueryClient();
+  return useMutation<
+    void,
+    Error,
+    { conversationId: string; archived: boolean },
+    { previous?: ConversationList }
+  >({
+    mutationFn: async (input) => {
+      const result = await setConversationArchived(input);
+      if (!result.ok) throw new Error(result.error);
+    },
+    onMutate: async ({ conversationId, archived }) => {
+      await queryClient.cancelQueries({ queryKey: chatKeys.conversations });
+      const previous = queryClient.getQueryData<ConversationList>(chatKeys.conversations);
+      queryClient.setQueryData<ConversationList>(chatKeys.conversations, (list) =>
+        list?.map((c) =>
+          c.conversation_id === conversationId ? { ...c, is_archived: archived } : c,
+        ),
+      );
+      return { previous };
+    },
+    onError: (_error, _input, context) => {
+      if (context?.previous) queryClient.setQueryData(chatKeys.conversations, context.previous);
+    },
+    onSettled: (_data, _error, { conversationId }) => {
+      void queryClient.invalidateQueries({ queryKey: chatKeys.conversations });
+      void queryClient.invalidateQueries({ queryKey: chatKeys.conversation(conversationId) });
+    },
+  });
+}
+
+/**
+ * Zmazať chat pre mňa. Zo zoznamu zmizne hneď; správy z pamäte zahodíme, aby sa po návrate
+ * neukázali z cache (server ich už aj tak nevráti).
+ */
+export function useDeleteConversation() {
+  const queryClient = useQueryClient();
+  return useMutation<void, Error, { conversationId: string; revokeAlbums: boolean }>({
+    mutationFn: async (input) => {
+      const result = await deleteConversationForMe(input);
+      if (!result.ok) throw new Error(result.error);
+    },
+    onSuccess: (_data, { conversationId }) => {
+      queryClient.setQueryData<ConversationList>(chatKeys.conversations, (list) =>
+        list?.filter((c) => c.conversation_id !== conversationId),
+      );
+      queryClient.removeQueries({ queryKey: chatKeys.messages(conversationId) });
+      void queryClient.invalidateQueries({ queryKey: chatKeys.conversations });
+      void queryClient.invalidateQueries({ queryKey: chatKeys.conversation(conversationId) });
     },
   });
 }

@@ -133,6 +133,7 @@ export async function buildMyDataExport(): Promise<DataExportResult> {
       verificationRequests,
       premiumDetails,
       stories,
+      deletedChatMessages,
     ] = await Promise.all([
       supabase.from('profiles').select('*').maybeSingle(),
       supabase.from('profile_photos').select('storage_path, position, created_at'),
@@ -166,6 +167,7 @@ export async function buildMyDataExport(): Promise<DataExportResult> {
         .order('created_at', { ascending: true }),
       supabase.rpc('my_premium_details'),
       supabase.rpc('my_stories'),
+      supabase.rpc('export_cleared_sent_messages'),
     ]);
     if (profile.error || entitlement.error) throw new Error('export_profile_failed');
     const [catalog, locale] = await Promise.all([getAttributeCatalog(), getLocale()]);
@@ -175,6 +177,7 @@ export async function buildMyDataExport(): Promise<DataExportResult> {
     for (const c of conversationRows) {
       withMessages.push({
         with_display_name: c.display_name,
+        archived: c.is_archived,
         messages: await loadMessages(supabase, c.conversation_id),
       });
     }
@@ -197,6 +200,7 @@ export async function buildMyDataExport(): Promise<DataExportResult> {
       subscriptions: must(subscriptions, 'subscriptions'),
       pushSubscriptions: must(push, 'push'),
       conversations: withMessages,
+      deletedChatMessages: must(deletedChatMessages, 'deleted_chats'),
       engagement: must(engagement, 'engagement'),
       albums,
       albumAccessReceived: must(albumAccessReceived, 'album_access'),

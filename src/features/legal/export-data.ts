@@ -22,7 +22,24 @@ export type ExportMessageRow = {
 
 export type ExportConversation = {
   with_display_name: string;
+  /** Chat mám v archíve (platí iba pre mňa). */
+  archived?: boolean;
   messages: ExportMessageRow[];
+};
+
+/**
+ * Moja odoslaná správa z časti chatu, ktorú som si zmazal – u druhej strany je stále uložená
+ * (RPC export_cleared_sent_messages). conversation_id slúži iba na zoskupenie, do exportu nejde.
+ */
+export type ExportDeletedChatMessage = {
+  conversation_id: string;
+  with_display_name: string;
+  cleared_at: string;
+  created_at: string;
+  body: string | null;
+  has_photo: boolean;
+  has_voice: boolean;
+  deleted_at: string | null;
 };
 
 export type ExportPhoto = { storage_path: string; position: number; created_at: string };
@@ -54,6 +71,7 @@ export type ExportSource = {
   subscriptions: Record<string, unknown>[];
   pushSubscriptions: { created_at: string }[];
   conversations: ExportConversation[];
+  deletedChatMessages?: ExportDeletedChatMessage[];
   /** Moje súkromné albumy. */
   albums?: ExportAlbum[];
   /** Prístupy k cudzím albumom, ktoré som dostal (bez mena a fotiek vlastníka). */
@@ -111,6 +129,7 @@ export function assembleExport(source: ExportSource): { json: unknown; files: Ex
   let chatPhotoIndex = 0;
   const conversations = source.conversations.map((conversation) => ({
     with: conversation.with_display_name,
+    ...(conversation.archived ? { archived: true } : {}),
     messages: conversation.messages.map((m) => {
       const fromMe = m.sender_id === source.userId;
       let photo: string | null = null;
@@ -137,6 +156,28 @@ export function assembleExport(source: ExportSource): { json: unknown; files: Ex
       };
     }),
   }));
+
+  // Chaty, ktoré som si zmazal: iba moje odoslané správy, ktoré má druhá strana stále uložené.
+  // Súbory sa nepribaľujú (po zmazaní ich už nepodpíšem) – iba druh prílohy.
+  const deletedChats = new Map<
+    string,
+    { with: string; deleted_for_me_at: string; my_sent_messages: unknown[] }
+  >();
+  for (const m of source.deletedChatMessages ?? []) {
+    const chat = deletedChats.get(m.conversation_id) ?? {
+      with: m.with_display_name,
+      deleted_for_me_at: m.cleared_at,
+      my_sent_messages: [],
+    };
+    chat.my_sent_messages.push({
+      text: m.body,
+      ...(m.has_photo ? { photo: 'not_included' } : {}),
+      ...(m.has_voice ? { voice: 'not_included' } : {}),
+      ...(m.deleted_at ? { deleted_for_both_at: m.deleted_at } : {}),
+      sent_at: m.created_at,
+    });
+    deletedChats.set(m.conversation_id, chat);
+  }
 
   const albums = (source.albums ?? []).map((album, albumIndex) => ({
     title: album.title,
@@ -194,6 +235,7 @@ export function assembleExport(source: ExportSource): { json: unknown; files: Ex
     },
     push_subscriptions: source.pushSubscriptions,
     conversations,
+    deleted_chats: [...deletedChats.values()],
     private_albums: albums,
     private_album_access_received: source.albumAccessReceived ?? [],
     verification_requests: source.verificationRequests ?? [],
