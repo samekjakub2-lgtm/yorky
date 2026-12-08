@@ -401,15 +401,33 @@
       "title": "Fotky",
       "count": "{count}/{max}",
       "alt": "Moje fotka {index}",
-      "primary": "Hlavní",
-      "delete": "Smazat fotku {index}",
+      "primary": "Profilová",
       "add": "Přidat",
-      "privacyHint": "Před nahráním z fotky odstraníme polohu a další metadata. První fotka se zobrazuje v okolí.",
+      "privacyHint": "Před nahráním z fotky odstraníme polohu a další metadata. Profilová fotka se zobrazuje v Okolí.",
       "errors": {
         "tooLarge": "Fotka je příliš velká (max. 25 MB).",
         "notImage": "Vyber obrázek.",
-        "failed": "Fotku se nepodařilo uložit. Zkus to znovu."
-      }
+        "failed": "Fotku se nepodařilo uložit. Zkus to znovu.",
+        "tooMany": "Přidat můžeš nejvýš {max} fotek – nahráli jsme jen první, které se vešly."
+      },
+      "addFirst": "Přidat profilovou fotku",
+      "open": "Možnosti fotky {index}",
+      "openMain": "Možnosti profilové fotky",
+      "pickHint": "Ťukni na fotku a vyber, která bude profilová.",
+      "sheetTitle": "Fotka {index}",
+      "sheetTitleMain": "Profilová fotka",
+      "isMain": "Tuto fotku vidí ostatní v Okolí jako první.",
+      "makeMain": "Nastavit jako profilovou",
+      "moveEarlier": "Posunout dopředu",
+      "moveLater": "Posunout dozadu",
+      "view": "Zobrazit na celou obrazovku",
+      "deleteAction": "Smazat fotku",
+      "confirmDelete": "Opravdu smazat tuto fotku?",
+      "confirmDeleteMain": "Opravdu smazat profilovou fotku? Profilovou se stane další fotka v pořadí.",
+      "deleteConfirm": "Smazat",
+      "pickerTitle": "Vyber profilovou fotku",
+      "pickerHint": "Ťukni na fotku, kterou mají ostatní vidět jako první.",
+      "pickPhoto": "Nastavit fotku {index} jako profilovou"
     },
     "hideOnline": "Skrýt můj online stav",
     "attributes": {
@@ -438,7 +456,8 @@
       "premiumSoon": "Předplatné Prémia v aplikaci zatím není dostupné.",
       "previewTitle": "Náhled profilu",
       "previewHint": "Takhle tě vidí ostatní v Okolí.",
-      "previewUnsaved": "Máš neuložené změny – náhled ukazuje poslední uloženou verzi."
+      "previewUnsaved": "Máš neuložené změny – náhled ukazuje poslední uloženou verzi.",
+      "changePhoto": "Profilová fotka"
     },
     "saveBar": {
       "unsaved": "Máš neuložené změny",

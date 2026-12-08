@@ -1,6 +1,6 @@
 'use client';
 
-import { Crown, Eye, ImagePlus, MessageCircleMore, Plus, ShieldCheck } from 'lucide-react';
+import { Camera, Crown, Eye, ImagePlus, MessageCircleMore, Plus, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
@@ -13,6 +13,7 @@ import { PublicProfileView } from '@/features/discovery/public-profile-view';
 import { PremiumCard } from '@/features/premium/premium-card';
 import { usePremium } from '@/features/premium/use-premium';
 import { useMyPhotos, useSignedPhotoUrls } from '@/features/profile/api';
+import { ProfilePhotoPicker } from '@/features/profile/profile-photo-picker';
 import { ageOn } from '@/features/profile/schemas';
 import { useMyStatus } from '@/features/status/api';
 import { useStatusLabel } from '@/features/status/status-label';
@@ -90,7 +91,7 @@ export function ProfileHeader({
   const status = useMyStatus();
   const statusText = status ? label(status.preset, status.text) : null;
   const [sheet, setSheet] = useState<
-    'status' | 'premium' | 'preview' | 'story' | 'composer' | null
+    'status' | 'premium' | 'preview' | 'story' | 'composer' | 'photo' | null
   >(null);
   const tStories = useTranslations('stories');
   const myStories = useMyStories();
@@ -160,13 +161,24 @@ export function ProfileHeader({
             </span>
             {isVerified ? <VerifiedBadge label={t('verified')} /> : null}
           </h1>
-          <button
-            type="button"
-            onClick={() => setSheet('preview')}
-            className="text-accent flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold">
-            <Eye aria-hidden className="size-4" />
-            {t('preview')}
-          </button>
+          <div className="flex flex-wrap items-center gap-x-4">
+            <button
+              type="button"
+              onClick={() => setSheet('preview')}
+              className="text-accent flex min-h-11 items-center gap-1.5 text-sm font-semibold">
+              <Eye aria-hidden className="size-4" />
+              {t('preview')}
+            </button>
+            {(photos.data?.length ?? 0) > 1 ? (
+              <button
+                type="button"
+                onClick={() => setSheet('photo')}
+                className="text-muted flex min-h-11 items-center gap-1.5 text-sm font-semibold">
+                <Camera aria-hidden className="size-4" />
+                {t('changePhoto')}
+              </button>
+            ) : null}
+          </div>
         </div>
       </div>
 
@@ -223,6 +235,7 @@ export function ProfileHeader({
       </ul>
 
       <StatusSheet open={sheet === 'status'} onClose={() => setSheet(null)} />
+      <ProfilePhotoPicker open={sheet === 'photo'} onClose={() => setSheet(null)} />
       <StoryComposer
         open={sheet === 'composer'}
         userId={profile.id}
