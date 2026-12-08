@@ -1,6 +1,8 @@
 'use client';
 
+import { Ellipsis } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
   type FormEvent,
@@ -22,6 +24,7 @@ import {
 } from '@/features/chat/api';
 import { ShareAlbumButton } from '@/features/albums/share-album-button';
 import { isSendShortcut } from '@/features/chat/compose-keys';
+import { ConversationActionsSheet } from '@/features/chat/conversation-actions-sheet';
 import { MessageBubble } from '@/features/chat/message-bubble';
 import { chronological } from '@/features/chat/messages-cache';
 import { clearPendingDraft, peekPendingDraft } from '@/features/chat/pending-draft';
@@ -53,6 +56,8 @@ export function ConversationView({ conversationId }: { conversationId: string })
   const [prefill] = useState(() => peekPendingDraft(conversationId));
   const [draft, setDraft] = useState(prefill ?? '');
   const [showNewPill, setShowNewPill] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const router = useRouter();
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const topSentinelRef = useRef<HTMLDivElement>(null);
@@ -211,7 +216,29 @@ export function ConversationView({ conversationId }: { conversationId: string })
             typingLabel={typing.isOtherTyping ? t('typing') : null}
           />
         ) : null}
+        {conversation.data ? (
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-haspopup="dialog"
+            aria-label={t('manage.open', { name: conversation.data.display_name })}
+            className="text-muted ml-auto flex size-11 shrink-0 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]">
+            <Ellipsis aria-hidden className="size-6" />
+          </button>
+        ) : null}
       </header>
+      {menuOpen && conversation.data ? (
+        <ConversationActionsSheet
+          conversationId={conversationId}
+          name={conversation.data.display_name}
+          isArchived={conversation.data.is_archived}
+          onClose={() => setMenuOpen(false)}
+          onArchived={(archived) => {
+            if (archived) router.push('/chat');
+          }}
+          onDeleted={() => router.push('/chat')}
+        />
+      ) : null}
 
       <div className="relative min-h-0 flex-1">
         <div

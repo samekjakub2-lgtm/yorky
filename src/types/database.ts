@@ -57,6 +57,43 @@ export type Database = {
           },
         ];
       };
+      conversation_user_state: {
+        Row: {
+          archived_at: string | null;
+          cleared_at: string | null;
+          conversation_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          cleared_at?: string | null;
+          conversation_id: string;
+          user_id: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          cleared_at?: string | null;
+          conversation_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'conversation_user_state_conversation_id_fkey';
+            columns: ['conversation_id'];
+            isOneToOne: false;
+            referencedRelation: 'conversations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'conversation_user_state_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       conversations: {
         Row: {
           created_at: string;
@@ -1176,6 +1213,10 @@ export type Database = {
       };
       clear_my_status: { Args: Record<PropertyKey, never>; Returns: undefined };
       create_story: { Args: { p_caption?: string; p_photo_path: string }; Returns: string };
+      delete_conversation_for_me: {
+        Args: { p_conversation_id: string; p_revoke_albums?: boolean };
+        Returns: undefined;
+      };
       discover_nearby: {
         Args: {
           p_age_max?: number;
@@ -1205,6 +1246,19 @@ export type Database = {
         }[];
       };
       dismiss_album_request: { Args: { p_message_id: string }; Returns: undefined };
+      export_cleared_sent_messages: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          body: string;
+          cleared_at: string;
+          conversation_id: string;
+          created_at: string;
+          deleted_at: string;
+          has_photo: boolean;
+          has_voice: boolean;
+          with_display_name: string;
+        }[];
+      };
       export_my_engagement: { Args: Record<PropertyKey, never>; Returns: Json };
       finish_storage_purge: { Args: { p_ids: number[] }; Returns: undefined };
       finish_view_once: { Args: { p_message_id: string }; Returns: undefined };
@@ -1298,6 +1352,7 @@ export type Database = {
         Returns: {
           conversation_id: string;
           display_name: string;
+          is_archived: boolean;
           last_message_at: string;
           last_message_body: string;
           last_message_from_me: boolean;
@@ -1492,6 +1547,10 @@ export type Database = {
       };
       send_tap: {
         Args: { p_type: Database['public']['Enums']['tap_type']; p_user_id: string };
+        Returns: undefined;
+      };
+      set_conversation_archived: {
+        Args: { p_archived: boolean; p_conversation_id: string };
         Returns: undefined;
       };
       set_my_status: {

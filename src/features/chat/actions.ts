@@ -197,3 +197,40 @@ export async function markConversationRead(conversationId: unknown): Promise<Act
     .is('read_at', null);
   return error ? fail(fromDbError(error)) : ok(undefined);
 }
+
+const ArchiveSchema = z.object({ conversationId: z.uuid(), archived: z.boolean() });
+const DeleteConversationSchema = z.object({
+  conversationId: z.uuid(),
+  revokeAlbums: z.boolean(),
+});
+
+/** Archivuje chat iba pre mňa (alebo ho vráti z archívu). Nová správa ho z archívu vytiahne. */
+export async function setConversationArchived(input: unknown): Promise<ActionResult> {
+  const parsed = ArchiveSchema.safeParse(input);
+  if (!parsed.success) return fail('invalid_input');
+  if (!(await getUserId())) return fail('not_authenticated');
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('set_conversation_archived', {
+    p_conversation_id: parsed.data.conversationId,
+    p_archived: parsed.data.archived,
+  });
+  return error ? fail(fromDbError(error)) : ok(undefined);
+}
+
+/**
+ * Zmaže chat iba pre mňa – staré správy a súbory skryje RLS, druhá strana o nič nepríde.
+ * Voliteľne zruší druhej strane prístup k mojim albumom.
+ */
+export async function deleteConversationForMe(input: unknown): Promise<ActionResult> {
+  const parsed = DeleteConversationSchema.safeParse(input);
+  if (!parsed.success) return fail('invalid_input');
+  if (!(await getUserId())) return fail('not_authenticated');
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('delete_conversation_for_me', {
+    p_conversation_id: parsed.data.conversationId,
+    p_revoke_albums: parsed.data.revokeAlbums,
+  });
+  return error ? fail(fromDbError(error)) : ok(undefined);
+}
