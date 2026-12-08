@@ -7,11 +7,10 @@ import type { ProfilePrompt } from '@/features/profile/prompts';
 
 /**
  * Prechod z detailu profilu do chatu: obyčajná správa, odpoveď na profilovú otázku
- * (predvyplnená citácia otázky a odpovede) alebo zdvorilá žiadosť o súkromný album.
+ * (predvyplnená citácia otázky a odpovede).
  */
 export function useProfileChat(userId: string, onError: () => void) {
   const tPrompts = useTranslations('prompts');
-  const tTeaser = useTranslations('profileDetail.albumTeaser');
   const chat = useOpenChat();
 
   const run = async (draft?: string) => {
@@ -32,6 +31,5 @@ export function useProfileChat(userId: string, onError: () => void) {
           answer: prompt.answer,
         }),
       ),
-    requestAlbum: () => run(tTeaser('requestDraft')),
   };
 }

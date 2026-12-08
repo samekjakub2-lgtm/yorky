@@ -51,6 +51,7 @@ const TARGETS: Record<PushType, string> = {
   tap: '/likes?tab=taps',
   verification: '/profile/overenie',
   premium: '/profile',
+  album_request: '/chat',
 };
 
 self.addEventListener('push', (event) => {

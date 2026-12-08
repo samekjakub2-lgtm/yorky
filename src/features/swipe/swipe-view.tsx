@@ -13,6 +13,7 @@ import { QuietStreetIllustration } from '@/components/illustrations';
 import { useUserId } from '@/features/auth/user-context';
 import { useStartConversation } from '@/features/chat/api';
 import { countActiveFilters } from '@/features/discovery/filters';
+import { useUsersWithAlbums } from '@/features/albums/api';
 import { useDiscoveryFilters } from '@/features/discovery/filters-context';
 import { FiltersSheet } from '@/features/discovery/filters-sheet';
 import { LoadFailed, LocationPrompt, useLocationGate } from '@/features/discovery/location-gate';
@@ -61,6 +62,8 @@ export function SwipeView() {
   const topRef = useRef<SwipeCardHandle>(null);
 
   const cards = deck.cards;
+  // Odznak zámku pre vrchné karty (iba áno/nie, RPC users_with_albums).
+  const withAlbums = useUsersWithAlbums(cards.slice(0, 5).map((card) => card.id));
   const top = cards[0];
   const myPhotoPath = myPhotos.data?.[0]?.storage_path;
   const urls = useSwipePhotoUrls([
@@ -265,6 +268,7 @@ export function SwipeView() {
                 card={card}
                 photoUrls={urls}
                 isTop={card.id === top?.id}
+                hasAlbum={withAlbums.data?.has(card.id) === true}
                 onSwiped={(direction) => onSwiped(card, direction)}
                 onOpenDetail={() => setDetailOpen(true)}
               />

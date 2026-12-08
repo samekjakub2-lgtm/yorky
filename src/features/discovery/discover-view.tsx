@@ -8,6 +8,7 @@ import { Button } from '@/components/button';
 import { EmptyState } from '@/components/empty-state';
 import { QuietStreetIllustration } from '@/components/illustrations';
 import { PageHeader } from '@/components/page-header';
+import { useUsersWithAlbums } from '@/features/albums/api';
 import { useNearbyProfiles } from '@/features/discovery/api';
 import { countActiveFilters, EMPTY_FILTERS } from '@/features/discovery/filters';
 import { useDiscoveryFilters } from '@/features/discovery/filters-context';
@@ -45,6 +46,8 @@ export function DiscoverView() {
     ...(myPhotoPath ? [myPhotoPath] : []),
     ...storyAuthors.flatMap((a) => (a.avatarPath ? [a.avatarPath] : [])),
   ]);
+  // Odznak zámku – iba áno/nie pre ľudí na obrazovke (RPC users_with_albums).
+  const withAlbums = useUsersWithAlbums((nearby.data ?? []).map((person) => person.id));
   const actions = useTileActions();
   const [quickFor, setQuickFor] = useState<{ id: string; displayName: string } | null>(null);
 
@@ -167,6 +170,7 @@ export function DiscoverView() {
                       role={person.role}
                       status={statusLabel(person.status_preset, person.status_text)}
                       isVerified={person.is_verified}
+                      hasAlbum={withAlbums.data?.has(person.id) === true}
                       lookingFor={person.looking_for ?? []}
                       bioPreview={person.bio_preview}
                       isNew={person.is_new}

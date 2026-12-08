@@ -127,6 +127,18 @@
         "failed": "Album sa nepodarilo načítať. Skús to znova."
       }
     },
+    "albumRequest": {
+      "sentTitle": "Žiadosť o súkromné albumy",
+      "sentBody": "Žiadosť odoslaná. Keď ti album zdieľa, objaví sa tu aj na jeho profile.",
+      "receivedTitle": "Žiada o prístup k tvojim albumom",
+      "receivedBody": "Vyber album a ako dlho ho uvidí.",
+      "handled": "Žiadosť vybavená",
+      "handledHint": "Druhá strana nevidí, či si album zdieľal alebo nie.",
+      "share": "Zdieľať album",
+      "dismiss": "Teraz nie",
+      "failed": "Nepodarilo sa. Skús to znova.",
+      "preview": "Žiadosť o súkromný album"
+    },
     "viewOnce": {
       "toggle": "Jednorazová fotka ({seconds} s)",
       "premiumHint": "Jednorazové fotky sú súčasťou Prémia.",
@@ -277,7 +289,8 @@
       "message": "Napísať správu používateľovi {name}",
       "messageShort": "Napísať správu",
       "sheetTitle": "{name}",
-      "chatShort": "Správa"
+      "chatShort": "Správa",
+      "hasAlbum": "Má súkromný album"
     },
     "aside": {
       "activityTitle": "Tvoja aktivita",
@@ -485,7 +498,9 @@
     "linkHint": "Fotky, ktoré ukážeš iba vybraným ľuďom v chate",
     "backToProfile": "Späť na profil",
     "back": "Späť na albumy",
-    "intro": "Album neuvidí nikto v okolí. Ukážeš ho iba tomu, komu ho pošleš v chate, a prístup môžeš kedykoľvek odobrať.",
+    "intro": "Na tvojom profile ostatní uvidia iba zamknutú dlaždicu s počtom fotiek – nikdy fotky ani názov albumu. Otvoriť ho môže iba ten, komu ho zdieľaš v chate, a prístup môžeš kedykoľvek odobrať.",
+    "showOnProfile": "Ukazovať albumy na mojom profile",
+    "showOnProfileHint": "Keď je vypnuté, o albumoch nikto nevie a pošleš ich iba sám v chate.",
     "empty": "Zatiaľ nemáš žiadny album.",
     "newTitleLabel": "Názov albumu",
     "newTitlePlaceholder": "Napr. Iba pre teba",
@@ -527,7 +542,9 @@
       "upload_failed": "Fotku sa nepodarilo nahrať. Skús to znova.",
       "decode_failed": "Tento formát fotky sa nedá nahrať. Skús JPEG alebo PNG.",
       "notImage": "Vyber obrázok.",
-      "tooLarge": "Fotka je príliš veľká (max. 25 MB)."
+      "tooLarge": "Fotka je príliš veľká (max. 25 MB).",
+      "already_requested": "Žiadosť si už poslal. Ďalšiu môžeš poslať o 24 hodín.",
+      "no_album": "Tento album už nie je dostupný."
     }
   },
   "safety": {
@@ -569,6 +586,8 @@
     "verificationBody": "Tvoja žiadosť o overenie bola posúdená.",
     "premiumTitle": "Yorky",
     "premiumBody": "Tvoje Prémium je aktívne.",
+    "albumRequestTitle": "Yorky",
+    "albumRequestBody": "Niekto ťa žiada o prístup k albumu.",
     "switchLabel": "Upozornenia na tomto zariadení"
   },
   "onboarding": {
@@ -819,7 +838,7 @@
           "li2": "<b>Profil</b> – meno alebo prezývka, dátum narodenia (ostatní vidia iba vek), popis, výška, fotky, jazyk; voliteľne hmotnosť, dĺžka penisu, pozícia, orientácia, čo hľadáš a odpovede na profilové otázky (najviac 3, vidia ich ostatní v tvojom profile). Účel: fungovanie zoznamky. Základ: plnenie zmluvy a pri údajoch o orientácii, sexuálnom živote a preferenciách výslovný súhlas (časť 3).",
           "li3": "<b>Poloha</b> – iba keď ju v prehliadači povolíš a aplikáciu máš otvorenú. Na server posielame súradnice zaokrúhlené na 3 desatinné miesta a server ich uloží zaokrúhlené na mriežku približne 500 m. Účel: zobrazenie ľudí v okolí. Základ: plnenie zmluvy.",
           "li4": "<b>Aktivita</b> – čas poslednej aktivity (najviac raz za 4 minúty) na zobrazenie zelenej bodky „online“. Ostatní nikdy nevidia čas, iba či si bol aktívny za posledných 10 minút, a online stav môžeš skryť. Základ: plnenie zmluvy.",
-          "li5": "<b>Lajky, zhody, konverzácie a správy</b> vrátane fotiek a hlasových správ v chate a <b>súkromných albumov</b> (názov, fotky a komu a do kedy si dal prístup). Základ: plnenie zmluvy.",
+          "li5": "<b>Lajky, zhody, konverzácie a správy</b> vrátane fotiek a hlasových správ v chate a <b>súkromných albumov</b> (názov, fotky, komu a do kedy si dal prístup, žiadosti o prístup a či albumy ukazuješ na profile). Základ: plnenie zmluvy.",
           "li6": "<b>Bezpečnosť a moderácia</b> – blokovania a nahlásenia (dôvod, voliteľný popis, stav riešenia). Nahlásený profil a jeho fotky (nie správy) môže posúdiť poverený moderátor; každý jeho krok sa zapisuje do nemenného auditného záznamu (kto, kedy, aká akcia, dôvod). Pri porušení podmienok môžeme zmazať fotku alebo účet zablokovať. Účel: ochrana používateľov a plnenie povinností podľa nariadenia o digitálnych službách (DSA). Základ: oprávnený záujem a právna povinnosť (čl. 6 ods. 1 písm. f a c).",
           "li7": "<b>Prémium</b> – identifikátor zákazníka v Stripe, stav a dátum konca predplatného. Čísla kariet nevidíme ani neukladáme. Základ: plnenie zmluvy; účtovné doklady uchovávame podľa účtovných a daňových predpisov (právna povinnosť).",
           "li8": "<b>Push upozornenia</b> – adresa odberu a šifrovacie kľúče tvojho prehliadača, iba ak upozornenia zapneš. Základ: súhlas (čl. 6 ods. 1 písm. a), ktorý odvoláš ich vypnutím.",
@@ -844,7 +863,7 @@
         "title": "4. Ako tvoje súkromie chránime",
         "items": {
           "li1": "<b>Poloha:</b> server ukladá iba polohu zaokrúhlenú na mriežku približne 500 m v časti databázy, ku ktorej nemá prístup žiadna aplikácia ani používateľ. Ostatní vidia iba pásmo vzdialenosti (najmenej „menej ako 1 km“, ďalej po 1 km a nad 10 km po 5 km), nikdy súradnice. Proti zisťovaniu polohy (trilaterácii) chránia aj limity počtu dopytov. Vzdialenosť môžeš úplne skryť.",
-          "li2": "<b>Fotky:</b> pred nahraním ich tvoj prehliadač prekóduje, čím odstráni EXIF metadáta vrátane GPS polohy a typu zariadenia. Fotky ležia v súkromnom úložisku a zobrazujú sa iba cez dočasné podpísané odkazy s krátkou platnosťou. Prijaté fotky v chate sú rozmazané, kým ich neodkryješ. Hlasové správy (max. 60 s) ležia tiež v súkromnom úložisku a prehrať ich môžu iba dvaja účastníci konverzácie; mikrofón sa zapína iba počas nahrávania, ktoré sám spustíš. Fotky zo súkromného albumu môže otvoriť iba ten, komu si album poslal, a iba kým má platný prístup; po odobratí alebo vypršaní mu server ďalší odkaz nevydá. Jednorazovú fotku (Prémium) môže príjemca otvoriť iba raz na 10 sekúnd; potom ju server z úložiska zmaže. Pri „Zmazať pre oboch“ server vymaže text aj prílohu a ostane iba záznam, že správa bola zmazaná. Screenshotu alebo odfoteniu displeja druhou stranou však technicky zabrániť nevieme.",
+          "li2": "<b>Fotky:</b> pred nahraním ich tvoj prehliadač prekóduje, čím odstráni EXIF metadáta vrátane GPS polohy a typu zariadenia. Fotky ležia v súkromnom úložisku a zobrazujú sa iba cez dočasné podpísané odkazy s krátkou platnosťou. Prijaté fotky v chate sú rozmazané, kým ich neodkryješ. Hlasové správy (max. 60 s) ležia tiež v súkromnom úložisku a prehrať ich môžu iba dvaja účastníci konverzácie; mikrofón sa zapína iba počas nahrávania, ktoré sám spustíš. Fotky zo súkromného albumu môže otvoriť iba ten, komu si album poslal, a iba kým má platný prístup; po odobratí alebo vypršaní mu server ďalší odkaz nevydá. Ostatní na tvojom profile vidia iba to, že album máš, a počet fotiek (dá sa vypnúť); názov a fotky nie. Jednorazovú fotku (Prémium) môže príjemca otvoriť iba raz na 10 sekúnd; potom ju server z úložiska zmaže. Pri „Zmazať pre oboch“ server vymaže text aj prílohu a ostane iba záznam, že správa bola zmazaná. Screenshotu alebo odfoteniu displeja druhou stranou však technicky zabrániť nevieme.",
           "li3": "<b>Diskrétne upozornenia:</b> push upozornenie obsahuje iba typ udalosti (napr. nová správa), nikdy meno, text správy ani fotku. Text upozornenia zloží až tvoje zariadenie.",
           "li4": "<b>Prístup k dátam:</b> každá tabuľka v databáze má pravidlá prístupu na úrovni riadkov; údaje iných ľudí sa dajú čítať iba cez kontrolované funkcie, ktoré rešpektujú blokovanie aj inkognito. Zablokovaní ľudia sa navzájom nevidia.",
           "li5": "<b>Šifrovanie:</b> komunikácia prebieha iba cez HTTPS (TLS) a dáta sú u poskytovateľa šifrované aj v úložisku. Správy nie sú šifrované end-to-end – na serveri sú uložené, aby si ich videl na každom zariadení.",
@@ -1633,11 +1652,22 @@
       "title": "Možnosti",
       "open": "Možnosti pre profil {name}"
     },
-    "albumTeaser": {
-      "title": "Má súkromný album ({count, plural, one {# fotka} few {# fotky} other {# fotiek}})",
-      "body": "Napíš mu a požiadaj o prístup – keď ti album zdieľa, uvidíš ho priamo v správach.",
+    "albums": {
+      "title": "{count, plural, one {Súkromný album} few {# súkromné albumy} other {# súkromných albumov}}",
+      "badge": "{count, plural, one {Súkromný album} few {# súkromné albumy} other {# súkromných albumov}}",
+      "manage": "Spravovať",
+      "previewHint": "Takto vidia tvoje albumy ostatní – bez fotiek a bez názvu, kým im album nezdieľaš.",
+      "lockedTitle": "Súkromný album",
+      "photoCount": "{count, plural, one {# fotka} few {# fotky} other {# fotiek}}",
+      "until": "{count, plural, one {# fotka} few {# fotky} other {# fotiek}} · do {time}",
+      "openAlbum": "Otvoriť album {title} ({count, plural, one {# fotka} few {# fotky} other {# fotiek}})",
+      "photoAlt": "{title} – fotka {index} z {total}",
+      "lockedHint": "Fotky uvidíš, keď ti album zdieľa. Požiadať môžeš jedným ťukom – dostane to ako správu v chate.",
       "request": "Požiadať o prístup",
-      "requestDraft": "Ahoj, môžem vidieť tvoj súkromný album? 🙂"
+      "requested": "Žiadosť odoslaná. Keď ti album zdieľa, odomkne sa tu aj v chate.",
+      "openChat": "Otvoriť chat",
+      "rateLimited": "Poslal si veľa žiadostí. Skús to neskôr.",
+      "failed": "Žiadosť sa nepodarilo odoslať. Skús to znova."
     }
   }
 }

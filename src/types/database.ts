@@ -194,6 +194,7 @@ export type Database = {
         Row: {
           album_expires_at: string | null;
           album_id: string | null;
+          album_request_status: string | null;
           album_revoked_at: string | null;
           body: string | null;
           conversation_id: string;
@@ -212,6 +213,7 @@ export type Database = {
         Insert: {
           album_expires_at?: string | null;
           album_id?: string | null;
+          album_request_status?: string | null;
           album_revoked_at?: string | null;
           body?: string | null;
           conversation_id: string;
@@ -229,6 +231,7 @@ export type Database = {
         Update: {
           album_expires_at?: string | null;
           album_id?: string | null;
+          album_request_status?: string | null;
           album_revoked_at?: string | null;
           body?: string | null;
           conversation_id?: string;
@@ -480,6 +483,7 @@ export type Database = {
           height_cm: number | null;
           hide_distance: boolean;
           hide_online: boolean;
+          show_albums: boolean;
           id: string;
           is_incognito: boolean;
           is_verified: boolean;
@@ -508,6 +512,7 @@ export type Database = {
           height_cm?: number | null;
           hide_distance?: boolean;
           hide_online?: boolean;
+          show_albums?: boolean;
           id: string;
           is_incognito?: boolean;
           is_verified?: boolean;
@@ -535,6 +540,7 @@ export type Database = {
           height_cm?: number | null;
           hide_distance?: boolean;
           hide_online?: boolean;
+          show_albums?: boolean;
           id?: string;
           is_incognito?: boolean;
           is_verified?: boolean;
@@ -1198,6 +1204,7 @@ export type Database = {
           status_text: string;
         }[];
       };
+      dismiss_album_request: { Args: { p_message_id: string }; Returns: undefined };
       export_my_engagement: { Args: Record<PropertyKey, never>; Returns: Json };
       finish_storage_purge: { Args: { p_ids: number[] }; Returns: undefined };
       finish_view_once: { Args: { p_message_id: string }; Returns: undefined };
@@ -1223,6 +1230,18 @@ export type Database = {
           status_preset: string;
           status_text: string;
           weight_kg: number;
+        }[];
+      };
+      get_profile_albums: {
+        Args: { p_user_id: string };
+        Returns: {
+          album_id: string;
+          expires_at: string;
+          has_access: boolean;
+          photo_count: number;
+          photo_paths: string[];
+          requested: boolean;
+          title: string;
         }[];
       };
       get_shared_album: {
@@ -1446,6 +1465,7 @@ export type Database = {
         }[];
       };
       reorder_my_photos: { Args: { p_photo_ids: string[] }; Returns: undefined };
+      request_album_access: { Args: { p_user_id: string }; Returns: string };
       reset_passes: { Args: Record<PropertyKey, never>; Returns: number };
       revoke_album_access: { Args: { p_album_id: string; p_user_id: string }; Returns: undefined };
       rewind_last_swipe: {
@@ -1496,6 +1516,7 @@ export type Database = {
       submit_verification: { Args: { p_consent_version: string; p_path: string }; Returns: string };
       touch_activity: { Args: Record<PropertyKey, never>; Returns: undefined };
       unsend_message: { Args: { p_message_id: string }; Returns: undefined };
+      users_with_albums: { Args: { p_user_ids: string[] }; Returns: string[] };
       update_my_location: { Args: { lat: number; lng: number }; Returns: undefined };
     };
     Enums: {

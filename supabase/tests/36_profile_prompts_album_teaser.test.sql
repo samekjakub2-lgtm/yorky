@@ -117,7 +117,7 @@ select is((select count(*)::int from public.get_profile('00000000-0000-0000-0000
 -- get_profile nevracia žiadne ID ani cesty albumov
 select is(
   (select count(*)::int from information_schema.parameters
-    where specific_schema = 'public' and specific_name like 'get_profile\_%'
+    where specific_schema = 'public' and specific_name ~ '^get_profile_[0-9]+$'
       and parameter_mode = 'OUT' and (parameter_name like '%album%' or parameter_name like '%path%')
       and parameter_name <> 'photo_paths'),
   0, 'get_profile nevracia ID ani cesty albumov');

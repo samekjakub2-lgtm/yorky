@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { BottomSheet } from '@/components/bottom-sheet';
 import { Button } from '@/components/button';
 import { AlbumCard } from '@/features/albums/album-card';
+import { AlbumRequestCard } from '@/features/albums/album-request-card';
 import { useUnsendMessage } from '@/features/chat/api';
 import { ChatPhoto } from '@/features/chat/chat-photo';
 import type { ChatMessage } from '@/features/chat/messages-cache';
@@ -15,7 +16,7 @@ import { ViewOnceMessage } from '@/features/chat/view-once-photo';
 import { usePremium } from '@/features/premium/use-premium';
 
 /**
- * Jedna správa – text, fotka, hlasovka, jednorazová fotka, karta albumu alebo neutrálny záznam
+ * Jedna správa – text, fotka, hlasovka, jednorazová fotka, karta albumu, žiadosť o album alebo záznam
  * „Správa bola zmazaná“ – s časom a prípadne „Prečítané“. Pri vlastnej správe tlačidlo
  * „⋯“ s voľbou Zmazať pre oboch (Prémium; nie hover-only, funguje aj dotykom).
  */
@@ -55,6 +56,8 @@ export function MessageBubble({
           <ChatPhoto path={message.photo_path} mine={mine} />
         ) : message.album_id || message.album_revoked_at ? (
           <AlbumCard message={message} mine={mine} partnerId={partnerId} />
+        ) : message.album_request_status ? (
+          <AlbumRequestCard message={message} mine={mine} conversationId={conversationId} />
         ) : (
           <p
             className={`max-w-[80vw] rounded-2xl px-3 py-2 break-words whitespace-pre-wrap sm:max-w-md ${
