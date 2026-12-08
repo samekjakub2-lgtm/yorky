@@ -1213,6 +1213,10 @@ export type Database = {
       };
       clear_my_status: { Args: Record<PropertyKey, never>; Returns: undefined };
       create_story: { Args: { p_caption?: string; p_photo_path: string }; Returns: string };
+      delete_conversation_for_me: {
+        Args: { p_conversation_id: string; p_revoke_albums?: boolean };
+        Returns: undefined;
+      };
       discover_nearby: {
         Args: {
           p_age_max?: number;
@@ -1240,10 +1244,6 @@ export type Database = {
           status_preset: string;
           status_text: string;
         }[];
-      };
-      delete_conversation_for_me: {
-        Args: { p_conversation_id: string; p_revoke_albums?: boolean };
-        Returns: undefined;
       };
       dismiss_album_request: { Args: { p_message_id: string }; Returns: undefined };
       export_cleared_sent_messages: {
