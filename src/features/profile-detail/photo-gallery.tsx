@@ -12,7 +12,7 @@ import { useSignedPhotoUrls } from '@/features/profile/api';
 /**
  * Fotky profilu: listovanie prstom (scroll-snap), šípky pre myš, rad náhľadov pod fotkou
  * a plnoobrazovkové zväčšenie (klik na fotku alebo ikonu v rohu). Bez fotky farebný prechod
- * s iniciálou. `overlay` = prvky v ľavom hornom rohu (napr. odkaz späť).
+ * s iniciálou. `overlay` = prvky v ľavom hornom rohu (napr. odkaz späť), `badge` = ľavý dolný roh.
  */
 export function PhotoGallery({
   userId,
@@ -20,12 +20,15 @@ export function PhotoGallery({
   photoPaths,
   embedded = false,
   overlay,
+  badge,
 }: {
   userId: string;
   name: string;
   photoPaths: readonly string[];
   embedded?: boolean;
   overlay?: ReactNode;
+  /** Prvok v ľavom dolnom rohu (štítok so súkromnými albumami). */
+  badge?: ReactNode;
 }) {
   const t = useTranslations('discovery');
   const tLightbox = useTranslations('lightbox');
@@ -133,6 +136,8 @@ export function PhotoGallery({
             <Maximize2 aria-hidden className="size-5" />
           </button>
         ) : null}
+
+        {badge ? <div className="absolute bottom-1 left-2">{badge}</div> : null}
 
         {overlay ? (
           <div className="absolute top-[calc(env(safe-area-inset-top)+0.5rem)] left-2 md:top-2">

@@ -4,6 +4,7 @@ import { ChevronUp, MapPin, MessageCircleMore } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type Ref, useImperativeHandle, useState } from 'react';
 
+import { AlbumBadge } from '@/components/album-badge';
 import { OnlineDot, Tag } from '@/components/chip';
 import { seededGradientClass } from '@/components/gradient-seed';
 import { Photo } from '@/components/photo';
@@ -22,6 +23,8 @@ type SwipeCardProps = {
   photoUrls: ReadonlyMap<string, string>;
   /** Vrchná karta sa dá ťahať; karta pod ňou je iba náhľad. */
   isTop: boolean;
+  /** Má súkromný album viditeľný na profile (iba áno/nie zo servera). */
+  hasAlbum?: boolean;
   onSwiped: (direction: SwipeDirection) => void;
   onOpenDetail: () => void;
   ref?: Ref<SwipeCardHandle>;
@@ -31,7 +34,15 @@ type SwipeCardProps = {
  * Karta profilu na celú plochu: fotka, spodný gradient, meno, vek, odznak, online bodka,
  * pásmo vzdialenosti, rola/orientácia, status a náhľad popisu. Nikdy poloha.
  */
-export function SwipeCard({ card, photoUrls, isTop, onSwiped, onOpenDetail, ref }: SwipeCardProps) {
+export function SwipeCard({
+  card,
+  photoUrls,
+  isTop,
+  hasAlbum = false,
+  onSwiped,
+  onOpenDetail,
+  ref,
+}: SwipeCardProps) {
   const t = useTranslations('swipe');
   const tDiscovery = useTranslations('discovery');
   const tCommon = useTranslations('common');
@@ -125,6 +136,7 @@ export function SwipeCard({ card, photoUrls, isTop, onSwiped, onOpenDetail, ref 
             {tCommon('nameAge', { name: card.display_name, age: card.age })}
           </span>
           {card.is_verified ? <VerifiedBadge label={tDiscovery('verified')} /> : null}
+          {hasAlbum ? <AlbumBadge label={tDiscovery('tile.hasAlbum')} size="md" /> : null}
           {card.is_online ? <OnlineDot label={labels.online} /> : null}
           <ChevronUp aria-hidden className="ml-auto size-7 shrink-0 rounded-full bg-white/15 p-1" />
         </span>

@@ -55,6 +55,17 @@ describe('push – jazyk notifikácie', () => {
       body: sk.push.premiumBody,
     });
   });
+
+  it('žiadosť o album: typ album_request, text bez mena žiadateľa', () => {
+    expect(parsePush(payload({ type: 'album_request', lang: 'sk' }), 'cs')).toEqual({
+      type: 'album_request',
+      lang: 'sk',
+    });
+    expect(pushTexts('album_request', 'cs')).toEqual({
+      title: cs.push.albumRequestTitle,
+      body: cs.push.albumRequestBody,
+    });
+  });
 });
 
 describe('push – možnosti notifikácie', () => {

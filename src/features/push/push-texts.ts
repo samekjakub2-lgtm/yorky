@@ -7,7 +7,8 @@ import sk from '../../../messages/sk.json';
  * Samostatný modul, aby sa dal testovať bez service workera.
  */
 
-export type PushType = 'message' | 'like' | 'match' | 'tap' | 'verification' | 'premium';
+export type PushType =
+  'message' | 'like' | 'match' | 'tap' | 'verification' | 'premium' | 'album_request';
 
 type PushLang = 'sk' | 'cs';
 
@@ -31,7 +32,8 @@ export function parsePush(
       type === 'like' ||
       type === 'tap' ||
       type === 'verification' ||
-      type === 'premium'
+      type === 'premium' ||
+      type === 'album_request'
         ? type
         : 'message',
     // Jazyk z účtu (ručná voľba); staršie upozornenia bez neho → jazyk zariadenia.
@@ -59,6 +61,9 @@ export function pushTexts(type: PushType, lang: PushLang) {
     // Bez dátumu a správy od admina – tie sa ukážu až v appke po prihlásení.
     case 'premium':
       return { title: push.premiumTitle, body: push.premiumBody };
+    // Bez mena žiadateľa – kto žiada, uvidí vlastník až v chate po prihlásení.
+    case 'album_request':
+      return { title: push.albumRequestTitle, body: push.albumRequestBody };
     default:
       return { title: push.newMessageTitle, body: push.newMessageBody };
   }

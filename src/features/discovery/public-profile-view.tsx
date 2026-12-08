@@ -4,16 +4,16 @@ import { ChevronLeft, Heart, MessageCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { Button } from '@/components/button';
 import { useUserId } from '@/features/auth/user-context';
 import { useToggleLike } from '@/features/likes/api';
 import { useMyProfile, useProfile } from '@/features/profile/api';
 import { parsePrompts } from '@/features/profile/prompts';
-import { AlbumTeaser } from '@/features/profile-detail/album-teaser';
 import { PhotoGallery } from '@/features/profile-detail/photo-gallery';
 import { ProfileActionsMenu } from '@/features/profile-detail/profile-actions-menu';
+import { AlbumsPhotoBadge, ProfileAlbums } from '@/features/profile-detail/profile-albums';
 import { ProfileFacts } from '@/features/profile-detail/profile-facts';
 import { ProfilePromptCards } from '@/features/profile-detail/profile-prompts';
 import { ProfileTags } from '@/features/profile-detail/profile-tags';
@@ -23,8 +23,8 @@ import { TapButtons } from '@/features/taps/tap-buttons';
 
 /**
  * Detail cudzieho profilu. Dáta iba z RPC `get_profile` – verejné polia (meno, vek, popis,
- * telesné údaje, fotky, profilové otázky, počet fotiek v súkromnom albume bez prístupu)
- * a pásmo vzdialenosti; nikdy poloha. Obsah je rozdelený do kariet; Nahlásiť/Blokovať v menu •••.
+ * telesné údaje, fotky, profilové otázky) a pásmo vzdialenosti; nikdy poloha. Súkromné albumy
+ * z RPC `get_profile_albums` (bez prístupu iba počet fotiek) hneď pod menom a údajmi. Obsah je rozdelený do kariet; Nahlásiť/Blokovať v menu •••.
  */
 export function PublicProfileView({
   userId,
@@ -49,6 +49,7 @@ export function PublicProfileView({
   const like = useToggleLike();
   const [notice, setNotice] = useState<string>();
   const chat = useProfileChat(userId, () => setNotice(tCommon('errors.generic')));
+  const albumsId = `albums-${useId().replace(/:/g, '')}`;
   // Návštevu zapíše server až po úspešnom načítaní cudzieho profilu (inkognito = nič).
   useRecordProfileView(userId, profile.isSuccess && !!profile.data && userId !== myId);
 
@@ -120,6 +121,7 @@ export function PublicProfileView({
           photoPaths={person.photo_paths}
           embedded={embedded}
           overlay={backLink}
+          badge={<AlbumsPhotoBadge userId={person.id} targetId={albumsId} />}
         />
       </div>
 
@@ -147,6 +149,14 @@ export function PublicProfileView({
           </p>
         ) : null}
 
+        <ProfileAlbums
+          userId={person.id}
+          isMe={isMe}
+          sectionId={albumsId}
+          onOpenChat={isMe ? undefined : () => void chat.message()}
+          chatPending={chat.isPending}
+        />
+
         <ProfileTags
           person={person}
           myLookingFor={isMe ? null : (myProfile.data?.looking_for ?? null)}
@@ -164,14 +174,6 @@ export function PublicProfileView({
           onReply={isMe ? undefined : (prompt) => void chat.replyTo(prompt)}
           pending={chat.isPending}
         />
-
-        {isMe ? null : (
-          <AlbumTeaser
-            count={person.private_photos_count}
-            onRequest={() => void chat.requestAlbum()}
-            pending={chat.isPending}
-          />
-        )}
 
         {isMe ? null : (
           <section className="bg-surface flex flex-col gap-2 rounded-3xl p-4">

@@ -4,6 +4,7 @@ import { Heart, MapPin, MessageCircle, MessageCircleMore } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
+import { AlbumBadge } from '@/components/album-badge';
 import { OnlineDot, Tag } from '@/components/chip';
 import { seededGradientClass } from '@/components/gradient-seed';
 import { Photo } from '@/components/photo';
@@ -33,6 +34,8 @@ type ProfileTileProps = {
   status?: string | null;
   /** Moderátor overil, že fotky patria tomuto človeku (odznak „Overený“). */
   isVerified?: boolean;
+  /** Má súkromný album viditeľný na profile (iba áno/nie zo servera). */
+  hasAlbum?: boolean;
   /** Podpísané URL hlavnej fotky (krátka platnosť); bez fotky tmavý mesh s textom. */
   photoUrl?: string;
   /** Mobil: otvorí panel rýchlych akcií (žmurknutie, správa). */
@@ -57,6 +60,7 @@ export function ProfileTile({
   isNew = false,
   status,
   isVerified = false,
+  hasAlbum = false,
   photoUrl,
   onQuickActions,
   onWave,
@@ -168,6 +172,7 @@ export function ProfileTile({
       <p className="pointer-events-none relative flex items-center gap-1 pr-7 text-sm font-bold md:pr-0">
         <span className="truncate">{tCommon('nameAge', { name: displayName, age })}</span>
         {isVerified ? <VerifiedBadge label={t('verified')} size="sm" /> : null}
+        {hasAlbum ? <AlbumBadge label={tTile('hasAlbum')} /> : null}
       </p>
       <p className="pointer-events-none relative flex items-center gap-0.5 pr-7 text-xs text-white/85 md:pr-0">
         <MapPin aria-hidden className="size-3 shrink-0" />
