@@ -455,7 +455,7 @@ export type Database = {
           orientation: string | null;
           penis_length_cm: number | null;
           preferred_language: string | null;
-          prompts: Json;
+          prompts: NonNullable<Json>;
           role: string | null;
           status_expires_at: string | null;
           status_preset: string | null;
@@ -483,7 +483,7 @@ export type Database = {
           orientation?: string | null;
           penis_length_cm?: number | null;
           preferred_language?: string | null;
-          prompts?: Json;
+          prompts?: NonNullable<Json>;
           role?: string | null;
           status_expires_at?: string | null;
           status_preset?: string | null;
@@ -510,7 +510,7 @@ export type Database = {
           orientation?: string | null;
           penis_length_cm?: number | null;
           preferred_language?: string | null;
-          prompts?: Json;
+          prompts?: NonNullable<Json>;
           role?: string | null;
           status_expires_at?: string | null;
           status_preset?: string | null;
