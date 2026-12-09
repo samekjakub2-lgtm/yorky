@@ -26,6 +26,28 @@ export const DeleteStorySchema = z.object({
   reason: ReasonSchema,
 });
 
+/** Kontrola súkromných albumov: admin kedykoľvek, moderátor iba s nahlásením (overí DB). */
+export const ReviewAlbumsSchema = z.object({
+  userId: z.uuid(),
+  reason: ReasonSchema,
+  reportId: z.uuid().optional(),
+});
+
+export const DeleteAlbumPhotoSchema = z.object({
+  photoId: z.uuid(),
+  reason: ReasonSchema,
+  reportId: z.uuid().optional(),
+});
+
+export const DeleteAlbumSchema = z.object({
+  albumId: z.uuid(),
+  reason: ReasonSchema,
+  reportId: z.uuid().optional(),
+});
+
+/** Platnosť podpísaných URL fotiek albumu v paneli (rovnako ako profilové fotky). */
+export const ALBUM_URL_TTL_SECONDS = 60;
+
 export const UserActionSchema = z.object({
   userId: z.uuid(),
   reason: ReasonSchema,

@@ -2,10 +2,16 @@ import Link from 'next/link';
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 
 import { Photo } from '@/components/photo';
+import { AlbumReview } from '@/features/admin/album-review';
 import { DATE } from '@/features/admin/format';
 import { GrantPremiumForm } from '@/features/admin/grant-premium-form';
 import { ModerationAction } from '@/features/admin/moderation-action';
-import { getUser, getUserVerification, listUserPhotos } from '@/features/admin/queries';
+import {
+  getUser,
+  getUserAlbumSummary,
+  getUserVerification,
+  listUserPhotos,
+} from '@/features/admin/queries';
 import type { StaffRole } from '@/features/admin/roles';
 import { Badge, Card, Field } from '@/features/admin/ui';
 import { labelFor } from '@/features/profile/attribute-catalog';
@@ -15,8 +21,9 @@ import { parsePrompts } from '@/features/profile/prompts';
 import { parseStatusPreset } from '@/features/status/schemas';
 
 /**
- * Profil, stav, fotky a akcie jedného používateľa – v detaile nahlásenia aj v správe
- * používateľov. Fotky cez podpísané URL na 60 s; zobrazenie sa zapisuje do auditu (DB).
+ * Profil, stav, fotky, súkromné albumy a akcie jedného používateľa – v detaile nahlásenia
+ * aj v správe používateľov. Fotky cez podpísané URL na 60 s; zobrazenie sa zapisuje do
+ * auditu (DB). Albumy až po zadaní dôvodu (AlbumReview).
  */
 export async function UserPanel({
   userId,
@@ -32,11 +39,12 @@ export async function UserPanel({
   const tStatus = await getTranslations('status.presets');
   const tPrompts = await getTranslations('prompts.questions');
   const format = await getFormatter();
-  const [user, photos, verification, catalog] = await Promise.all([
+  const [user, photos, verification, catalog, albumSummary] = await Promise.all([
     getUser(userId),
     listUserPhotos(userId),
     getUserVerification(userId),
     getAttributeCatalog(),
+    getUserAlbumSummary(userId, reportId),
   ]);
   const isAdmin = role === 'admin';
   const date = (value: string) => format.dateTime(new Date(value), DATE);
@@ -190,6 +198,15 @@ export async function UserPanel({
             </ul>
           )}
         </Card>
+
+        <AlbumReview
+          userId={userId}
+          reportId={reportId}
+          role={role}
+          albumCount={albumSummary.album_count}
+          photoCount={albumSummary.photo_count}
+          reportedAlbum={albumSummary.reported_album}
+        />
 
         <Card className="flex flex-col gap-3">
           <h2 className="text-lg font-bold">{t('actions.title')}</h2>

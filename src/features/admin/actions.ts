@@ -4,12 +4,16 @@ import { revalidatePath } from 'next/cache';
 
 import { requireStaffAction } from '@/features/admin/guard';
 import {
+  ALBUM_URL_TTL_SECONDS,
+  DeleteAlbumPhotoSchema,
+  DeleteAlbumSchema,
   DeletePhotoSchema,
   DeleteProfileOptionSchema,
   DeleteStorySchema,
   GrantPremiumSchema,
   MoveProfileOptionSchema,
   ReportDecisionSchema,
+  ReviewAlbumsSchema,
   SaveProfileOptionSchema,
   SearchQuerySchema,
   SetProfileOptionActiveSchema,
@@ -103,6 +107,115 @@ export async function deleteStory(input: unknown): Promise<ActionResult> {
     return fail(fromDbError(error));
   }
   revalidateAdmin();
+  return ok(undefined);
+}
+
+// --- Súkromné albumy (kontrola obsahu) ------------------------------------------------
+
+export type AdminAlbumPhoto = { id: string; position: number; url: string | null };
+export type AdminAlbum = {
+  id: string;
+  title: string;
+  createdAt: string;
+  grantCount: number;
+  isReported: boolean;
+  photos: AdminAlbumPhoto[];
+};
+
+/**
+ * Albumy používateľa s podpísanými URL na 60 s. Databáza overí rolu (moderátor iba
+ * s nahlásením), dôvod a zapíše audit; až potom podpíše súbory service_role. URL sa
+ * vracajú iba do pamäte prehliadača admina, nikam sa neukladajú ani nelogujú.
+ */
+export async function reviewUserAlbums(input: unknown): Promise<ActionResult<AdminAlbum[]>> {
+  const parsed = ReviewAlbumsSchema.safeParse(input);
+  if (!parsed.success) return fail('invalid_input');
+  if (!(await requireStaffAction('moderator'))) return fail('not_allowed');
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('admin_list_user_albums', {
+    p_user_id: parsed.data.userId,
+    p_reason: parsed.data.reason,
+    p_report_id: parsed.data.reportId,
+  });
+  if (error) {
+    logFailure('review_albums', error.code);
+    return fail(fromDbError(error));
+  }
+
+  const paths = data.flatMap((row) => (row.storage_path ? [row.storage_path] : []));
+  const admin = tryCreateAdminClient();
+  const { data: signed, error: signError } =
+    admin && paths.length > 0
+      ? await admin.storage.from('album-photos').createSignedUrls(paths, ALBUM_URL_TTL_SECONDS)
+      : { data: null, error: null };
+  if (signError) logFailure('sign_album_photos', signError.name);
+  const urlByPath = new Map(
+    (signed ?? []).flatMap((item) =>
+      item.path && item.signedUrl ? [[item.path, item.signedUrl] as const] : [],
+    ),
+  );
+
+  const albums = new Map<string, AdminAlbum>();
+  for (const row of data) {
+    let album = albums.get(row.album_id);
+    if (!album) {
+      album = {
+        id: row.album_id,
+        title: row.title,
+        createdAt: row.created_at,
+        grantCount: row.grant_count,
+        isReported: row.is_reported,
+        photos: [],
+      };
+      albums.set(row.album_id, album);
+    }
+    if (row.photo_id && row.storage_path) {
+      album.photos.push({
+        id: row.photo_id,
+        position: row.photo_position,
+        url: urlByPath.get(row.storage_path) ?? null,
+      });
+    }
+  }
+  return ok([...albums.values()]);
+}
+
+/** Zmaže fotku albumu (audit v DB); súbor zmaže fronta mazania (trigger). */
+export async function deleteAlbumPhoto(input: unknown): Promise<ActionResult> {
+  const parsed = DeleteAlbumPhotoSchema.safeParse(input);
+  if (!parsed.success) return fail('invalid_input');
+  if (!(await requireStaffAction('moderator'))) return fail('not_allowed');
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('admin_delete_album_photo', {
+    p_photo_id: parsed.data.photoId,
+    p_reason: parsed.data.reason,
+    p_report_id: parsed.data.reportId,
+  });
+  if (error) {
+    logFailure('delete_album_photo', error.code);
+    return fail(fromDbError(error));
+  }
+  return ok(undefined);
+}
+
+/** Zmaže celý album aj s fotkami (audit v DB); súbory zmaže fronta mazania. */
+export async function deleteAlbum(input: unknown): Promise<ActionResult> {
+  const parsed = DeleteAlbumSchema.safeParse(input);
+  if (!parsed.success) return fail('invalid_input');
+  if (!(await requireStaffAction('moderator'))) return fail('not_allowed');
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('admin_delete_album', {
+    p_album_id: parsed.data.albumId,
+    p_reason: parsed.data.reason,
+    p_report_id: parsed.data.reportId,
+  });
+  if (error) {
+    logFailure('delete_album', error.code);
+    return fail(fromDbError(error));
+  }
   return ok(undefined);
 }
 

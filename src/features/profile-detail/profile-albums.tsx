@@ -13,6 +13,7 @@ import {
   useProfileAlbums,
   useRequestAlbumAccess,
 } from '@/features/albums/api';
+import { ReportAlbumButton } from '@/features/albums/report-album-button';
 
 type OpenAlbum = Extract<ProfileAlbum, { kind: 'open' }>;
 
@@ -132,6 +133,13 @@ export function ProfileAlbums({
             ) : null}
           </div>
         )
+      ) : null}
+
+      {!isMe && openAlbums.length > 0 ? (
+        <ReportAlbumButton
+          ownerId={userId}
+          albums={openAlbums.map((album) => ({ id: album.albumId, title: album.title }))}
+        />
       ) : null}
 
       {viewing ? <AlbumLightbox album={viewing} onClose={() => setViewing(null)} /> : null}

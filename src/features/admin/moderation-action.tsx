@@ -10,6 +10,8 @@ import {
   banUser,
   clearStatus,
   decideReport,
+  deleteAlbum,
+  deleteAlbumPhoto,
   deletePhoto,
   deleteStory,
   revokePremium,
@@ -23,6 +25,8 @@ export type ModerationKind =
   | 'resolve'
   | 'deletePhoto'
   | 'deleteStory'
+  | 'deleteAlbumPhoto'
+  | 'deleteAlbum'
   | 'clearStatus'
   | 'ban'
   | 'wipe'
@@ -30,13 +34,25 @@ export type ModerationKind =
   | 'revokePremium'
   | 'revokeVerification';
 
-type Target = { userId?: string; reportId?: string; photoId?: string; storyId?: string };
+type Target = {
+  userId?: string;
+  reportId?: string;
+  photoId?: string;
+  storyId?: string;
+  albumId?: string;
+};
 
 const LABELS = {
   dismiss: { label: 'dismiss', hint: 'dismissHint', variant: 'secondary' },
   resolve: { label: 'resolve', hint: 'resolveHint', variant: 'secondary' },
   deletePhoto: { label: 'deletePhoto', hint: 'deletePhotoHint', variant: 'secondary' },
   deleteStory: { label: 'deleteStory', hint: 'deleteStoryHint', variant: 'secondary' },
+  deleteAlbumPhoto: {
+    label: 'deleteAlbumPhoto',
+    hint: 'deleteAlbumPhotoHint',
+    variant: 'secondary',
+  },
+  deleteAlbum: { label: 'deleteAlbum', hint: 'deleteAlbumHint', variant: 'danger' },
   clearStatus: { label: 'clearStatus', hint: 'clearStatusHint', variant: 'secondary' },
   ban: { label: 'ban', hint: 'banHint', variant: 'danger' },
   wipe: { label: 'wipe', hint: 'wipeHint', variant: 'danger' },
@@ -53,7 +69,7 @@ type Outcome =
   { ok: true; message: 'done' | 'wipeDone' | 'wipeFailed' } | { ok: false; error: ActionError };
 
 async function run(kind: ModerationKind, target: Target, reason: string): Promise<Outcome> {
-  const { userId, reportId, photoId, storyId } = target;
+  const { userId, reportId, photoId, storyId, albumId } = target;
   switch (kind) {
     case 'dismiss':
     case 'resolve': {
@@ -70,6 +86,14 @@ async function run(kind: ModerationKind, target: Target, reason: string): Promis
     }
     case 'deleteStory': {
       const r = await deleteStory({ storyId, reason });
+      return r.ok ? { ok: true, message: 'done' } : r;
+    }
+    case 'deleteAlbumPhoto': {
+      const r = await deleteAlbumPhoto({ photoId, reportId, reason });
+      return r.ok ? { ok: true, message: 'done' } : r;
+    }
+    case 'deleteAlbum': {
+      const r = await deleteAlbum({ albumId, reportId, reason });
       return r.ok ? { ok: true, message: 'done' } : r;
     }
     case 'clearStatus': {
@@ -108,12 +132,15 @@ export function ModerationAction({
   kind,
   target,
   afterSuccess,
+  onDone,
   compact = false,
 }: {
   kind: ModerationKind;
   target: Target;
   /** Kam ísť po úspechu (napr. po zmazaní účtu už detail neexistuje). */
   afterSuccess?: string;
+  /** Po úspechu namiesto obnovenia stránky (dáta v pamäti klienta, napr. albumy). */
+  onDone?: () => void;
   compact?: boolean;
 }) {
   const t = useTranslations('admin.actions');
@@ -137,7 +164,8 @@ export function ModerationAction({
       setMessage(t(result.message));
       setOpen(false);
       setReason('');
-      if (afterSuccess && result.message !== 'wipeFailed') router.push(afterSuccess);
+      if (onDone) onDone();
+      else if (afterSuccess && result.message !== 'wipeFailed') router.push(afterSuccess);
       else router.refresh();
     });
   }

@@ -148,7 +148,7 @@ export async function buildMyDataExport(): Promise<DataExportResult> {
       supabase.from('blocks').select('created_at').eq('blocker_id', user.id),
       supabase
         .from('reports')
-        .select('reason, details, created_at, status')
+        .select('reason, details, created_at, status, album_id')
         .eq('reporter_id', user.id),
       supabase.from('entitlements').select('is_premium, expires_at, updated_at').maybeSingle(),
       supabase

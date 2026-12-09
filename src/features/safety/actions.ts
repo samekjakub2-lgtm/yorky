@@ -26,11 +26,14 @@ const ReportSchema = z.object({
     'spam',
     'underage',
     'inappropriate_content',
+    'illegal_content',
     'other',
   ]),
   details: z.string().trim().max(1000).optional(),
   /** Nahlásenie konkrétneho príbehu (server overí, že patrí nahlásenému). */
   storyId: z.uuid().optional(),
+  /** Nahlásenie súkromného albumu (server overí vlastníka a že ho nahlasujúci videl). */
+  albumId: z.uuid().optional(),
 });
 
 export async function reportUser(input: unknown): Promise<ActionResult> {
@@ -46,6 +49,7 @@ export async function reportUser(input: unknown): Promise<ActionResult> {
     reason: parsed.data.reason,
     details: parsed.data.details ?? null,
     story_id: parsed.data.storyId ?? null,
+    album_id: parsed.data.albumId ?? null,
   });
   return error ? fail(fromDbError(error)) : ok(undefined);
 }
