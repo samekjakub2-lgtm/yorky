@@ -4,8 +4,14 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { blockUser, reportUser } from '@/features/safety/actions';
 
-type ReportReason =
-  'fake_profile' | 'harassment' | 'spam' | 'underage' | 'inappropriate_content' | 'other';
+export type ReportReason =
+  | 'fake_profile'
+  | 'harassment'
+  | 'spam'
+  | 'underage'
+  | 'inappropriate_content'
+  | 'illegal_content'
+  | 'other';
 
 export const REPORT_REASONS: readonly ReportReason[] = [
   'fake_profile',
@@ -13,6 +19,7 @@ export const REPORT_REASONS: readonly ReportReason[] = [
   'spam',
   'underage',
   'inappropriate_content',
+  'illegal_content',
   'other',
 ];
 
@@ -30,7 +37,12 @@ export function useBlockUser() {
 
 export function useReportUser() {
   return useMutation({
-    mutationFn: async (input: { reportedId: string; reason: ReportReason; storyId?: string }) => {
+    mutationFn: async (input: {
+      reportedId: string;
+      reason: ReportReason;
+      storyId?: string;
+      albumId?: string;
+    }) => {
       const result = await reportUser(input);
       if (!result.ok) throw new Error(result.error);
     },

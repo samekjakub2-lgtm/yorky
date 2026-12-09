@@ -18,6 +18,7 @@ export async function ReportDetailView({ reportId, role }: { reportId: string; r
   const when = (value: string) => format.dateTime(new Date(value), DATE_TIME);
   const isOpen = report.status === 'open' || report.status === 'in_review';
   const underage = report.reason === 'underage';
+  const severe = underage || report.reason === 'illegal_content';
 
   return (
     <>
@@ -38,7 +39,7 @@ export async function ReportDetailView({ reportId, role }: { reportId: string; r
         <Card>
           <dl className="flex flex-col gap-2">
             <Field label={t('report.reason')}>
-              {underage ? (
+              {severe ? (
                 <Badge tone="danger">{tReasons(report.reason)}</Badge>
               ) : (
                 tReasons(report.reason)

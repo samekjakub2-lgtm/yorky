@@ -132,6 +132,7 @@ export function AlbumsView() {
         })}{' '}
         {isPremium ? null : t('premiumHint')}
       </p>
+      <p className="text-muted text-xs">{t('moderationHint')}</p>
     </div>
   );
 }

@@ -532,6 +532,14 @@
     "limitReached": "Máš maximální počet alb.",
     "limits": "Limit: {albums, plural, one {# album} few {# alba} other {# alb}}, v každém {photos, plural, one {# fotka} few {# fotky} other {# fotek}}.",
     "premiumHint": "S Prémiem 3 alba po 6 fotkách a časovač přístupu.",
+    "moderationHint": "Nelegální obsah v albech je zakázaný. Při nahlášení nebo podezření na porušení podmínek může album zkontrolovat správce Yorky – každé zobrazení se zaznamená.",
+    "report": {
+      "action": "Nahlásit album",
+      "title": "Proč nahlašuješ toto album?",
+      "chooseAlbum": "Které album chceš nahlásit?",
+      "done": "Děkujeme, album jsme odeslali ke kontrole.",
+      "failed": "Nahlášení se nepodařilo. Zkus to znovu."
+    },
     "detail": {
       "photosTitle": "Fotky",
       "photosCount": "{count}/{max}",
@@ -539,7 +547,7 @@
       "alt": "Fotka v albu {index}",
       "deletePhoto": "Smazat fotku {index}",
       "lockedPhoto": "Zamčená – s Prémiem bude znovu aktivní",
-      "privacyHint": "Před nahráním z fotky odstraníme polohu a další metadata. Fotky vidíš jen ty a lidé, kterým album pošleš.",
+      "privacyHint": "Před nahráním z fotky odstraníme polohu a další metadata. Fotky vidíš jen ty a lidé, kterým album pošleš. Při nahlášení nebo podezření na porušení podmínek je může zkontrolovat správce Yorky.",
       "accessTitle": "Má přístup",
       "accessEmpty": "Album zatím nikdo nevidí. Pošleš ho v chatu tlačítkem se zámkem.",
       "forever": "Navždy",
@@ -578,6 +586,7 @@
       "spam": "Spam",
       "underage": "Nezletilá osoba",
       "inappropriate_content": "Nevhodný obsah",
+      "illegal_content": "Nelegální obsah",
       "other": "Jiné"
     },
     "suspended": {
@@ -755,7 +764,8 @@
         "items": {
           "p1": "Za svoje fotky, texty a zprávy odpovídáš ty. Nahrávej pouze obsah, ke kterému máš práva. Explicitní fotky nepatří do profilu.",
           "p2": "Ke svému obsahu nám uděluješ nevýhradní bezúplatnou licenci v rozsahu nezbytném pro provoz Yorky (uložení a zobrazení lidem, kterým ho ukážeš). Licence zaniká smazáním obsahu nebo účtu. Tvůj obsah neprodáváme ani ho nepoužíváme k reklamě.",
-          "p3": "Nelegální obsah nebo obsah porušující tyto podmínky může kdokoli nahlásit v aplikaci nebo podle pokynů na stránce <contact>Kontakt</contact>. Nahlášení posuzujeme bez zbytečného odkladu."
+          "p3": "Nelegální obsah nebo obsah porušující tyto podmínky může kdokoli nahlásit v aplikaci nebo podle pokynů na stránce <contact>Kontakt</contact>. Nahlášení posuzujeme bez zbytečného odkladu.",
+          "p4": "Soukromá alba jsou určena jen lidem, se kterými je sdílíš, ale i na ně platí tyto podmínky. Při nahlášení nebo konkrétním podezření na porušení podmínek (zejména nelegální obsah) je může zkontrolovat správce Yorky; každé zobrazení se zaznamená. Obsah zpráv v chatu nekontrolujeme."
         }
       },
       "moderation": {
@@ -861,7 +871,7 @@
           "li3": "<b>Poloha</b> – pouze když ji v prohlížeči povolíš a aplikaci máš otevřenou. Na server posíláme souřadnice zaokrouhlené na 3 desetinná místa a server je uloží zaokrouhlené na mřížku přibližně 500 m. Účel: zobrazení lidí v okolí. Základ: plnění smlouvy.",
           "li4": "<b>Aktivita</b> – čas poslední aktivity (nejvýše jednou za 4 minuty) pro zobrazení zelené tečky „online“. Ostatní nikdy nevidí čas, pouze zda jsi byl aktivní za posledních 10 minut, a online stav můžeš skrýt. Základ: plnění smlouvy.",
           "li5": "<b>Lajky, shody, konverzace a zprávy</b> včetně fotek a hlasových zpráv v chatu a <b>soukromých alb</b> (název, fotky, komu a do kdy jsi dal přístup, žádosti o přístup a jestli alba ukazuješ na profilu). Základ: plnění smlouvy.",
-          "li6": "<b>Bezpečnost a moderace</b> – blokování a nahlášení (důvod, volitelný popis, stav řešení). Nahlášený profil a jeho fotky (ne zprávy) může posoudit pověřený moderátor; každý jeho krok se zapisuje do neměnného auditního záznamu (kdo, kdy, jaká akce, důvod). Při porušení podmínek můžeme smazat fotku nebo účet zablokovat. Účel: ochrana uživatelů a plnění povinností podle nařízení o digitálních službách (DSA). Základ: oprávněný zájem a právní povinnost (čl. 6 odst. 1 písm. f a c).",
+          "li6": "<b>Bezpečnost a moderace</b> – blokování a nahlášení (důvod, volitelný popis, stav řešení). Nahlášený profil a jeho fotky (ne zprávy) může posoudit pověřený moderátor. Soukromá alba může při nahlášení nebo konkrétním podezření na porušení podmínek (např. nelegální obsah) zkontrolovat správce, moderátor jen v rámci nahlášení; vidí fotky a název alba a počet lidí s přístupem, ne jejich jména. Každý krok včetně každého zobrazení alba se zapisuje do neměnného auditního záznamu (kdo, kdy, jaká akce, důvod). Při porušení podmínek můžeme smazat fotku či album nebo účet zablokovat. Účel: ochrana uživatelů a plnění povinností podle nařízení o digitálních službách (DSA). Základ: oprávněný zájem a právní povinnost (čl. 6 odst. 1 písm. f a c).",
           "li7": "<b>Prémium</b> – identifikátor zákazníka ve Stripe, stav a datum konce předplatného. Čísla karet nevidíme ani neukládáme. Základ: plnění smlouvy; účetní doklady uchováváme podle účetních a daňových předpisů (právní povinnost).",
           "li8": "<b>Push upozornění</b> – adresa odběru a šifrovací klíče tvého prohlížeče, pouze pokud upozornění zapneš. Základ: souhlas (čl. 6 odst. 1 písm. a), který odvoláš jejich vypnutím.",
           "li9": "<b>Souhlasy</b> – který souhlas, k jaké verzi dokumentu a kdy jsi ho udělil (bez IP adresy). Základ: právní povinnost prokázat souhlas (čl. 7 odst. 1 GDPR).",
@@ -891,7 +901,7 @@
           "li5": "<b>Šifrování:</b> komunikace probíhá pouze přes HTTPS (TLS) a data jsou u poskytovatele šifrovaná i v úložišti. Zprávy nejsou šifrované end-to-end – na serveru jsou uložené, abys je viděl na každém zařízení.",
           "li6": "<b>Žádné sledování:</b> žádné reklamní ani analytické skripty, písmo servírujeme z vlastní domény, filtry v okolí zůstávají pouze v paměti zařízení.",
           "li7": "<b>Další nastavení:</b> skrytí vzdálenosti, skrytí online stavu a inkognito režim (Prémium).",
-          "li8": "<b>Přístup moderátorů:</b> do správy lze vstoupit jen s dvoufázovým ověřením a jen s rolí přidělenou přímo v databázi. Moderátoři vidí jen profil a fotky nahlášeného (a nahlášený příběh), celý e-mail jen správce, obsah zpráv nikdo. Fotky se zobrazují přes odkazy platné 60 sekund. Ověřovací selfie vidí moderátor jen při posuzování žádosti a hned poté ji smažeme."
+          "li8": "<b>Přístup moderátorů:</b> do správy lze vstoupit jen s dvoufázovým ověřením a jen s rolí přidělenou přímo v databázi. Moderátoři vidí jen profil a fotky nahlášeného (a nahlášený příběh či album), soukromá alba mimo nahlášení jen správce a jen po zapsání důvodu, celý e-mail jen správce, obsah zpráv ani jednorázové fotky nikdo. Fotky se zobrazují přes odkazy platné 60 sekund. Ověřovací selfie vidí moderátor jen při posuzování žádosti a hned poté ji smažeme."
         }
       },
       "recipients": {
@@ -1110,6 +1120,26 @@
       "status": "Status Právě teď",
       "statusUntil": "„{status}“ do {date}"
     },
+    "albums": {
+      "title": "Soukromá alba",
+      "reportedBadge": "Nahlášené album",
+      "none": "Žádná soukromá alba.",
+      "summary": "{albums, plural, one {# album} few {# alba} other {# alb}}, celkem {photos, plural, one {# fotka} few {# fotky} other {# fotek}}. Obsah se zobrazí až po zadání důvodu – zapíše se do audit logu.",
+      "moderatorOnlyReport": "Moderátor může alba zkontrolovat jen z detailu nahlášení tohoto uživatele. Mimo nahlášení je vidí jen správce.",
+      "open": "Zobrazit alba",
+      "reasonHint": "Alba jsou soukromá. Otevři je jen při nahlášení nebo konkrétním podezření na porušení podmínek (např. nelegální obsah).",
+      "reasonPlaceholder": "Např. podezření na nelegální obsah",
+      "reasonFromReport": "Kontrola nahlášení",
+      "show": "Zobrazit",
+      "loadedHint": "Fotky jsou rozmazané, dokud je neodkryješ. Odkazy platí 60 sekund – pak je načti znovu (zapíše se nové zobrazení).",
+      "reload": "Načíst znovu",
+      "hide": "Skrýt",
+      "albumMeta": "Vytvořeno {date} · {photos, plural, one {# fotka} few {# fotky} other {# fotek}} · přístup {grants, plural, =0 {nemá nikdo} one {má # člověk} few {mají # lidé} other {má # lidí}}",
+      "emptyAlbum": "Album je prázdné.",
+      "photoAlt": "Fotka {position} v albu {title}",
+      "reveal": "Odkrýt",
+      "photoExpired": "Odkaz vypršel – načti znovu."
+    },
     "users": {
       "title": "Uživatelé",
       "searchLabel": "Jméno, e-mail nebo UUID",
@@ -1155,6 +1185,9 @@
         "report_resolved": "Vyřešil nahlášení",
         "report_dismissed": "Zamítl nahlášení",
         "photo_delete": "Smazal fotku",
+        "album_view": "Prohlédl soukromá alba",
+        "album_photo_delete": "Smazal fotku z alba",
+        "album_delete": "Smazal soukromé album",
         "user_ban": "Zabanoval účet",
         "user_unban": "Odbanoval účet",
         "user_wipe": "Zabanoval a smazal data",
@@ -1216,7 +1249,11 @@
       "userMessagePlaceholder": "Např. Děkujeme, že pomáháš testovat Yorky!",
       "userMessageHint": "Uživatel ji uvidí v aplikaci spolu s datem konce. Interní důvod výše neuvidí.",
       "deleteStory": "Smazat příběh",
-      "deleteStoryHint": "Příběh i fotka se hned natrvalo smažou. Akce se zapíše do auditu."
+      "deleteStoryHint": "Příběh i fotka se hned natrvalo smažou. Akce se zapíše do auditu.",
+      "deleteAlbumPhoto": "Smazat fotku",
+      "deleteAlbumPhotoHint": "Fotka natrvalo zmizí z alba i ze Storage. Účet zůstane aktivní.",
+      "deleteAlbum": "Smazat album",
+      "deleteAlbumHint": "Album i všechny jeho fotky se natrvalo smažou, lidé s přístupem ho přestanou vidět."
     },
     "mfa": {
       "title": "Dvoufázové ověření",

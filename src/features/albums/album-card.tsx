@@ -6,6 +6,7 @@ import { type PointerEvent, useEffect, useRef, useState } from 'react';
 
 import { Photo } from '@/components/photo';
 import { useAlbumPhotoUrls, useRevokeAlbumAccess, useSharedAlbum } from '@/features/albums/api';
+import { ReportAlbumButton } from '@/features/albums/report-album-button';
 import { albumCardStatusFromMessage } from '@/features/albums/schemas';
 import type { ChatMessage } from '@/features/chat/messages-cache';
 import { type Point, swipeResult } from '@/lib/gestures/zoom-math';
@@ -108,6 +109,14 @@ export function AlbumCard({
           paths={shared.data.photoPaths}
           revealed={mine}
           onClose={() => setViewerOpen(false)}
+          report={
+            !mine && partnerId && message.album_id
+              ? {
+                  ownerId: partnerId,
+                  album: { id: message.album_id, title: shared.data.title ?? t('cardTitle') },
+                }
+              : undefined
+          }
         />
       ) : null}
     </div>
@@ -128,11 +137,14 @@ function AlbumViewer({
   paths,
   revealed: initiallyRevealed,
   onClose,
+  report,
 }: {
   title: string;
   paths: string[];
   revealed: boolean;
   onClose: () => void;
+  /** Prijatý album sa dá nahlásiť (vlastník = druhá strana chatu). */
+  report?: { ownerId: string; album: { id: string; title: string } };
 }) {
   const t = useTranslations('chat.album');
   const urls = useAlbumPhotoUrls(paths);
@@ -235,6 +247,12 @@ function AlbumViewer({
           <span className="size-6 animate-spin rounded-full border-2 border-current border-t-transparent opacity-60" />
         )}
       </div>
+
+      {report ? (
+        <div className="pb-2">
+          <ReportAlbumButton ownerId={report.ownerId} albums={[report.album]} tone="dark" />
+        </div>
+      ) : null}
 
       <div className="flex justify-between gap-2">
         <button

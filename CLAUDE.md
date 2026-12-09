@@ -331,6 +331,11 @@ Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
 - Súkromné albumy v detaile profilu (`src/features/profile-detail/profile-albums.tsx`): RPC `get_profile_albums` vracia bez prístupu
   iba počet fotiek (nikdy ID, názov ani cestu), s prístupom aj cesty; odznak zámku v Okolí/Kartách cez `users_with_albums` (iba ID).
   Vlastník ich skryje `profiles.show_albums`. Žiadosť o prístup = správa v chate; odmietnutie je tiché (žiadateľ vidí iba `closed`).
+- Kontrola súkromných albumov v admin paneli (`src/features/admin/album-review.tsx`): obsah až po dôvode cez
+  `admin_list_user_albums` (admin kedykoľvek, moderátor iba s nahlásením toho používateľa – `private.require_album_review`),
+  audit `album_view` iba s počtami, fotky rozmazané a podpísané URL na 60 s iba v pamäti. Mazanie `admin_delete_album(_photo)`
+  → `storage_purge_queue`. Nahlásenie albumu (`reports.album_id`, dôvod `illegal_content`) smie iba ten, kto album videl.
+  Jednorazové fotky ani chat správca nevidí.
 - Predvyplnená správa z profilu („Odpovedať na toto“, žiadosť o album) ide do chatu iba cez pamäť
   (`src/features/chat/pending-draft.ts`), nikdy cez URL, localStorage ani cache.
 

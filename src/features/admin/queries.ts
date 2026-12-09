@@ -91,6 +91,17 @@ export async function listUserPhotos(userId: string): Promise<AdminPhoto[]> {
   }));
 }
 
+/** Iba počty albumov a fotiek (obsah sa načíta až po zadaní dôvodu – Server Action). */
+export async function getUserAlbumSummary(userId: string, reportId?: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('admin_user_album_summary', {
+    p_user_id: userId,
+    p_report_id: reportId,
+  });
+  if (error) fail('album_summary', error.code);
+  return data[0] ?? { album_count: 0, photo_count: 0, reported_album: false };
+}
+
 export type AdminStory = {
   id: string;
   caption: string | null;

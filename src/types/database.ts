@@ -638,6 +638,7 @@ export type Database = {
       reports: {
         Row: {
           admin_note: string | null;
+          album_id: string | null;
           created_at: string;
           details: string | null;
           id: string;
@@ -652,6 +653,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           admin_note?: string | null;
+          album_id?: string | null;
           created_at?: string;
           details?: string | null;
           id?: string;
@@ -665,6 +667,7 @@ export type Database = {
         };
         Update: {
           admin_note?: string | null;
+          album_id?: string | null;
           created_at?: string;
           details?: string | null;
           id?: string;
@@ -677,6 +680,13 @@ export type Database = {
           story_id?: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: 'reports_album_id_fkey';
+            columns: ['album_id'];
+            isOneToOne: false;
+            referencedRelation: 'private_albums';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'reports_reported_id_fkey';
             columns: ['reported_id'];
@@ -949,6 +959,14 @@ export type Database = {
           total_users: number;
         }[];
       };
+      admin_delete_album: {
+        Args: { p_album_id: string; p_reason: string; p_report_id?: string };
+        Returns: undefined;
+      };
+      admin_delete_album_photo: {
+        Args: { p_photo_id: string; p_reason: string; p_report_id?: string };
+        Returns: undefined;
+      };
       admin_delete_photo: {
         Args: { p_photo_id: string; p_reason: string; p_report_id?: string };
         Returns: string;
@@ -1089,6 +1107,19 @@ export type Database = {
           status: Database['public']['Enums']['report_status'];
         }[];
       };
+      admin_list_user_albums: {
+        Args: { p_reason: string; p_report_id?: string; p_user_id: string };
+        Returns: {
+          album_id: string;
+          created_at: string;
+          grant_count: number;
+          is_reported: boolean;
+          photo_id: string;
+          photo_position: number;
+          storage_path: string;
+          title: string;
+        }[];
+      };
       admin_list_user_photos: {
         Args: { p_user_id: string };
         Returns: {
@@ -1179,6 +1210,14 @@ export type Database = {
         Returns: undefined;
       };
       admin_unban_user: { Args: { p_reason: string; p_user_id: string }; Returns: undefined };
+      admin_user_album_summary: {
+        Args: { p_report_id?: string; p_user_id: string };
+        Returns: {
+          album_count: number;
+          photo_count: number;
+          reported_album: boolean;
+        }[];
+      };
       admin_user_verification: {
         Args: { p_user_id: string };
         Returns: {
@@ -1580,7 +1619,13 @@ export type Database = {
     };
     Enums: {
       report_reason:
-        'fake_profile' | 'harassment' | 'spam' | 'underage' | 'inappropriate_content' | 'other';
+        | 'fake_profile'
+        | 'harassment'
+        | 'spam'
+        | 'underage'
+        | 'inappropriate_content'
+        | 'other'
+        | 'illegal_content';
       report_status: 'open' | 'in_review' | 'resolved' | 'dismissed';
       tap_type: 'wave' | 'fire' | 'eyes';
     };
@@ -1704,6 +1749,7 @@ export const Constants = {
         'underage',
         'inappropriate_content',
         'other',
+        'illegal_content',
       ],
       report_status: ['open', 'in_review', 'resolved', 'dismissed'],
       tap_type: ['wave', 'fire', 'eyes'],
