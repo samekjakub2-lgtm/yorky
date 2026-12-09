@@ -1212,7 +1212,11 @@ export type Database = {
       admin_unban_user: { Args: { p_reason: string; p_user_id: string }; Returns: undefined };
       admin_user_album_summary: {
         Args: { p_report_id?: string; p_user_id: string };
-        Returns: { album_count: number; photo_count: number; reported_album: boolean }[];
+        Returns: {
+          album_count: number;
+          photo_count: number;
+          reported_album: boolean;
+        }[];
       };
       admin_user_verification: {
         Args: { p_user_id: string };
