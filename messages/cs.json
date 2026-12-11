@@ -232,6 +232,7 @@
       "swipe": "Karty",
       "likes": "Lajky",
       "chat": "Zprávy",
+      "guide": "Články",
       "profile": "Profil",
       "label": "Hlavní navigace",
       "badge": "{count, plural, one {# nová} few {# nové} other {# nových}}"
