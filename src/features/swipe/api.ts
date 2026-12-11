@@ -25,15 +25,19 @@ const emptyDeck = (key: string): DeckState => ({
   error: false,
 });
 
+/** `nearby` = s polohou (do 100 km podľa pásma), `anywhere` = bez polohy (podľa aktivity). */
+export type DeckScope = 'nearby' | 'anywhere';
+
 /**
  * Balíček kariet (RPC get_swipe_deck). Keď ostanú ≤ 4 karty, v pozadí dočíta ďalšiu dávku;
  * `p_exclude` = karty, ktoré už klient drží, plus nedávno odswipované (zápis ešte môže bežať),
  * takže sa nič nezobrazí dvakrát. Filtre vyhodnocuje server; pri ich zmene sa balíček načíta znova.
  */
-export function useSwipeDeck(enabled: boolean, filters: DiscoveryFilters) {
+export function useSwipeDeck(enabled: boolean, filters: DiscoveryFilters, scope: DeckScope) {
   const [resets, setResets] = useState(0);
   const filtersJson = JSON.stringify(filters);
-  const key = `${filtersJson}#${resets}`;
+  // Po povolení polohy sa balíček načíta znova (zoradený podľa vzdialenosti).
+  const key = `${scope}#${filtersJson}#${resets}`;
   const [stored, setState] = useState<DeckState>(() => emptyDeck(key));
   const recentlySwiped = useRef<string[]>([]);
   const inFlight = useRef<string | null>(null);

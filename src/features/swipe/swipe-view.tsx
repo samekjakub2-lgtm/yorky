@@ -16,13 +16,14 @@ import { countActiveFilters } from '@/features/discovery/filters';
 import { useUsersWithAlbums } from '@/features/albums/api';
 import { useDiscoveryFilters } from '@/features/discovery/filters-context';
 import { FiltersSheet } from '@/features/discovery/filters-sheet';
-import { LoadFailed, LocationPrompt, useLocationGate } from '@/features/discovery/location-gate';
+import { LoadFailed, useLocationGate } from '@/features/discovery/location-gate';
 import { likesKeys } from '@/features/likes/api';
 import { usePremium } from '@/features/premium/use-premium';
 import { useMyPhotos } from '@/features/profile/api';
 import { recordSwipe, resetPasses, rewindLastSwipe } from '@/features/swipe/actions';
 import { usePreloadImages, useSwipeDeck, useSwipePhotoUrls } from '@/features/swipe/api';
 import { CardDetailSheet } from '@/features/swipe/card-detail-sheet';
+import { LocationHint } from '@/features/swipe/location-hint';
 import { photosToSign } from '@/features/swipe/deck';
 import type { SwipeDirection } from '@/features/swipe/gesture';
 import { MatchOverlay } from '@/features/swipe/match-overlay';
@@ -35,7 +36,7 @@ import {
 
 type Match = { card: SwipeCardData };
 
-/** Obrazovka „Karty“ – swipovanie profilov v okolí. */
+/** Obrazovka „Karty“ – swipovanie profilov v okolí (bez polohy bez ohľadu na vzdialenosť). */
 export function SwipeView() {
   const t = useTranslations('swipe');
   const tDiscovery = useTranslations('discovery');
@@ -45,7 +46,13 @@ export function SwipeView() {
   const location = useLocationGate();
   const { filters, setFilters } = useDiscoveryFilters();
   const activeFilters = countActiveFilters(filters);
-  const deck = useSwipeDeck(location.ready, filters);
+  // Bez povolenej polohy sa karty ukazujú aj tak – bez vzdialenosti, podľa aktivity.
+  const withoutLocation = location.permission === 'prompt' || location.permission === 'denied';
+  const deck = useSwipeDeck(
+    withoutLocation || location.ready || location.failed,
+    filters,
+    withoutLocation ? 'anywhere' : 'nearby',
+  );
   const premium = usePremium();
   const myPhotos = useMyPhotos();
   const startChat = useStartConversation();
@@ -181,16 +188,6 @@ export function SwipeView() {
     return () => window.removeEventListener('keydown', onKey);
   }, [overlayOpen, top]);
 
-  if (!location.granted) {
-    return (
-      <LocationPrompt
-        denied={location.permission === 'denied'}
-        loading={location.isSyncing}
-        onAllow={location.allowLocation}
-      />
-    );
-  }
-
   const isPremium = premium.data === true;
   const showEmpty = cards.length === 0 && deck.exhausted;
   const roundButton =
@@ -222,6 +219,14 @@ export function SwipeView() {
         </button>
       </header>
 
+      {withoutLocation ? (
+        <LocationHint
+          denied={location.permission === 'denied'}
+          loading={location.isSyncing}
+          onAllow={location.allowLocation}
+        />
+      ) : null}
+
       <p className="sr-only" aria-live="polite">
         {announcement}
       </p>
@@ -232,7 +237,7 @@ export function SwipeView() {
           <div className="flex h-full flex-col justify-center">
             <EmptyState
               illustration={<QuietStreetIllustration />}
-              title={t('empty.title')}
+              title={withoutLocation ? t('empty.titleAnywhere') : t('empty.title')}
               body={t('empty.body')}
               action={
                 <div className="flex flex-col gap-2">
@@ -269,6 +274,7 @@ export function SwipeView() {
                 photoUrls={urls}
                 isTop={card.id === top?.id}
                 hasAlbum={withAlbums.data?.has(card.id) === true}
+                showDistance={!withoutLocation}
                 onSwiped={(direction) => onSwiped(card, direction)}
                 onOpenDetail={() => setDetailOpen(true)}
               />
