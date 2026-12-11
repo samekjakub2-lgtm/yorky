@@ -286,6 +286,8 @@ Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
 - Nový článok: súbor v `content/guide/sk/` aj `content/guide/cs/` + záznam v `content/guide/index.ts`
   (600–900 slov, odkazy iba v rovnakom jazyku). Nové mesto: súbor v `content/cities/` + `index.ts`.
   Testy `guide-content` a `cities-content` strážia párovanie, dĺžky a že texty miest nie sú copy-paste.
+- Novinky = kategória Sprievodcu `news` (prvá v zozname, od najnovšej, dátum na karte): v texte „Stav k …“, každý fakt
+  overený z dôveryhodného média a na konci sekcia `## Zdroje` s externými odkazmi; píše sa vlastnými slovami, nekopíruje sa.
 - Obsah: žiadne vymyslené štatistiky, počty používateľov ani mená konkrétnych barov a klubov; tvrdenia o Yorky
   musia zodpovedať architektúre (mriežka ~500 m, pásma, EXIF, inkognito…).
 - Zdieľaný obrázok `public/og/yorky.jpg` (1200×630, bez fotiek ľudí).
