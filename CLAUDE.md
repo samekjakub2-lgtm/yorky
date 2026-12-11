@@ -282,6 +282,8 @@ Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
   (`isIndexable` v `src/lib/route-access.ts`); každá taká stránka volá `seoMetadata()` (canonical, hreflang, OG).
 - robots.txt je allowlist + `Disallow: /` – **nikdy v ňom nemenuj `/admin`** (prezradil by skrytý panel).
 - Stránky Sprievodcu a miest nevolajú Supabase, nečítajú session a neukazujú dáta používateľov; CTA vedie na `/sign-in?mode=register`.
+  Prihlásenému sa až v prehliadači (iba podľa prítomnosti cookie relácie – `src/lib/auth-cookie.ts`) doplní spodná lišta appky
+  a odkaz „Do aplikácie“ (`src/features/seo/app-return-nav.tsx`); HTML zo servera je pre všetkých rovnaké.
 - JSON-LD cez `<JsonLd>` (`src/features/seo/json-ld.tsx`, escapuje `<`); FAQPage musí zodpovedať FAQ na stránke.
 - Nový článok: súbor v `content/guide/sk/` aj `content/guide/cs/` + záznam v `content/guide/index.ts`
   (600–900 slov, odkazy iba v rovnakom jazyku). Nové mesto: súbor v `content/cities/` + `index.ts`.
