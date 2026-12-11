@@ -10,8 +10,11 @@ export function findArticle(locale: Locale, slug: string): Article | undefined {
   return ARTICLES.find((article) => article.texts[locale].slug === slug);
 }
 
+/** Články kategórie; novinky od najnovšej (pri rovnakom dátume v poradí zo zoznamu). */
 export function articlesInCategory(category: GuideCategory): Article[] {
-  return ARTICLES.filter((article) => article.category === category);
+  const articles = ARTICLES.filter((article) => article.category === category);
+  if (category !== 'news') return articles;
+  return [...articles].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 }
 
 export function articleById(id: string): Article | undefined {

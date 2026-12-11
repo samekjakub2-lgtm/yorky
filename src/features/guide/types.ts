@@ -1,7 +1,7 @@
 import type { Locale } from '@/i18n/config';
 
 /** Kategórie Sprievodcu (názvy a popisy v prekladoch `guide.categories`). */
-export const GUIDE_CATEGORIES = ['comingOut', 'safety', 'dating'] as const;
+export const GUIDE_CATEGORIES = ['news', 'comingOut', 'safety', 'dating'] as const;
 export type GuideCategory = (typeof GUIDE_CATEGORIES)[number];
 
 /** Text článku v jednom jazyku. Telo je Markdown (podmnožina – viď `markdown.tsx`). */

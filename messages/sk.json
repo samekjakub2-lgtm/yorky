@@ -1490,6 +1490,10 @@
     "title": "Sprievodca",
     "intro": "Poctivé texty o veciach, ktoré pri zoznamovaní naozaj riešime – bez kázania a bez reklamy.",
     "categories": {
+      "news": {
+        "title": "Novinky z komunity",
+        "text": "Čo sa deje v práve, politike a spoločnosti – vždy s dátumom a zdrojmi."
+      },
       "comingOut": {
         "title": "Coming out & Sebaprijatie",
         "text": "Kedy, komu a ako – a prečo je v poriadku, ak zatiaľ nikomu."
