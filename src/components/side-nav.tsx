@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { BrandMark } from '@/components/brand-mark';
-import { type NavBadges, NAV_ITEMS } from '@/components/nav-items';
+import { type NavBadges, NAV_ITEMS, navHref } from '@/components/nav-items';
 
 /**
  * Bočná navigácia pre tablet a desktop (od `md`); na mobile ju nahrádza spodná lišta.
@@ -15,6 +15,7 @@ export function SideNav({ badges = {} }: { badges?: NavBadges }) {
   const t = useTranslations('common.tabs');
   const tCommon = useTranslations('common');
   const pathname = usePathname();
+  const locale = useLocale();
 
   return (
     <nav
@@ -30,7 +31,9 @@ export function SideNav({ badges = {} }: { badges?: NavBadges }) {
         </span>
       </Link>
       <ul className="flex flex-col gap-1 px-2 lg:px-3">
-        {NAV_ITEMS.map(({ href, key, Icon }) => {
+        {NAV_ITEMS.map((item) => {
+          const { key, Icon } = item;
+          const href = navHref(item, locale);
           const active = pathname.startsWith(href);
           const badge = badges[key] ?? 0;
           return (
