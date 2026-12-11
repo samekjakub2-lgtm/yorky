@@ -25,6 +25,8 @@ type SwipeCardProps = {
   isTop: boolean;
   /** Má súkromný album viditeľný na profile (iba áno/nie zo servera). */
   hasAlbum?: boolean;
+  /** Bez povolenej polohy sa riadok so vzdialenosťou nezobrazí (server ju ani nevracia). */
+  showDistance?: boolean;
   onSwiped: (direction: SwipeDirection) => void;
   onOpenDetail: () => void;
   ref?: Ref<SwipeCardHandle>;
@@ -39,6 +41,7 @@ export function SwipeCard({
   photoUrls,
   isTop,
   hasAlbum = false,
+  showDistance = true,
   onSwiped,
   onOpenDetail,
   ref,
@@ -140,10 +143,12 @@ export function SwipeCard({
           {card.is_online ? <OnlineDot label={labels.online} /> : null}
           <ChevronUp aria-hidden className="ml-auto size-7 shrink-0 rounded-full bg-white/15 p-1" />
         </span>
-        <span className="flex items-center gap-1 text-sm text-white/85">
-          <MapPin aria-hidden className="size-4" />
-          {formatDistanceBucket(tDiscovery, card.distance_bucket_km)}
-        </span>
+        {showDistance ? (
+          <span className="flex items-center gap-1 text-sm text-white/85">
+            <MapPin aria-hidden className="size-4" />
+            {formatDistanceBucket(tDiscovery, card.distance_bucket_km)}
+          </span>
+        ) : null}
         {tags.length > 0 ? (
           <span className="flex flex-wrap gap-1.5">
             {tags.map((tag) => (

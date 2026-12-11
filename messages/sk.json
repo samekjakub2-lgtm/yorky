@@ -360,7 +360,13 @@
       "title": "Prešiel si všetkých v okolí",
       "body": "Uprav filtre alebo si znova pozri profily, ktoré si preskočil.",
       "editFilters": "Upraviť filtre",
-      "showPassed": "Zobraziť preskočené profily znova"
+      "showPassed": "Zobraziť preskočené profily znova",
+      "titleAnywhere": "Prešiel si všetky profily"
+    },
+    "noLocation": {
+      "body": "Bez polohy ti ukazujeme ľudí bez ohľadu na vzdialenosť.",
+      "allow": "Povoliť polohu",
+      "denied": "Poloha je v prehliadači zakázaná. Povoľ ju v nastaveniach stránky a uvidíš ľudí v okolí."
     }
   },
   "likes": {
