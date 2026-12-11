@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 
 import { BrandMark } from '@/components/brand-mark';
 import { LegalLinks } from '@/features/legal/legal-links';
+import { AppReturnLink, AppReturnNav } from '@/features/seo/app-return-nav';
 import { ContentLinks } from '@/features/seo/content-links';
 import { guidePath, HOME_PATHS } from '@/features/seo/paths';
 
@@ -24,17 +25,21 @@ export async function PublicShell({ children }: { children: ReactNode }) {
           className="inline-flex min-h-11 items-center">
           <BrandMark className="size-10" />
         </Link>
-        <Link
-          href={guidePath(locale)}
-          className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
-          {t('guide')}
-        </Link>
+        <div className="flex items-center gap-4">
+          <Link
+            href={guidePath(locale)}
+            className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
+            {t('guide')}
+          </Link>
+          <AppReturnLink />
+        </div>
       </header>
       <main className="flex-1">{children}</main>
       <footer className="border-foreground/10 text-muted mt-12 flex flex-col gap-2 border-t pt-4">
         <ContentLinks locale={locale} all />
         <LegalLinks />
       </footer>
+      <AppReturnNav />
     </div>
   );
 }

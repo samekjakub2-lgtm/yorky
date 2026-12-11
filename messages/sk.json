@@ -1477,6 +1477,7 @@
     "retention": "Zobrazujeme návštevy za posledných 7 dní; staršie sa natrvalo mažú. Ľudia v inkognite sa tu neobjavia."
   },
   "seo": {
+    "backToApp": "Do aplikácie",
     "home": "Späť na úvod",
     "guide": "Sprievodca",
     "cities": "Mestá",
