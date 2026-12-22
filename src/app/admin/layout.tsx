@@ -6,6 +6,8 @@ import type { ReactNode } from 'react';
 import { getStaffSession } from '@/features/admin/guard';
 
 export async function generateMetadata(): Promise<Metadata> {
+  // Bez oprávnenia nesmie názov interného panelu prezradiť ani <title> stránky 404.
+  if (!(await getStaffSession())) return {};
   const t = await getTranslations('admin');
   return { title: t('metaTitle'), robots: { index: false, follow: false } };
 }

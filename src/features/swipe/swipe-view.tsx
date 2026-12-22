@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/empty-state';
 import { QuietStreetIllustration } from '@/components/illustrations';
 import { useUserId } from '@/features/auth/user-context';
 import { useStartConversation } from '@/features/chat/api';
+import { useStartChatError } from '@/features/chat/start-chat-error';
 import { countActiveFilters } from '@/features/discovery/filters';
 import { useUsersWithAlbums } from '@/features/albums/api';
 import { useDiscoveryFilters } from '@/features/discovery/filters-context';
@@ -56,6 +57,7 @@ export function SwipeView() {
   const premium = usePremium();
   const myPhotos = useMyPhotos();
   const startChat = useStartConversation();
+  const startChatError = useStartChatError();
   const myId = useUserId();
 
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -160,8 +162,8 @@ export function SwipeView() {
     try {
       const conversationId = await startChat.mutateAsync(userId);
       router.push(`/chat/${conversationId}`);
-    } catch {
-      setNotice(tCommon('errors.generic'));
+    } catch (e) {
+      setNotice(startChatError(e, tCommon('errors.generic')));
     }
   };
 

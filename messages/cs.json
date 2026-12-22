@@ -61,7 +61,9 @@
     "notFound": "Tato konverzace neexistuje nebo už není dostupná.",
     "errors": {
       "sendFailed": "Zprávu se nepodařilo odeslat. Zkus to znovu.",
-      "loadFailed": "Zprávy se nepodařilo načíst."
+      "loadFailed": "Zprávy se nepodařilo načíst.",
+      "newChatLimit": "Začal jsi hodně nových chatů najednou. Zkus to později.",
+      "tooFast": "Píšeš příliš rychle. Chvíli počkej a pošli zprávu znovu."
     },
     "pickTitle": "Vyber konverzaci",
     "pickBody": "Otevři rozhovor ze seznamu vlevo nebo napiš někomu z okolí.",
@@ -274,7 +276,7 @@
       "penisLength": "Délka {cm} cm",
       "message": "Napsat zprávu",
       "match": "Je to match! Ty a {name} jste se lajkli navzájem.",
-      "blockConfirm": "Opravdu zablokovat uživatele {name}? Navzájem se přestanete vidět v okolí i ve zprávách.",
+      "blockConfirm": "Opravdu zablokovat uživatele {name}? Navzájem se přestanete vidět v okolí i ve zprávách. Odblokovat ho můžeš v Profil → Nastavení.",
       "reportTitle": "Proč chceš profil nahlásit?",
       "reported": "Děkujeme, nahlášení jsme přijali.",
       "statusLabel": "Status:"
@@ -600,6 +602,19 @@
       "title": "Účet je pozastaven",
       "body": "Tvůj účet byl pozastaven pro porušení Podmínek používání. Tvůj profil nikdo nevidí a nemůžeš posílat zprávy ani lajky.",
       "contact": "Pokud si myslíš, že jde o omyl, nebo chceš export či smazání svých údajů, napiš nám na {email}."
+    },
+    "blocked": {
+      "title": "Zablokovaní lidé",
+      "linkHint": "Koho jsi zablokoval a odblokování",
+      "back": "Zpět na profil",
+      "intro": "Zablokovaní lidé nevidí tvůj profil a nemůžou ti psát. O bloku ani o odblokování se nedozví.",
+      "empty": "Nikoho nemáš zablokovaného.",
+      "since": "Zablokován {date}",
+      "unblock": "Odblokovat",
+      "unblockLabel": "Odblokovat: {name}",
+      "confirmTitle": "Odblokovat {name}?",
+      "confirm": "Znovu se navzájem uvidíte a budete si moct psát. Původní match a lajky se neobnoví.",
+      "failed": "Odblokování se nepodařilo. Zkus to znovu."
     }
   },
   "meta": {
@@ -626,7 +641,9 @@
     "premiumBody": "Tvoje Prémium je aktivní.",
     "albumRequestTitle": "Yorky",
     "albumRequestBody": "Někdo tě žádá o přístup k albu.",
-    "switchLabel": "Upozornění na tomto zařízení"
+    "switchLabel": "Upozornění na tomto zařízení",
+    "reportTitle": "Yorky",
+    "reportBody": "Čeká na tebe nový úkol."
   },
   "onboarding": {
     "title": "Vytvoř si profil",
@@ -1740,5 +1757,12 @@
       "rateLimited": "Poslal jsi hodně žádostí. Zkus to později.",
       "failed": "Žádost se nepodařilo odeslat. Zkus to znovu."
     }
+  },
+  "errorPages": {
+    "notFoundTitle": "Tuhle stránku jsme nenašli",
+    "notFoundBody": "Odkaz je starý nebo je v adrese překlep.",
+    "errorTitle": "Něco se pokazilo",
+    "errorBody": "Zkus to znovu. Pokud to nepomůže, vrať se na úvod.",
+    "home": "Domů"
   }
 }

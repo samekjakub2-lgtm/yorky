@@ -36,8 +36,8 @@ export function CardDetailSheet({
   const tCommon = useTranslations('common');
   const profile = useProfile(userId);
   const myProfile = useMyProfile();
-  const [error, setError] = useState(false);
-  const chat = useProfileChat(userId, () => setError(true));
+  const [error, setError] = useState<string>();
+  const chat = useProfileChat(userId, setError);
   const albumsId = `albums-${useId().replace(/:/g, '')}`;
   useRecordProfileView(userId, profile.isSuccess && !!profile.data);
 
@@ -74,7 +74,7 @@ export function CardDetailSheet({
           />
           {error ? (
             <p role="alert" className="text-sm font-semibold text-red-600">
-              {tCommon('errors.generic')}
+              {error}
             </p>
           ) : null}
           <ProfileAlbums

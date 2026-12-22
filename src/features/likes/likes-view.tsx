@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/empty-state';
 import { HeartsIllustration } from '@/components/illustrations';
 import { PageHeader } from '@/components/page-header';
 import { useStartConversation } from '@/features/chat/api';
+import { useStartChatError } from '@/features/chat/start-chat-error';
 import { useIncomingLikes, useMatches, useToggleLike } from '@/features/likes/api';
 import { LIKES_TABS, type LikesTab } from '@/features/likes/tabs';
 import { usePremium } from '@/features/premium/use-premium';
@@ -30,6 +31,7 @@ export function LikesView({ initialTab = 'likes' }: { initialTab?: LikesTab }) {
   const incoming = useIncomingLikes(isPremium);
   const like = useToggleLike();
   const startChat = useStartConversation();
+  const startChatError = useStartChatError();
   const router = useRouter();
   const [notice, setNotice] = useState<string>();
   const [tab, setTab] = useState<LikesTab>(initialTab);
@@ -47,8 +49,8 @@ export function LikesView({ initialTab = 'likes' }: { initialTab?: LikesTab }) {
     try {
       const conversationId = await startChat.mutateAsync(person.user_id);
       router.push(`/chat/${conversationId}`);
-    } catch {
-      setNotice(t('errors.chatFailed'));
+    } catch (e) {
+      setNotice(startChatError(e, t('errors.chatFailed')));
     }
   };
 

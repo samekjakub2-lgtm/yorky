@@ -68,6 +68,17 @@ describe('push – jazyk notifikácie', () => {
   });
 });
 
+describe('push – nové nahlásenie pre moderátora', () => {
+  it('text neprezradí rolu ani čoho sa upozornenie týka', () => {
+    expect(parsePush(payload({ type: 'report', lang: 'sk' }), 'cs').type).toBe('report');
+    for (const lang of ['sk', 'cs'] as const) {
+      const { title, body } = pushTexts('report', lang);
+      expect(title).toBe('Yorky');
+      expect(body).not.toMatch(/admin|moder|nahl/i);
+    }
+  });
+});
+
 describe('push – možnosti notifikácie', () => {
   it('rovnaký tag nahradí staré upozornenie, ale renotify vždy znova upozorní', () => {
     const options = notificationOptions('message', 'telo', '/chat');

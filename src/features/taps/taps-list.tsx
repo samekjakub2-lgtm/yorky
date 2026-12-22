@@ -9,6 +9,7 @@ import { Avatar } from '@/components/avatar';
 import { EmptyState } from '@/components/empty-state';
 import { HeartsIllustration } from '@/components/illustrations';
 import { useStartConversation } from '@/features/chat/api';
+import { useStartChatError } from '@/features/chat/start-chat-error';
 import { useReceivedTaps } from '@/features/taps/api';
 import { TAP_EMOJI } from '@/features/taps/schemas';
 import { TapButtons } from '@/features/taps/tap-buttons';
@@ -22,6 +23,7 @@ export function TapsList() {
   const now = useNow({ updateInterval: 60_000 });
   const taps = useReceivedTaps();
   const startChat = useStartConversation();
+  const startChatError = useStartChatError();
   const router = useRouter();
   const [notice, setNotice] = useState<string>();
 
@@ -29,8 +31,8 @@ export function TapsList() {
     try {
       const conversationId = await startChat.mutateAsync(userId);
       router.push(`/chat/${conversationId}`);
-    } catch {
-      setNotice(t('errors.chatFailed'));
+    } catch (e) {
+      setNotice(startChatError(e, t('errors.chatFailed')));
     }
   };
 

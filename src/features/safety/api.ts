@@ -1,8 +1,9 @@
 'use client';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { blockUser, reportUser } from '@/features/safety/actions';
+import { blockUser, reportUser, unblockUser } from '@/features/safety/actions';
+import { createClient } from '@/lib/supabase/client';
 
 export type ReportReason =
   | 'fake_profile'
@@ -29,6 +30,30 @@ export function useBlockUser() {
   return useMutation({
     mutationFn: async (userId: string) => {
       const result = await blockUser(userId);
+      if (!result.ok) throw new Error(result.error);
+    },
+    onSuccess: () => queryClient.invalidateQueries(),
+  });
+}
+
+/** Koho som zablokoval (iba meno a dátum) – cez RPC, profily zablokovaných sa inak nedajú čítať. */
+export function useBlockedUsers() {
+  return useQuery({
+    queryKey: ['safety', 'blocked'],
+    queryFn: async () => {
+      const { data, error } = await createClient().rpc('list_blocked_users');
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+/** Odblokuje; človek sa vráti do okolia aj chatu – načítaj všetko znova. */
+export function useUnblockUser() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (userId: string) => {
+      const result = await unblockUser(userId);
       if (!result.ok) throw new Error(result.error);
     },
     onSuccess: () => queryClient.invalidateQueries(),

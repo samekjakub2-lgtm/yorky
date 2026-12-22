@@ -18,6 +18,7 @@ const PushSubscriptionSchema = z.object({
 /**
  * Uloží Web Push odber prihláseného používateľa (iba technické údaje odberu).
  * Ak na tom istom zariadení predtým bol prihlásený iný účet, odber prevezme tento.
+ * Už uložený odber iba potvrdí (volá sa pri každom otvorení appky – `PushSync`).
  */
 export async function savePushSubscription(input: unknown): Promise<ActionResult> {
   const parsed = PushSubscriptionSchema.safeParse(input);
@@ -26,6 +27,14 @@ export async function savePushSubscription(input: unknown): Promise<ActionResult
   if (!userId) return fail('not_authenticated');
 
   const supabase = await createClient();
+  const { data: existing } = await supabase
+    .from('push_subscriptions')
+    .select('id')
+    .eq('endpoint', parsed.data.endpoint)
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (existing) return ok(undefined);
+
   const { error } = await supabase.rpc('save_push_subscription', {
     p_endpoint: parsed.data.endpoint,
     p_p256dh: parsed.data.keys.p256dh,

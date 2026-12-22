@@ -52,6 +52,8 @@ const TARGETS: Record<PushType, string> = {
   verification: '/profile/overenie',
   premium: '/profile',
   album_request: '/chat',
+  // Service worker je verejný súbor – adresu interného panelu tu nikdy neuvádzaj.
+  report: '/profile',
 };
 
 self.addEventListener('push', (event) => {

@@ -310,7 +310,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
       <form onSubmit={onSubmit} className="relative -mx-4 flex shrink-0 flex-col gap-1 px-4 py-2">
         {send.isError ? (
           <p role="alert" className="text-sm text-red-600">
-            {t('errors.sendFailed')}
+            {send.error.message === 'rate_limited' ? t('errors.tooFast') : t('errors.sendFailed')}
           </p>
         ) : null}
         <div className="flex flex-wrap items-end gap-2">

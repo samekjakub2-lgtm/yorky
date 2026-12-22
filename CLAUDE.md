@@ -72,6 +72,7 @@ src/
   types/database.ts         # GENEROVANÉ: `npm run db:types`
 messages/
   sk.json  cs.json          # preklady (namespace = kľúč na najvyššej úrovni)
+  global-error.json         # iba texty pre global-error.tsx (celé preklady by sa ťahali na každú stránku)
 content/
   guide/{sk,cs}/*.ts        # články Sprievodcu (Markdown v TS), zoznam v guide/index.ts
   cities/*.ts               # stránky miest (SK + CZ text v jednom súbore), zoznam v cities/index.ts
@@ -193,6 +194,9 @@ s polohou – stráži to `supabase/tests/01_location_privacy.test.sql`.
   meno, fotku ani ID používateľa. Payload je šifrovaný pre konkrétne zariadenie (RFC 8291).
 - Text notifikácie skladá service worker z prekladov v jazyku z payloadu, inak podľa jazyka zariadenia
   (`src/features/push/push-texts.ts`, napr. „Nová správa“ / „Nová zpráva“).
+- Nové nahlásenie → push `report` adminom a moderátorom s neutrálnym textom a cieľom `/profile`; service worker je verejný
+  súbor, preto v ňom nikdy neuvádzaj adresu admin panela.
+- Odhlásenie (všetky zariadenia) zmaže všetky push odbery používateľa; po prihlásení ich obnoví `PushSync`.
 - Ikona a názov notifikácie sú neutrálne. Po kliknutí sa otvorí aplikácia, obsah sa načíta až po prihlásení.
 
 ### 7. Nikdy nelogovať osobné údaje
@@ -259,6 +263,9 @@ Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
   stráži `13_profile_attributes_filters`.
 - Overenie profilu: `profiles.is_verified` mení iba admin RPC a trigger (zmizne, keď používateľ zmaže všetky fotky, ktoré moderátor videl);
   bucket `verification-selfies` nemá pre klientov žiadnu SELECT politiku – selfie sa po rozhodnutí maže cez `storage_purge_queue`.
+- Limity proti spamu: text 30/min a 600/hod (trigger `messages_check_chat_text`), nový chat 30/hod, účet do 24 h najviac 15
+  (existujúci chat sa nepočíta), nahlásenie 20/hod. Zoznam mojich blokov iba cez `list_blocked_users` (meno + dátum);
+  odblokovanie = DELETE vlastného riadka v `blocks` (`/profile/zablokovani`).
 - Prémium overuj iba cez `private.has_premium(uid)` / `entitlements`, nikdy cez `subscriptions` ani ID produktu.
 - Admin/moderácia: každá `public.admin_*` RPC začína `private.require_staff('moderator'|'admin')` (rola z
   `private.admin_users` + 2. faktor `aal2`) a každú akciu zapíše cez `private.audit()` v tej istej transakcii;

@@ -18,6 +18,22 @@ export async function blockUser(blockedId: unknown): Promise<ActionResult> {
   return error ? fail(fromDbError(error)) : ok(undefined);
 }
 
+/** Zruší môj blok (RLS: iba vlastný riadok). Match a lajky, ktoré blok zmazal, sa neobnovia. */
+export async function unblockUser(blockedId: unknown): Promise<ActionResult> {
+  const parsed = UuidSchema.safeParse(blockedId);
+  if (!parsed.success) return fail('invalid_input');
+  const userId = await getUserId();
+  if (!userId) return fail('not_authenticated');
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from('blocks')
+    .delete()
+    .eq('blocker_id', userId)
+    .eq('blocked_id', parsed.data);
+  return error ? fail(fromDbError(error)) : ok(undefined);
+}
+
 const ReportSchema = z.object({
   reportedId: z.uuid(),
   reason: z.enum([
