@@ -20,6 +20,7 @@ import { ProfileTags } from '@/features/profile-detail/profile-tags';
 import { useProfileChat } from '@/features/profile-detail/use-profile-chat';
 import { useRecordProfileView } from '@/features/profile-views/api';
 import { TapButtons } from '@/features/taps/tap-buttons';
+import { isRateLimited } from '@/lib/query-errors';
 
 /**
  * Detail cudzieho profilu. Dáta iba z RPC `get_profile` – verejné polia (meno, vek, popis,
@@ -74,11 +75,16 @@ export function PublicProfileView({
     return <p className="text-muted pt-6">{tCommon('loading')}</p>;
   }
 
-  if (profile.isError || !profile.data) {
+  // Už načítaný profil ostane zobrazený, aj keď jeho obnova zlyhá (napr. na limite).
+  if (!profile.data) {
     return (
       <div className="flex flex-col gap-4 pt-6">
         <p className="text-muted">
-          {profile.isError ? tCommon('errors.generic') : tProfile('notFound')}
+          {isRateLimited(profile.error)
+            ? tProfile('tooManyOpened')
+            : profile.isError
+              ? tCommon('errors.generic')
+              : tProfile('notFound')}
         </p>
         <Link href="/discover" className="text-accent min-h-11 font-semibold">
           {tProfile('back')}

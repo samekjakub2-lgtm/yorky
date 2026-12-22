@@ -1567,6 +1567,7 @@ export type Database = {
         }[];
       };
       reorder_my_photos: { Args: { p_photo_ids: string[] }; Returns: undefined };
+      release_push_endpoint: { Args: { p_endpoint: string }; Returns: undefined };
       request_album_access: { Args: { p_user_id: string }; Returns: string };
       reset_passes: { Args: Record<PropertyKey, never>; Returns: number };
       revoke_album_access: { Args: { p_album_id: string; p_user_id: string }; Returns: undefined };

@@ -146,6 +146,8 @@ s polohou – stráži to `supabase/tests/01_location_privacy.test.sql`.
 - Každá politika má pgTAP test; test `00_rls_enabled` zlyhá pri tabuľke bez RLS.
 - K údajom **iných** používateľov (profily, fotky) sa pristupuje iba cez RPC, nie priamym SELECT-om.
 - `service_role` (admin klient) obchádza RLS – smie sa použiť iba v `src/lib/supabase/admin.ts` (Stripe webhook, admin panel) a v Edge Functions, nikdy na čítanie dát pre bežnú požiadavku používateľa. V admin paneli (`src/features/admin/`) iba **po** úspešnej `admin_*` RPC a iba na kroky mimo databázy (súbor v Storage, ban v Supabase Auth, podpísané URL fotiek na 60 s); dáta sa čítajú cez `admin_*` RPC s reláciou admina.
+- V politikách píš `(select auth.uid())`, nie `auth.uid()` (vyhodnotí sa raz na dotaz); každý cudzí kľúč má index –
+  stráži `44_profile_limits_rls_push`.
 - Stĺpcové `GRANT/REVOKE` platia iba bez tabuľkového grantu (najprv `revoke update on …`).
 - Žiadne `SECURITY DEFINER` funkcie bez explicitnej kontroly `auth.uid()` a nastaveného `search_path`.
 
@@ -197,6 +199,8 @@ s polohou – stráži to `supabase/tests/01_location_privacy.test.sql`.
 - Nové nahlásenie → push `report` adminom a moderátorom s neutrálnym textom a cieľom `/profile`; service worker je verejný
   súbor, preto v ňom nikdy neuvádzaj adresu admin panela.
 - Odhlásenie (všetky zariadenia) zmaže všetky push odbery používateľa; po prihlásení ich obnoví `PushSync`.
+  Jeden endpoint = jeden účet (`unique`): `save_push_subscription` ho prevezme, `PushRelease` (layout `(onboarding)`)
+  ho odoberie cudziemu účtu hneď po prihlásení cez `release_push_endpoint`.
 - Ikona a názov notifikácie sú neutrálne. Po kliknutí sa otvorí aplikácia, obsah sa načíta až po prihlásení.
 
 ### 7. Nikdy nelogovať osobné údaje
@@ -264,7 +268,9 @@ Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
 - Overenie profilu: `profiles.is_verified` mení iba admin RPC a trigger (zmizne, keď používateľ zmaže všetky fotky, ktoré moderátor videl);
   bucket `verification-selfies` nemá pre klientov žiadnu SELECT politiku – selfie sa po rozhodnutí maže cez `storage_purge_queue`.
 - Limity proti spamu: text 30/min a 600/hod (trigger `messages_check_chat_text`), nový chat 30/hod, účet do 24 h najviac 15
-  (existujúci chat sa nepočíta), nahlásenie 20/hod. Zoznam mojich blokov iba cez `list_blocked_users` (meno + dátum);
+  (existujúci chat sa nepočíta), nahlásenie 20/hod. Otvorenie cudzieho profilu (`get_profile`, zvlášť `get_profile_albums`)
+  30/min, 300/hod, 1000/deň; účet do 24 h 15/min, 60/hod, 200/deň (`private.check_profile_open_limit`, vek podľa
+  `profiles.created_at`, ktorý nastavuje server). Zoznam mojich blokov iba cez `list_blocked_users` (meno + dátum);
   odblokovanie = DELETE vlastného riadka v `blocks` (`/profile/zablokovani`).
 - Prémium overuj iba cez `private.has_premium(uid)` / `entitlements`, nikdy cez `subscriptions` ani ID produktu.
 - Admin/moderácia: každá `public.admin_*` RPC začína `private.require_staff('moderator'|'admin')` (rola z
@@ -310,6 +316,8 @@ Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
 
 ## Ďalšie pravidlá súkromia a bezpečnosti
 
+- Heslo sa ukladá iba cez Server Action `setPassword`, ktorá ho overí v Have I Been Pwned (`src/features/auth/pwned-password.ts`):
+  von ide iba 5 znakov SHA-1, timeout 2 s, pri výpadku sa heslo uloží (fail-open). Heslo, hash ani prefix nikdy neloguj.
 - Fotky v **privátnom** Storage buckete, prístup iba cez podpísané URL s krátkou platnosťou.
 - Service worker cachuje iba statické súbory aplikácie – **nikdy** odpovede API, stránky s osobnými údajmi ani podpísané URL fotiek.
 - Bezpečnostné hlavičky: CSP, `Referrer-Policy: no-referrer`, `Permissions-Policy` (geolokácia iba pre vlastnú doménu).

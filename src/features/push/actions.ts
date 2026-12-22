@@ -58,3 +58,17 @@ export async function deletePushSubscription(endpoint: unknown): Promise<ActionR
     .eq('user_id', userId);
   return error ? fail(fromDbError(error)) : ok(undefined);
 }
+
+/**
+ * Zmaže odber tohto zariadenia, ak patrí inému účtu – kým nový človek nemá profil, vlastný
+ * odber uložiť nemôže a na zdieľaný telefón by chodili upozornenia predchádzajúceho.
+ */
+export async function releasePushEndpoint(endpoint: unknown): Promise<ActionResult> {
+  const parsed = EndpointSchema.safeParse(endpoint);
+  if (!parsed.success) return fail('invalid_input');
+  if (!(await getUserId())) return fail('not_authenticated');
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('release_push_endpoint', { p_endpoint: parsed.data });
+  return error ? fail(fromDbError(error)) : ok(undefined);
+}

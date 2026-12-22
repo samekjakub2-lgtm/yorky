@@ -14,6 +14,7 @@ import { ProfilePromptCards } from '@/features/profile-detail/profile-prompts';
 import { ProfileTags } from '@/features/profile-detail/profile-tags';
 import { useProfileChat } from '@/features/profile-detail/use-profile-chat';
 import { useRecordProfileView } from '@/features/profile-views/api';
+import { isRateLimited } from '@/lib/query-errors';
 
 /**
  * Detail profilu nad balíčkom (spodný panel) – zásobník kariet ostáva v pamäti. Dáta iba
@@ -49,7 +50,11 @@ export function CardDetailSheet({
         <p className="text-muted">{tCommon('loading')}</p>
       ) : !person ? (
         <p className="text-muted">
-          {profile.isError ? tCommon('errors.generic') : tProfile('notFound')}
+          {isRateLimited(profile.error)
+            ? tProfile('tooManyOpened')
+            : profile.isError
+              ? tCommon('errors.generic')
+              : tProfile('notFound')}
         </p>
       ) : (
         <div className="flex flex-col gap-3 pb-2">
