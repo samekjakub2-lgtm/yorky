@@ -1,6 +1,7 @@
 'use server';
 
-import { type ActionResult, fail, fromDbError, ok } from '@/lib/action-result';
+import { type ActionResult, fail, ok } from '@/lib/action-result';
+import { fromDbError } from '@/lib/db-error';
 import { createClient } from '@/lib/supabase/server';
 
 import { SetStatusSchema } from '@/features/status/schemas';
@@ -15,11 +16,11 @@ export async function setMyStatus(input: unknown): Promise<ActionResult<string>>
     p_text: parsed.data.text ?? undefined,
     p_hours: parsed.data.hours,
   });
-  return error ? fail(fromDbError(error)) : ok(data);
+  return error ? fail(fromDbError(error, 'status.setMyStatus')) : ok(data);
 }
 
 export async function clearMyStatus(): Promise<ActionResult> {
   const supabase = await createClient();
   const { error } = await supabase.rpc('clear_my_status');
-  return error ? fail(fromDbError(error)) : ok(undefined);
+  return error ? fail(fromDbError(error, 'status.clearMyStatus')) : ok(undefined);
 }

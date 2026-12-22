@@ -2,7 +2,8 @@
 
 import { z } from '@/lib/zod';
 
-import { type ActionResult, fail, fromDbError, ok } from '@/lib/action-result';
+import { type ActionResult, fail, ok } from '@/lib/action-result';
+import { fromDbError } from '@/lib/db-error';
 import { coarsenCoordinate } from '@/lib/platform/geolocation';
 import { createClient } from '@/lib/supabase/server';
 
@@ -24,5 +25,5 @@ export async function updateMyLocation(input: unknown): Promise<ActionResult> {
     lat: coarsenCoordinate(parsed.data.lat),
     lng: coarsenCoordinate(parsed.data.lng),
   });
-  return error ? fail(fromDbError(error)) : ok(undefined);
+  return error ? fail(fromDbError(error, 'discovery.updateMyLocation')) : ok(undefined);
 }

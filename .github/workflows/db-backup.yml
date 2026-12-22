@@ -1,0 +1,70 @@
+name: DB backup
+
+# Denná šifrovaná záloha produkčnej databázy do Cloudflare R2 (retencia 14 dní).
+# Nastavenie, obsah zálohy a obnova: docs/zalohy.md.
+#
+# Repozitár je verejný = logy sú verejné. Zálohu ani jej časti NIKDY neukladaj ako artifact
+# a do logu nevypisuj počty riadkov, adresy ani názvy (stráži scripts/db/backup.sh).
+on:
+  schedule:
+    # Mimo celej hodiny – GitHub vtedy plánované behy odkladá alebo vynecháva.
+    - cron: '37 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # Prostredie s tajomstvami povolené iba pre vetvu main (Settings → Environments).
+    environment: backup
+    env:
+      PG_MAJOR: 17
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # Verzia sa musí zhodovať s produkčným Postgresom; runner má predinštalovanú inú.
+      - name: Install PostgreSQL client (PGDG)
+        run: ./scripts/db/install-pg-client.sh "$PG_MAJOR"
+      - name: Backup
+        run: ./scripts/db/backup.sh
+        env:
+          PG_BIN: /usr/lib/postgresql/17/bin
+          PGSSLMODE: require
+          BACKUP_DB_URL: ${{ secrets.BACKUP_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      - name: Report failure
+        if: failure()
+        env:
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+        run: |
+          [ -n "$ALERT_WEBHOOK_URL" ] || exit 0
+          # Discord číta "content", Slack "text"; nič konkrétne sa neposiela.
+          case "$ALERT_WEBHOOK_URL" in
+            https://hooks.slack.com/*) key=text ;;
+            *) key=content ;;
+          esac
+          curl -fsS --max-time 10 -H 'Content-Type: application/json' \
+            -d "{\"$key\":\"db_backup_failed\"}" "$ALERT_WEBHOOK_URL" >/dev/null 2>&1 || true
+
+  # GitHub po 60 dňoch bez aktivity vo verejnom repozitári plánované workflow vypne.
+  # Opätovné zapnutie cez API lehotu podľa skúseností obnoví (GitHub to nezaručuje – docs/zalohy.md).
+  keep-enabled:
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/db-backup.yml/enable" --silent || true
+        env:
+          GH_TOKEN: ${{ github.token }}

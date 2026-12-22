@@ -2,7 +2,8 @@
 
 import { z } from '@/lib/zod';
 
-import { type ActionResult, fail, fromDbError, ok, UuidSchema } from '@/lib/action-result';
+import { type ActionResult, fail, ok, UuidSchema } from '@/lib/action-result';
+import { fromDbError } from '@/lib/db-error';
 import { createClient, getUserId } from '@/lib/supabase/server';
 
 export async function blockUser(blockedId: unknown): Promise<ActionResult> {
@@ -15,7 +16,7 @@ export async function blockUser(blockedId: unknown): Promise<ActionResult> {
   const { error } = await supabase
     .from('blocks')
     .insert({ blocker_id: userId, blocked_id: parsed.data });
-  return error ? fail(fromDbError(error)) : ok(undefined);
+  return error ? fail(fromDbError(error, 'safety.blockUser')) : ok(undefined);
 }
 
 /** Zruší môj blok (RLS: iba vlastný riadok). Match a lajky, ktoré blok zmazal, sa neobnovia. */
@@ -31,7 +32,7 @@ export async function unblockUser(blockedId: unknown): Promise<ActionResult> {
     .delete()
     .eq('blocker_id', userId)
     .eq('blocked_id', parsed.data);
-  return error ? fail(fromDbError(error)) : ok(undefined);
+  return error ? fail(fromDbError(error, 'safety.unblockUser')) : ok(undefined);
 }
 
 const ReportSchema = z.object({
@@ -67,5 +68,5 @@ export async function reportUser(input: unknown): Promise<ActionResult> {
     story_id: parsed.data.storyId ?? null,
     album_id: parsed.data.albumId ?? null,
   });
-  return error ? fail(fromDbError(error)) : ok(undefined);
+  return error ? fail(fromDbError(error, 'safety.reportUser')) : ok(undefined);
 }

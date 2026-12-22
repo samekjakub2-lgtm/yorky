@@ -9,7 +9,8 @@ import {
   ShareDurationSchema,
 } from '@/features/albums/schemas';
 import { type ChatMessage, MESSAGE_COLUMNS } from '@/features/chat/messages-cache';
-import { type ActionError, fromDbError, UuidSchema } from '@/lib/action-result';
+import { type ActionError, UuidSchema } from '@/lib/action-result';
+import { fromDbError } from '@/lib/db-error';
 import { createClient, getUserId } from '@/lib/supabase/server';
 
 export type AlbumError =
@@ -28,7 +29,7 @@ function fromAlbumDbError(error: { code?: string } | null): AlbumError {
   if (error?.code === 'P0402') return 'premium_required';
   if (error?.code === 'P0409') return 'already_requested';
   if (error?.code === 'P0002') return 'no_album';
-  return fromDbError(error);
+  return fromDbError(error, 'albums.fromAlbumDbError');
 }
 
 /** Vytvorí album; limit (Free 1 / Prémium 3) vynúti databáza. Vráti id albumu. */

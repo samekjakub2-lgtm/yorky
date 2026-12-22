@@ -3,6 +3,7 @@ import 'server-only';
 import { createClient } from '@supabase/supabase-js';
 
 import { publicEnv } from '@/lib/env';
+import { reportHandledError } from '@/lib/monitoring/report-error';
 import type { Database } from '@/types/database';
 
 /**
@@ -24,6 +25,7 @@ export function createAdminClient() {
 export function tryCreateAdminClient() {
   if (!process.env.SUPABASE_SECRET_KEY) {
     console.error('supabase_secret_key_missing');
+    reportHandledError('supabase_secret_key_missing', 'supabase.admin');
     return null;
   }
   return createAdminClient();

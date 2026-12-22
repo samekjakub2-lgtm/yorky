@@ -70,6 +70,13 @@ create function vault.create_secret(
   returning id
 $$;
 
+create function vault.update_secret(
+  secret_id uuid, new_secret text default null, new_name text default null,
+  new_description text default null, new_key_id uuid default null
+) returns void language sql as $$
+  update vault.secrets set secret = coalesce(new_secret, secret) where id = secret_id
+$$;
+
 create table storage.buckets (
   id text primary key, name text not null, public boolean default false,
   file_size_limit bigint, allowed_mime_types text[]

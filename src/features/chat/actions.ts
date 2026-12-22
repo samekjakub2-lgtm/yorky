@@ -2,14 +2,8 @@
 
 import { z } from '@/lib/zod';
 
-import {
-  type ActionError,
-  type ActionResult,
-  fail,
-  fromDbError,
-  ok,
-  UuidSchema,
-} from '@/lib/action-result';
+import { type ActionError, type ActionResult, fail, ok, UuidSchema } from '@/lib/action-result';
+import { fromDbError } from '@/lib/db-error';
 import { type ChatMessage, MESSAGE_COLUMNS } from '@/features/chat/messages-cache';
 import {
   CHAT_PHOTOS_BUCKET,
@@ -43,7 +37,7 @@ export type ChatResult<T = undefined> = { ok: true; data: T } | { ok: false; err
 function chatFail(error: { code?: string } | null): { ok: false; error: ChatError } {
   if (error?.code === 'P0402') return { ok: false, error: 'premium_required' };
   if (error?.code === 'P0410') return { ok: false, error: 'already_viewed' };
-  return { ok: false, error: fromDbError(error) };
+  return { ok: false, error: fromDbError(error, 'chat.chatFail') };
 }
 
 /** Odošle textovú správu a vráti uložený riadok (klient ho vloží do cache). */
@@ -63,7 +57,7 @@ export async function sendMessage(input: unknown): Promise<ActionResult<ChatMess
     })
     .select(MESSAGE_COLUMNS)
     .single();
-  return error || !data ? fail(fromDbError(error)) : ok(data);
+  return error || !data ? fail(fromDbError(error, 'chat.sendMessage')) : ok(data);
 }
 
 /**
@@ -118,7 +112,7 @@ export async function sendVoiceMessage(input: unknown): Promise<ActionResult<Cha
     })
     .select(MESSAGE_COLUMNS)
     .single();
-  return error || !data ? fail(fromDbError(error)) : ok(data);
+  return error || !data ? fail(fromDbError(error, 'chat.sendVoiceMessage')) : ok(data);
 }
 
 /**
@@ -178,7 +172,7 @@ export async function startConversation(otherUserId: unknown): Promise<ActionRes
   if (!parsed.success) return fail('invalid_input');
   const supabase = await createClient();
   const { data, error } = await supabase.rpc('start_conversation', { p_other: parsed.data });
-  return error || !data ? fail(fromDbError(error)) : ok(data);
+  return error || !data ? fail(fromDbError(error, 'chat.startConversation')) : ok(data);
 }
 
 /** Označí prijaté správy v konverzácii ako prečítané (RLS: iba príjemca, iba stĺpec read_at). */
@@ -195,7 +189,7 @@ export async function markConversationRead(conversationId: unknown): Promise<Act
     .eq('conversation_id', parsed.data)
     .neq('sender_id', userId)
     .is('read_at', null);
-  return error ? fail(fromDbError(error)) : ok(undefined);
+  return error ? fail(fromDbError(error, 'chat.markConversationRead')) : ok(undefined);
 }
 
 const ArchiveSchema = z.object({ conversationId: z.uuid(), archived: z.boolean() });
@@ -215,7 +209,7 @@ export async function setConversationArchived(input: unknown): Promise<ActionRes
     p_conversation_id: parsed.data.conversationId,
     p_archived: parsed.data.archived,
   });
-  return error ? fail(fromDbError(error)) : ok(undefined);
+  return error ? fail(fromDbError(error, 'chat.setConversationArchived')) : ok(undefined);
 }
 
 /**
@@ -232,5 +226,5 @@ export async function deleteConversationForMe(input: unknown): Promise<ActionRes
     p_conversation_id: parsed.data.conversationId,
     p_revoke_albums: parsed.data.revokeAlbums,
   });
-  return error ? fail(fromDbError(error)) : ok(undefined);
+  return error ? fail(fromDbError(error, 'chat.deleteConversationForMe')) : ok(undefined);
 }

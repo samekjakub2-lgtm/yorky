@@ -20,14 +20,8 @@ import {
   UserActionSchema,
 } from '@/features/admin/schemas';
 import { RejectSchema, VERIFICATION_BUCKET } from '@/features/verification/schemas';
-import {
-  type ActionError,
-  type ActionResult,
-  fail,
-  fromDbError,
-  ok,
-  UuidSchema,
-} from '@/lib/action-result';
+import { type ActionError, type ActionResult, fail, ok, UuidSchema } from '@/lib/action-result';
+import { fromDbError } from '@/lib/db-error';
 import { tryCreateAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 
@@ -59,7 +53,7 @@ export async function decideReport(input: unknown): Promise<ActionResult> {
   });
   if (error) {
     logFailure('decide_report', error.code);
-    return fail(fromDbError(error));
+    return fail(fromDbError(error, 'admin.decideReport'));
   }
   revalidateAdmin();
   return ok(undefined);
@@ -78,7 +72,7 @@ export async function deletePhoto(input: unknown): Promise<ActionResult> {
   });
   if (error) {
     logFailure('delete_photo', error.code);
-    return fail(fromDbError(error));
+    return fail(fromDbError(error, 'admin.deletePhoto'));
   }
   // Riadok je zmazaný (fotku už nikto nevidí); súbor odstránime zo Storage. Ak by to
   // zlyhalo, osirelý súbor zmaže delete-account / admin-delete-user.
@@ -104,7 +98,7 @@ export async function deleteStory(input: unknown): Promise<ActionResult> {
   });
   if (error) {
     logFailure('delete_story', error.code);
-    return fail(fromDbError(error));
+    return fail(fromDbError(error, 'admin.deleteStory'));
   }
   revalidateAdmin();
   return ok(undefined);
@@ -140,7 +134,7 @@ export async function reviewUserAlbums(input: unknown): Promise<ActionResult<Adm
   });
   if (error) {
     logFailure('review_albums', error.code);
-    return fail(fromDbError(error));
+    return fail(fromDbError(error, 'admin.reviewUserAlbums'));
   }
 
   const paths = data.flatMap((row) => (row.storage_path ? [row.storage_path] : []));
@@ -195,7 +189,7 @@ export async function deleteAlbumPhoto(input: unknown): Promise<ActionResult> {
   });
   if (error) {
     logFailure('delete_album_photo', error.code);
-    return fail(fromDbError(error));
+    return fail(fromDbError(error, 'admin.deleteAlbumPhoto'));
   }
   return ok(undefined);
 }
@@ -214,7 +208,7 @@ export async function deleteAlbum(input: unknown): Promise<ActionResult> {
   });
   if (error) {
     logFailure('delete_album', error.code);
-    return fail(fromDbError(error));
+    return fail(fromDbError(error, 'admin.deleteAlbum'));
   }
   return ok(undefined);
 }
@@ -242,7 +236,7 @@ export async function banUser(input: unknown): Promise<ActionResult> {
   });
   if (error) {
     logFailure('ban', error.code);
-    return fail(fromDbError(error));
+    return fail(fromDbError(error, 'admin.banUser'));
   }
   // Ban v databáze platí okamžite (je zapojený do RLS); Auth ban zabráni prihláseniu.
   await setAuthBan(parsed.data.userId, true);
@@ -268,7 +262,7 @@ export async function banAndWipeUser(input: unknown): Promise<WipeResult> {
   });
   if (error) {
     logFailure('begin_wipe', error.code);
-    return fail(fromDbError(error));
+    return fail(fromDbError(error, 'admin.banAndWipeUser'));
   }
   await setAuthBan(parsed.data.userId, true);
 
@@ -298,7 +292,7 @@ export async function clearStatus(input: unknown): Promise<ActionResult> {
   });
   if (error) {
     logFailure('clear_status', error.code);
-    return fail(fromDbError(error));
+    return fail(fromDbError(error, 'admin.clearStatus'));
   }
   revalidateAdmin();
   return ok(undefined);
@@ -316,7 +310,7 @@ export async function unbanUser(input: unknown): Promise<ActionResult> {
   });
   if (error) {
     logFailure('unban', error.code);
-    return fail(fromDbError(error));
+    return fail(fromDbError(error, 'admin.unbanUser'));
   }
   await setAuthBan(parsed.data.userId, false);
   revalidateAdmin();
@@ -338,7 +332,7 @@ export async function grantPremium(input: unknown): Promise<ActionResult> {
   });
   if (error) {
     logFailure('grant_premium', error.code);
-    return fail(fromDbError(error));
+    return fail(fromDbError(error, 'admin.grantPremium'));
   }
   revalidateAdmin();
   return ok(undefined);
@@ -356,7 +350,7 @@ export async function revokePremium(input: unknown): Promise<ActionResult> {
   });
   if (error) {
     logFailure('revoke_premium', error.code);
-    return fail(fromDbError(error));
+    return fail(fromDbError(error, 'admin.revokePremium'));
   }
   revalidateAdmin();
   return ok(undefined);
@@ -385,7 +379,7 @@ export async function searchUsers(query: unknown): Promise<ActionResult<UserSear
   const { data, error } = await supabase.rpc('admin_search_users', { p_query: parsed.data });
   if (error) {
     logFailure('search', error.code);
-    return fail(fromDbError(error));
+    return fail(fromDbError(error, 'admin.searchUsers'));
   }
   return ok(
     data.map((u) => ({
@@ -439,7 +433,11 @@ export async function approveVerification(requestId: unknown): Promise<Verificat
   });
   if (error) {
     logFailure('approve_verification', error.code);
-    return { ok: false, error: error.code === 'P0420' ? 'photo_required' : fromDbError(error) };
+    return {
+      ok: false,
+      error:
+        error.code === 'P0420' ? 'photo_required' : fromDbError(error, 'admin.approveVerification'),
+    };
   }
   await removeSelfie(path);
   revalidateAdmin();
@@ -459,7 +457,7 @@ export async function rejectVerification(input: unknown): Promise<VerificationDe
   });
   if (error) {
     logFailure('reject_verification', error.code);
-    return { ok: false, error: fromDbError(error) };
+    return { ok: false, error: fromDbError(error, 'admin.rejectVerification') };
   }
   await removeSelfie(path);
   revalidateAdmin();
@@ -478,7 +476,7 @@ export async function revokeVerification(input: unknown): Promise<ActionResult> 
   });
   if (error) {
     logFailure('revoke_verification', error.code);
-    return fail(fromDbError(error));
+    return fail(fromDbError(error, 'admin.revokeVerification'));
   }
   revalidateAdmin();
   return ok(undefined);
@@ -491,7 +489,7 @@ export type ProfileOptionError = ActionError | 'duplicate' | 'limit_reached';
 function optionError(code: string | undefined): ProfileOptionError {
   if (code === '23505') return 'duplicate';
   if (code === 'P0413') return 'limit_reached';
-  return fromDbError({ code });
+  return fromDbError({ code }, 'admin.optionError');
 }
 
 function revalidateOptions() {
@@ -536,7 +534,7 @@ export async function setProfileOptionActive(input: unknown): Promise<ActionResu
   });
   if (error) {
     logFailure('set_profile_option_active', error.code);
-    return fail(fromDbError(error));
+    return fail(fromDbError(error, 'admin.setProfileOptionActive'));
   }
   revalidateOptions();
   return ok(undefined);
@@ -555,7 +553,7 @@ export async function moveProfileOption(input: unknown): Promise<ActionResult> {
   });
   if (error) {
     logFailure('move_profile_option', error.code);
-    return fail(fromDbError(error));
+    return fail(fromDbError(error, 'admin.moveProfileOption'));
   }
   revalidateOptions();
   return ok(undefined);
@@ -573,7 +571,7 @@ export async function deleteProfileOption(input: unknown): Promise<ActionResult<
   });
   if (error) {
     logFailure('delete_profile_option', error.code);
-    return fail(fromDbError(error));
+    return fail(fromDbError(error, 'admin.deleteProfileOption'));
   }
   revalidateOptions();
   return ok(data);

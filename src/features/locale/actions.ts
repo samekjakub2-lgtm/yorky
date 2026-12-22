@@ -1,6 +1,7 @@
 'use server';
 
-import { type ActionResult, fail, fromDbError, ok } from '@/lib/action-result';
+import { type ActionResult, fail, ok } from '@/lib/action-result';
+import { fromDbError } from '@/lib/db-error';
 import { planLanguageSync } from '@/i18n/config';
 import { createClient } from '@/lib/supabase/server';
 import { z } from '@/lib/zod';
@@ -23,7 +24,7 @@ export async function setLanguage(input: unknown): Promise<ActionResult> {
   const userId = data?.claims.sub;
   if (userId) {
     const error = await saveAccountLocale(supabase, userId, parsed.data);
-    if (error) return fail(fromDbError(error));
+    if (error) return fail(fromDbError(error, 'locale.setLanguage'));
   }
   return ok(undefined);
 }
@@ -50,7 +51,7 @@ export async function syncLanguageAfterSignIn(): Promise<ActionResult<{ changed:
   if (plan.setCookie) await writeDeviceLocale(plan.setCookie);
   if (plan.saveToAccount) {
     const error = await saveAccountLocale(supabase, userId, plan.saveToAccount);
-    if (error) return fail(fromDbError(error));
+    if (error) return fail(fromDbError(error, 'locale.syncLanguageAfterSignIn'));
   }
   return ok({ changed: plan.setCookie !== null });
 }

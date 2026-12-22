@@ -12,7 +12,7 @@
  * všetkých prihlásených používateľov nový súhlas (obrazovka /suhlas).
  */
 export const TERMS_VERSION = '2026-12-09';
-export const PRIVACY_VERSION = '2026-12-22';
+export const PRIVACY_VERSION = '2026-12-23';
 /**
  * Verzia textu súhlasu so spracovaním overovacej selfie (obrazovka Overiť profil). Zapisuje sa
  * do user_consents (druh verification_selfie) pri každej žiadosti. Zvýš pri zmene textu súhlasu.
@@ -50,6 +50,7 @@ export const LEGAL_PATHS = {
  */
 export const PROCESSORS = [
   { key: 'supabase', name: 'Supabase Inc.', location: 'EU_IE' },
+  { key: 'cloudflare', name: 'Cloudflare, Inc.', location: 'EU' },
   { key: 'vercel', name: 'Vercel Inc.', location: 'EU_IE' },
   { key: 'stripe', name: 'Stripe Payments Europe, Ltd.', location: 'EU_IE' },
   { key: 'resend', name: 'Resend, Inc.', location: 'US' },

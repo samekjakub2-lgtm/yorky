@@ -15,7 +15,9 @@ import {
   PhotoPathSchema,
   ProfileDetailsSchema,
 } from '@/features/profile/schemas';
-import { type ActionResult, fail, fromDbError, ok, UuidSchema } from '@/lib/action-result';
+import { type ActionResult, fail, ok, UuidSchema } from '@/lib/action-result';
+import { fromDbError } from '@/lib/db-error';
+import { reportHandledError } from '@/lib/monitoring/report-error';
 import { readDeviceLocale } from '@/features/locale/server';
 import { createClient, getUserId } from '@/lib/supabase/server';
 
@@ -55,7 +57,7 @@ export async function createMyProfile(input: unknown): Promise<ActionResult> {
     .from('profiles')
     .insert({ id: userId, display_name, birth_date, locale, preferred_language });
   // 23505 = profil už existuje (napr. dvojklik) – pokračuj ďalej.
-  if (error && error.code !== '23505') return fail(fromDbError(error));
+  if (error && error.code !== '23505') return fail(fromDbError(error, 'profile.createMyProfile'));
   redirect('/onboarding/kroky');
 }
 
@@ -67,7 +69,7 @@ export async function updateMyProfile(input: unknown): Promise<ActionResult> {
 
   const supabase = await createClient();
   const { error } = await supabase.from('profiles').update(parsed.data).eq('id', userId);
-  if (error) return fail(fromDbError(error));
+  if (error) return fail(fromDbError(error, 'profile.updateMyProfile'));
   revalidatePath('/profile');
   return ok(undefined);
 }
@@ -90,7 +92,7 @@ export async function addMyPhoto(input: unknown): Promise<ActionResult> {
     .select('id, position')
     .eq('user_id', userId)
     .order('position');
-  if (listError) return fail(fromDbError(listError));
+  if (listError) return fail(fromDbError(listError, 'profile.addMyPhoto'));
   if (photos.length >= MAX_PHOTOS) return fail('invalid_input');
 
   const last = photos.at(-1)?.position ?? -1;
@@ -98,14 +100,14 @@ export async function addMyPhoto(input: unknown): Promise<ActionResult> {
     const { error: compactError } = await supabase.rpc('reorder_my_photos', {
       p_photo_ids: photos.map((p) => p.id),
     });
-    if (compactError) return fail(fromDbError(compactError));
+    if (compactError) return fail(fromDbError(compactError, 'profile.addMyPhoto'));
   }
   const position = last + 1 >= MAX_PHOTOS ? photos.length : last + 1;
 
   const { error } = await supabase
     .from('profile_photos')
     .insert({ user_id: userId, storage_path: parsed.data, position });
-  if (error) return fail(fromDbError(error));
+  if (error) return fail(fromDbError(error, 'profile.addMyPhoto'));
   return ok(undefined);
 }
 
@@ -123,7 +125,7 @@ export async function reorderMyPhotos(input: unknown): Promise<ActionResult> {
 
   const supabase = await createClient();
   const { error } = await supabase.rpc('reorder_my_photos', { p_photo_ids: parsed.data });
-  if (error) return fail(fromDbError(error));
+  if (error) return fail(fromDbError(error, 'profile.reorderMyPhotos'));
   return ok(undefined);
 }
 
@@ -142,7 +144,7 @@ export async function deleteMyPhoto(input: unknown): Promise<ActionResult> {
     .eq('user_id', userId)
     .select('storage_path')
     .maybeSingle();
-  if (error) return fail(fromDbError(error));
+  if (error) return fail(fromDbError(error, 'profile.deleteMyPhoto'));
   if (!photo) return fail('not_allowed');
 
   // Súbor zmažeme až po riadku – osirelý súbor (ak by to zlyhalo) zmaže delete-account.
@@ -154,7 +156,10 @@ export async function deleteMyPhoto(input: unknown): Promise<ActionResult> {
 export async function deleteMyAccount(): Promise<ActionResult> {
   const supabase = await createClient();
   const { error } = await supabase.functions.invoke('delete-account', { method: 'POST' });
-  if (error) return fail('generic');
+  if (error) {
+    reportHandledError('delete_account_failed', 'profile.deleteMyAccount');
+    return fail('generic');
+  }
   await supabase.auth.signOut();
   redirect('/sign-in');
 }
