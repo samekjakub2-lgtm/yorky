@@ -245,6 +245,8 @@ async function openFromDiscover(page: Page, name: string): Promise<void> {
 
 /** Okolie sa načítalo (poloha aj zoznam) a človek v ňom nie je. */
 async function expectNotNearby(page: Page, name: string): Promise<void> {
+  // Najprv preč zo stránky – inak by sme mohli zachytiť odpoveď ešte z predchádzajúceho Okolia.
+  await page.goto('about:blank');
   const loaded = page.waitForResponse((r) => r.url().includes('/rpc/discover_nearby') && r.ok());
   await page.goto('/discover');
   expect(await (await loaded).text()).not.toContain(name);
