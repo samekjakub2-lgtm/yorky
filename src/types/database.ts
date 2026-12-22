@@ -517,6 +517,7 @@ export type Database = {
           birth_date: string;
           created_at: string;
           display_name: string;
+          email_notifications: boolean;
           height_cm: number | null;
           hide_distance: boolean;
           hide_online: boolean;
@@ -546,6 +547,7 @@ export type Database = {
           birth_date: string;
           created_at?: string;
           display_name: string;
+          email_notifications?: boolean;
           height_cm?: number | null;
           hide_distance?: boolean;
           hide_online?: boolean;
@@ -574,6 +576,7 @@ export type Database = {
           birth_date?: string;
           created_at?: string;
           display_name?: string;
+          email_notifications?: boolean;
           height_cm?: number | null;
           hide_distance?: boolean;
           hide_online?: boolean;
@@ -1231,6 +1234,16 @@ export type Database = {
       begin_data_export: { Args: Record<PropertyKey, never>; Returns: undefined };
       begin_verification: { Args: Record<PropertyKey, never>; Returns: string };
       cancel_verification: { Args: Record<PropertyKey, never>; Returns: undefined };
+      claim_message_emails: {
+        Args: { p_limit?: number };
+        Returns: {
+          email: string;
+          lang: string;
+          send_id: string;
+          unsubscribe_token: string;
+          user_id: string;
+        }[];
+      };
       claim_push_outbox: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1255,6 +1268,32 @@ export type Database = {
       delete_conversation_for_me: {
         Args: { p_conversation_id: string; p_revoke_albums?: boolean };
         Returns: undefined;
+      };
+      discover_farther: {
+        Args: {
+          p_age_max?: number;
+          p_age_min?: number;
+          p_looking_for?: string[];
+          p_online_only?: boolean;
+          p_roles?: string[];
+          p_with_photo?: boolean;
+        };
+        Returns: {
+          age: number;
+          bio_preview: string;
+          display_name: string;
+          distance_bucket_km: number;
+          id: string;
+          is_new: boolean;
+          is_online: boolean;
+          is_verified: boolean;
+          looking_for: string[];
+          orientation: string;
+          primary_photo_path: string;
+          role: string;
+          status_preset: string;
+          status_text: string;
+        }[];
       };
       discover_nearby: {
         Args: {
@@ -1299,6 +1338,7 @@ export type Database = {
         }[];
       };
       export_my_engagement: { Args: Record<PropertyKey, never>; Returns: Json };
+      finish_message_emails: { Args: { p_send_ids: string[] }; Returns: undefined };
       finish_storage_purge: { Args: { p_ids: number[] }; Returns: undefined };
       finish_view_once: { Args: { p_message_id: string }; Returns: undefined };
       get_profile: {
@@ -1375,6 +1415,7 @@ export type Database = {
           status_text: string;
         }[];
       };
+      has_my_location: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       like_profile: { Args: { p_user_id: string }; Returns: string };
       list_album_grants: {
@@ -1623,6 +1664,7 @@ export type Database = {
       submit_verification: { Args: { p_consent_version: string; p_path: string }; Returns: string };
       touch_activity: { Args: Record<PropertyKey, never>; Returns: undefined };
       unsend_message: { Args: { p_message_id: string }; Returns: undefined };
+      unsubscribe_message_emails: { Args: { p_token: string }; Returns: undefined };
       update_my_location: { Args: { lat: number; lng: number }; Returns: undefined };
       users_with_albums: { Args: { p_user_ids: string[] }; Returns: string[] };
     };

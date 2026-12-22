@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
   addAlbumPhoto,
@@ -60,33 +60,35 @@ export type MyAlbum = {
 };
 
 /** Moje albumy (RLS: iba vlastné) od najstaršieho – rovnaké poradie ako limit na serveri. */
-export function useMyAlbums() {
-  return useQuery({
-    queryKey: albumKeys.mine,
-    queryFn: async (): Promise<MyAlbum[]> => {
-      const { data, error } = await createClient()
-        .from('private_albums')
-        .select(
-          'id, title, created_at, private_album_photos (id, storage_path, position, created_at)',
+const myAlbumsQuery = queryOptions({
+  queryKey: albumKeys.mine,
+  queryFn: async (): Promise<MyAlbum[]> => {
+    const { data, error } = await createClient()
+      .from('private_albums')
+      .select(
+        'id, title, created_at, private_album_photos (id, storage_path, position, created_at)',
+      )
+      .order('created_at')
+      .order('id');
+    if (error) throw error;
+    return data.map((album) => ({
+      id: album.id,
+      title: album.title,
+      created_at: album.created_at,
+      photos: [...album.private_album_photos]
+        .sort(
+          (a, b) =>
+            a.position - b.position ||
+            a.created_at.localeCompare(b.created_at) ||
+            a.id.localeCompare(b.id),
         )
-        .order('created_at')
-        .order('id');
-      if (error) throw error;
-      return data.map((album) => ({
-        id: album.id,
-        title: album.title,
-        created_at: album.created_at,
-        photos: [...album.private_album_photos]
-          .sort(
-            (a, b) =>
-              a.position - b.position ||
-              a.created_at.localeCompare(b.created_at) ||
-              a.id.localeCompare(b.id),
-          )
-          .map(({ id, storage_path, position }) => ({ id, storage_path, position })),
-      }));
-    },
-  });
+        .map(({ id, storage_path, position }) => ({ id, storage_path, position })),
+    }));
+  },
+});
+
+export function useMyAlbums() {
+  return useQuery(myAlbumsQuery);
 }
 
 /** Komu som dal prístup (iba aktívne granty) – mená iba cez RPC. */
@@ -161,31 +163,50 @@ export function useDeleteAlbum() {
  * Nahrá fotku do albumu: prekódovanie cez canvas (bez EXIF/GPS) → upload do privátneho
  * bucketu → riadok cez Server Action. Pri chybe sa nahraný súbor hneď zmaže.
  */
+async function uploadAlbumPhoto(userId: string, albumId: string, file: File): Promise<undefined> {
+  let clean: Blob;
+  try {
+    clean = await stripMetadataAndResize(file);
+  } catch (e) {
+    throw albumError(
+      e instanceof Error && e.message === 'decode_failed' ? 'decode_failed' : 'upload_failed',
+    );
+  }
+  const supabase = createClient();
+  const path = albumPhotoPath(userId, albumId, crypto.randomUUID());
+  const { error: uploadError } = await supabase.storage
+    .from(ALBUM_PHOTOS_BUCKET)
+    .upload(path, clean, { contentType: 'image/jpeg', upsert: false });
+  if (uploadError) throw albumError('upload_failed');
+
+  const result = await addAlbumPhoto({ albumId, photoPath: path });
+  if (!result.ok) {
+    await supabase.storage.from(ALBUM_PHOTOS_BUCKET).remove([path]);
+    throw albumError(result.error);
+  }
+  return undefined;
+}
+
 export function useUploadAlbumPhoto(userId: string, albumId: string) {
   const invalidate = useInvalidateAlbums();
   return useMutation<undefined, AlbumMutationError, File>({
-    mutationFn: async (file) => {
-      let clean: Blob;
-      try {
-        clean = await stripMetadataAndResize(file);
-      } catch (e) {
-        throw albumError(
-          e instanceof Error && e.message === 'decode_failed' ? 'decode_failed' : 'upload_failed',
-        );
-      }
-      const supabase = createClient();
-      const path = albumPhotoPath(userId, albumId, crypto.randomUUID());
-      const { error: uploadError } = await supabase.storage
-        .from(ALBUM_PHOTOS_BUCKET)
-        .upload(path, clean, { contentType: 'image/jpeg', upsert: false });
-      if (uploadError) throw albumError('upload_failed');
+    mutationFn: (file) => uploadAlbumPhoto(userId, albumId, file),
+    onSettled: invalidate,
+  });
+}
 
-      const result = await addAlbumPhoto({ albumId, photoPath: path });
-      if (!result.ok) {
-        await supabase.storage.from(ALBUM_PHOTOS_BUCKET).remove([path]);
-        throw albumError(result.error);
-      }
-      return undefined;
+/**
+ * Fotka do môjho prvého albumu (sprievodca po registrácii); ak žiadny nemám, vytvorí ho.
+ * Opakovanie po chybe použije už vytvorený album – druhý by na bezplatnom účte neprešiel.
+ */
+export function useUploadToFirstAlbum(userId: string) {
+  const queryClient = useQueryClient();
+  const invalidate = useInvalidateAlbums();
+  return useMutation<undefined, AlbumMutationError, { file: File; title: string }>({
+    mutationFn: async ({ file, title }) => {
+      const mine = await queryClient.fetchQuery(myAlbumsQuery);
+      const albumId = mine[0]?.id ?? unwrap(await createAlbum(title));
+      return uploadAlbumPhoto(userId, albumId, file);
     },
     onSettled: invalidate,
   });

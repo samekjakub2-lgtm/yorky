@@ -32,6 +32,7 @@ import { PhotoComposer } from '@/features/chat/photo-composer';
 import { useMessageTime } from '@/features/chat/use-message-time';
 import { useAutoGrow } from '@/features/chat/use-auto-grow';
 import { useTyping } from '@/features/chat/use-typing';
+import { PUSH_PROMPT_SLOT_ID } from '@/features/push/prompt-signal';
 import { VoiceComposer } from '@/features/chat/voice-composer';
 import { useSignedPhotoUrls } from '@/features/profile/api';
 
@@ -154,6 +155,14 @@ export function ConversationView({ conversationId }: { conversationId: string })
     if (el && nearBottomRef.current) el.scrollTop = el.scrollHeight;
   }, []);
   useAutoGrow(draftRef, draft, keepBottomOnComposerResize);
+  // Zoznam sa zníži aj inak ako písaním (výzva na upozornenia nad poľom) – posledná správa ostane vidieť.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(keepBottomOnComposerResize);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [keepBottomOnComposerResize]);
 
   const onScroll = () => {
     const el = scrollRef.current;
@@ -307,6 +316,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
         ) : null}
       </div>
 
+      <div id={PUSH_PROMPT_SLOT_ID} className="shrink-0" />
       <form onSubmit={onSubmit} className="relative -mx-4 flex shrink-0 flex-col gap-1 px-4 py-2">
         {send.isError ? (
           <p role="alert" className="text-sm text-red-600">

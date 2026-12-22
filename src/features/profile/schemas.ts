@@ -1,5 +1,8 @@
 import { z } from '@/lib/zod';
 
+/** Max. veľkosť vybraného súboru pred prekódovaním (výsledok má max. 1600 px a pár stoviek kB). */
+export const MAX_PHOTO_INPUT_BYTES = 25 * 1024 * 1024;
+
 export const MAX_PHOTOS = 6; // profile_photos.position je 0–5
 export const MIN_AGE = 18;
 

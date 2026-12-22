@@ -18,10 +18,7 @@ import {
 } from '@/features/profile/api';
 import { moveToFront } from '@/features/profile/photo-order';
 import { useDragReorder } from '@/features/profile/use-drag-reorder';
-import { MAX_PHOTOS } from '@/features/profile/schemas';
-
-/** Max. veľkosť vybraného súboru pred prekódovaním (výsledok má max. 1600 px a pár stoviek kB). */
-const MAX_INPUT_BYTES = 25 * 1024 * 1024;
+import { MAX_PHOTO_INPUT_BYTES, MAX_PHOTOS } from '@/features/profile/schemas';
 
 type PhotoError = 'tooLarge' | 'notImage' | 'failed' | 'tooMany';
 
@@ -94,7 +91,7 @@ export function PhotoManager() {
     event.target.value = ''; // rovnaký súbor sa dá vybrať znova
     if (picked.length === 0) return;
     if (picked.some((f) => !f.type.startsWith('image/'))) return setError('notImage');
-    if (picked.some((f) => f.size > MAX_INPUT_BYTES)) return setError('tooLarge');
+    if (picked.some((f) => f.size > MAX_PHOTO_INPUT_BYTES)) return setError('tooLarge');
     const files = picked.slice(0, Math.max(free, 0));
     setError(picked.length > files.length ? 'tooMany' : null);
     if (files.length === 0) return;

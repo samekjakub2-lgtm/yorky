@@ -21,6 +21,7 @@ import { LoadFailed, useLocationGate } from '@/features/discovery/location-gate'
 import { likesKeys } from '@/features/likes/api';
 import { usePremium } from '@/features/premium/use-premium';
 import { useMyPhotos } from '@/features/profile/api';
+import { signalSent } from '@/features/push/prompt-signal';
 import { recordSwipe, resetPasses, rewindLastSwipe } from '@/features/swipe/actions';
 import { usePreloadImages, useSwipeDeck, useSwipePhotoUrls } from '@/features/swipe/api';
 import { CardDetailSheet } from '@/features/swipe/card-detail-sheet';
@@ -123,6 +124,7 @@ export function SwipeView() {
       if (direction === 'like') {
         void queryClient.invalidateQueries({ queryKey: likesKeys.all });
         if (result.data.isMatch) setMatch({ card });
+        else signalSent();
       }
     });
   };
@@ -386,7 +388,10 @@ export function SwipeView() {
           }}
           messaging={startChat.isPending}
           onMessage={() => void openChat(match.card.id)}
-          onContinue={() => setMatch(null)}
+          onContinue={() => {
+            setMatch(null);
+            signalSent();
+          }}
         />
       ) : null}
     </section>

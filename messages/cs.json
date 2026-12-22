@@ -330,6 +330,12 @@
       "incognitoOn": "V Okolí tě nikdo neuvidí a návštěvy nezanechají stopu.",
       "modeFailed": "Nastavení se nepodařilo uložit. Zkus to znovu.",
       "allSettings": "Všechna nastavení soukromí"
+    },
+    "farther": {
+      "title": "Dál od tebe (SK/CZ)",
+      "body": "V okolí je zatím málo lidí, proto ti ukazujeme i ty, kteří jsou dál než 100 km.",
+      "emptyNearby": "Do 100 km od tebe teď nikdo není.",
+      "emptyFiltered": "Do 100 km nikdo nesplňuje filtry."
     }
   },
   "swipe": {
@@ -524,6 +530,37 @@
     "promptsSection": {
       "title": "Profilové otázky",
       "hint": "Zobrazí se v tvém profilu jako karty, na které ti ostatní můžou rovnou odpovědět."
+    },
+    "emailNotifications": "E-mail o nepřečtené zprávě",
+    "emailNotificationsHint": "Když nejsi v appce a zpráva na tebe čeká aspoň 20 minut. Nejvýše jeden za 6 hodin, bez jména a textu zprávy.",
+    "completion": {
+      "title": "Profil dokončený na {percent} %",
+      "ownerOnly": "Vidíš to jen ty.",
+      "next": "Další krok:",
+      "steps": {
+        "photo": {
+          "text": "Přidej fotku. Stačí i do soukromého alba, obličej ukazovat nemusíš.",
+          "action": "Přidat fotku"
+        },
+        "looking_for": {
+          "text": "Vyber, co hledáš, ať tě najdou ti správní.",
+          "action": "Vybrat"
+        },
+        "location": {
+          "text": "Povol polohu, jinak tě lidé v Okolí neuvidí. Přesné místo nikdy neukážeme.",
+          "action": "Povolit polohu"
+        },
+        "bio": {
+          "text": "Napiš o sobě pár slov.",
+          "action": "Napsat"
+        },
+        "prompt": {
+          "text": "Odpověz na jednu profilovou otázku. Snáz se tak začíná rozhovor.",
+          "action": "Odpovědět"
+        }
+      },
+      "locationDenied": "Poloha je zablokovaná. Povol ji pro Yorky v nastavení prohlížeče.",
+      "locationFailed": "Polohu se nepodařilo zjistit. Zkus to znovu."
     }
   },
   "albums": {
@@ -630,7 +667,7 @@
     "newMatchBody": "Máš nový match.",
     "newLikeTitle": "Yorky",
     "newLikeBody": "Někdo ti dal like.",
-    "iosHint": "Na iPhonu fungují upozornění jen po přidání Yorky na plochu (Sdílet → Přidat na plochu).",
+    "iosHint": "Na iPhonu a iPadu fungují upozornění jen po přidání Yorky na plochu.",
     "enabled": "Upozornění jsou zapnutá na tomto zařízení.",
     "error": "Upozornění se nepodařilo zapnout.",
     "hint": "Dáme ti vědět o nové zprávě, lajku, matchi a mrknutí. V upozornění nikdy není jméno ani text zprávy.",
@@ -645,7 +682,29 @@
     "albumRequestBody": "Někdo tě žádá o přístup k albu.",
     "switchLabel": "Upozornění na tomto zařízení",
     "reportTitle": "Yorky",
-    "reportBody": "Čeká na tebe nový úkol."
+    "reportBody": "Čeká na tebe nový úkol.",
+    "prompt": {
+      "title": "Chceš vědět, až ti odepíše?",
+      "body": "Pošleme ti upozornění. Nikdy v něm není jméno ani text zprávy.",
+      "enable": "Zapnout upozornění",
+      "showGuide": "Ukaž mi jak",
+      "iosBody": "Na iPhonu a iPadu je potřeba nejdřív přidat Yorky na plochu. Zabere to chvilku.",
+      "later": "Teď ne",
+      "done": "Upozornění jsou zapnutá."
+    },
+    "guide": {
+      "open": "Ukázat návod",
+      "title": "Přidej si Yorky na plochu",
+      "intro": "Apple dovoluje upozornění jen appkám na ploše. Stačí tři kroky:",
+      "step1Title": "Klepni na Sdílet",
+      "step1Body": "Je to čtvereček se šipkou nahoru. Pokud ho nevidíš, klepni nejdřív na tři tečky u adresy.",
+      "step2Title": "Vyber „Přidat na plochu“",
+      "step2Body": "Posuň nabídku níž. Pokud uvidíš „Otevřít jako webovou aplikaci“, nech to zapnuté.",
+      "step3Title": "Otevři Yorky z plochy",
+      "step3Body": "Znovu se přihlas, protože appka na ploše má vlastní přihlášení. Pak zapni upozornění v Profil → Nastavení.",
+      "browserNote": "Pokud jsi Yorky otevřel v jiné appce (např. v Instagramu), otevři si ho nejdřív v Safari.",
+      "close": "Rozumím"
+    }
   },
   "onboarding": {
     "title": "Vytvoř si profil",
@@ -659,6 +718,48 @@
       "name": "Zadej jméno (1 – 30 znaků).",
       "tooYoung": "Yorky je jen pro osoby starší 18 let.",
       "birthDate": "Zadej platné datum narození."
+    },
+    "steps": {
+      "metaTitle": "První kroky",
+      "progress": "Krok {step} z {total}",
+      "skip": "Zatím přeskočit",
+      "continue": "Pokračovat",
+      "saveContinue": "Uložit a pokračovat",
+      "finish": "Přejít do Okolí",
+      "photo": {
+        "title": "Přidej fotku, jakou chceš",
+        "body": "Obličej ukazovat nemusíš. Stačí fotka postavy, nebo ji dej do soukromého alba, které odemkneš jen tomu, komu chceš.",
+        "profileAction": "Nahrát profilovou fotku",
+        "profileHint": "Uvidí ji lidé v Okolí.",
+        "albumAction": "Raději do soukromého alba",
+        "albumHint": "Ostatní uvidí jen to, že album máš.",
+        "albumName": "Jen pro tebe",
+        "privacy": "Z každé fotky před nahráním odstraníme polohu a další metadata.",
+        "profileDone": "Profilová fotka je nahraná.",
+        "albumDone": "Fotka je v soukromém albu. Přístup k ní zatím nemá nikdo.",
+        "preview": "Nahraná profilová fotka",
+        "errors": {
+          "tooLarge": "Fotka je příliš velká (max. 25 MB).",
+          "notImage": "Vyber obrázek.",
+          "failed": "Fotku se nepodařilo nahrát. Zkus to znovu."
+        }
+      },
+      "choices": {
+        "title": "Co tu hledáš?",
+        "body": "Pomůže to lidem, kteří hledají totéž. Změnit nebo smazat to můžeš kdykoli v Profilu.",
+        "failed": "Nepodařilo se to uložit. Zkus to znovu."
+      },
+      "location": {
+        "title": "Kdo je blízko tebe?",
+        "body": "Abychom ti ukázali lidi v okolí, potřebujeme vědět, kde přibližně jsi.",
+        "point1": "Ostatní vidí jen vzdálenost, například „3 km“. Přesné místo nikdy.",
+        "point2": "Ukládáme jen polohu zaokrouhlenou asi na 500 metrů.",
+        "point3": "Zobrazení vzdálenosti můžeš úplně vypnout v nastavení.",
+        "allow": "Povolit polohu",
+        "denied": "Poloha je v prohlížeči zablokovaná. Povolit ji můžeš později v jeho nastavení.",
+        "failed": "Polohu se nepodařilo zjistit. Zkus to znovu nebo pokračuj bez ní.",
+        "without": "Pokračovat bez polohy"
+      }
     }
   },
   "landing": {
@@ -873,7 +974,7 @@
       "supabase": "Databáze, přihlášení, úložiště fotek, upozornění (hosting databáze)",
       "vercel": "Hosting webové aplikace a serverových funkcí",
       "stripe": "Platby za Prémium, faktury; údaje o kartách zpracovává pouze Stripe",
-      "resend": "Odesílání e-mailů s ověřovacím kódem (pouze e-mailová adresa)",
+      "resend": "Odesílání e-mailů s ověřovacím kódem a upozornění na nepřečtenou zprávu (pouze e-mailová adresa, nikdy jméno ani obsah zprávy)",
       "push": "Doručení push upozornění do tvého zařízení (pouze šifrovaný typ události, žádný obsah)"
     },
     "locations": {
@@ -906,6 +1007,7 @@
           "li12": "<b>Ověření profilu (dobrovolné)</b> – selfie s náhodně přiděleným gestem, gesto, stav žádosti a případný důvod zamítnutí. Účel: ověřit, že fotky v profilu patří tobě, a zobrazit odznak „Ověřený“. Selfie porovnává pouze člověk (moderátor) s tvými profilovými fotkami – nepoužíváme automatické rozpoznávání obličeje ani biometrické šablony. Selfie se nikdy nezveřejní, je v odděleném úložišti, ke kterému nemá přístup žádný uživatel, a moderátor ji vidí jen přes odkaz platný 60 sekund. Základ: tvůj výslovný souhlas (čl. 6 odst. 1 písm. a a čl. 9 odst. 2 písm. a GDPR), který odvoláš zrušením žádosti.",
           "li13": "<b>Přeskočené profily (Karty)</b> – koho jsi v Kartách přeskočil a kdy, aby se ti stejný profil hned neukazoval znovu. Nikdo jiný to nevidí. Záznam platí 30 dní, pak ho natrvalo smažeme; dříve ho smažeš tlačítkem „Zobrazit přeskočené profily znovu“. Základ: plnění smlouvy.",
           "li14": "<b>Příběhy</b> – fotka s volitelným krátkým textem, kterou sám přidáš. Vidí ji jen lidé, kteří tě vidí v Okolí (do 100 km, bez blokování a ne v režimu inkognito), a u ní jen pásmo vzdálenosti. Ukládáme, kdo si příběh zobrazil: autor vidí jméno, věk a profilovou fotku diváků (to platí i tehdy, když si cizí příběh prohlédneš ty); pokud má divák zapnuté inkognito, zobrazení se nezapíše. Po 24 hodinách příběh i fotku natrvalo smažeme; dříve ho smažeš sám. Základ: plnění smlouvy.",
+          "li15": "<b>E-mail o nepřečtené zprávě</b> – pokud nejsi v aplikaci a zpráva na tebe čeká aspoň 20 minut, pošleme ti na e-mail účtu krátké upozornění bez jména odesílatele a bez obsahu zprávy. Ukládáme jen čas posledního takového e-mailu a jejich počet od posledního otevření aplikace, abychom ti neposílali příliš mnoho. Účel: dát ti vědět o zprávě, kterou bys jinak zmeškal. Základ: oprávněný zájem (čl. 6 odst. 1 písm. f), proti kterému můžeš kdykoli vznést námitku vypnutím v Profil → Nastavení nebo odkazem v e-mailu.",
           "p1": "Neprofilujeme tě pro reklamu, nepoužíváme analytické ani reklamní nástroje třetích stran a údaje nikomu neprodáváme. Nepřijímáme o tobě automatizovaná rozhodnutí s právními účinky."
         }
       },
@@ -956,7 +1058,7 @@
         "items": {
           "p1": "Používáme pouze nezbytné technické úložiště, bez kterého aplikace nefunguje, proto nepotřebujeme lištu se souhlasem s cookies:",
           "li1": "<b>Přihlašovací cookie</b> (sb-…-auth-token) – udrží tě přihlášeného; zmizí odhlášením.",
-          "li2": "<b>Jazyk a vzhled</b> (NEXT_LOCALE, yorky_theme) – zapamatuje si zvolený jazyk a tmavý nebo světlý režim.",
+          "li2": "<b>Jazyk, vzhled a výzva k upozorněním</b> (NEXT_LOCALE, yorky_theme, yorky_push_hint) – zapamatuje si zvolený jazyk, tmavý nebo světlý režim a to, že výzvu k zapnutí upozornění nechceš (jen počet a datum).",
           "li3": "<b>Service worker a jeho cache</b> – pouze statické soubory aplikace (kód, ikony), aby fungovala jako nainstalovaná aplikace (PWA). Nikdy neukládá tvoje zprávy, hlasové zprávy, profily ani fotky.",
           "li4": "<b>Push odběr</b> – pokud zapneš upozornění, prohlížeč si uloží odběr.",
           "p2": "Nepoužíváme reklamní ani sledovací cookies třetích stran a do lokálního úložiště prohlížeče (localStorage) neukládáme osobní údaje ani polohu."
@@ -1766,5 +1868,16 @@
     "errorTitle": "Něco se pokazilo",
     "errorBody": "Zkus to znovu. Pokud to nepomůže, vrať se na úvod.",
     "home": "Domů"
+  },
+  "emailUnsubscribe": {
+    "metaTitle": "Vypnout e-maily – Yorky",
+    "title": "Vypnout e-maily o zprávách?",
+    "body": "Už ti nepošleme e-mail, když na tebe čeká nepřečtená zpráva. Kódy pro přihlášení budou chodit dál.",
+    "confirm": "Vypnout e-maily",
+    "doneTitle": "Hotovo, e-maily jsou vypnuté",
+    "doneBody": "Znovu je zapneš v Profil → Nastavení a soukromí.",
+    "missing": "Odkaz není úplný. Otevři ho znovu z e-mailu nebo vypni e-maily v Profil → Nastavení a soukromí.",
+    "failed": "Nepodařilo se to. Zkus to za chvíli znovu.",
+    "open": "Otevřít Yorky"
   }
 }

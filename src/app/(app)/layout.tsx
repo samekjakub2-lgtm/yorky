@@ -9,6 +9,8 @@ import { PremiumNotice } from '@/features/premium/premium-notice';
 import { ActivityHeartbeat } from '@/features/presence/use-activity-heartbeat';
 import { AttributeCatalogProvider } from '@/features/profile/attribute-catalog-context';
 import { getAttributeCatalog, hasMyProfile } from '@/features/profile/queries';
+import { readCanShowPushPrompt } from '@/features/push/push-hint-server';
+import { PushPrompt } from '@/features/push/push-prompt';
 import { PushSync } from '@/features/push/push-sync';
 import { isMyAccountBanned } from '@/features/safety/queries';
 import { SUSPENDED_PATH } from '@/lib/route-access';
@@ -28,6 +30,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   if (!(await hasMyCurrentConsents())) redirect('/suhlas');
   // Voľby „O mne v skratke“ (spravuje admin) – klient ich potom obnovuje sám.
   const catalog = await getAttributeCatalog();
+  const canShowPushPrompt = await readCanShowPushPrompt();
 
   return (
     <UserIdProvider userId={user.userId}>
@@ -45,6 +48,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         </DiscoveryFiltersProvider>
         <AppNav />
         <PremiumNotice />
+        <PushPrompt canShow={canShowPushPrompt} />
       </AttributeCatalogProvider>
     </UserIdProvider>
   );

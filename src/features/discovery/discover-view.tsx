@@ -8,15 +8,14 @@ import { Button } from '@/components/button';
 import { EmptyState } from '@/components/empty-state';
 import { QuietStreetIllustration } from '@/components/illustrations';
 import { PageHeader } from '@/components/page-header';
-import { useUsersWithAlbums } from '@/features/albums/api';
-import { useNearbyProfiles } from '@/features/discovery/api';
+import { useFartherProfiles, useNearbyProfiles } from '@/features/discovery/api';
 import { countActiveFilters, EMPTY_FILTERS } from '@/features/discovery/filters';
 import { useDiscoveryFilters } from '@/features/discovery/filters-context';
 import { FiltersSheet } from '@/features/discovery/filters-sheet';
 import { LoadFailed, LocationPrompt, useLocationGate } from '@/features/discovery/location-gate';
 import { DiscoverAside } from '@/features/discovery/discover-aside';
 import { pickNewcomers } from '@/features/discovery/nearby-highlights';
-import { ProfileTile } from '@/features/discovery/profile-tile';
+import { PeopleGrid } from '@/features/discovery/people-grid';
 import { ActionNotice, QuickActionsSheet, useTileActions } from '@/features/discovery/tile-actions';
 import { useMyPhotos, useMyProfile, useSignedPhotoUrls } from '@/features/profile/api';
 import { useStatusLabel } from '@/features/status/status-label';
@@ -46,8 +45,13 @@ export function DiscoverView() {
     ...(myPhotoPath ? [myPhotoPath] : []),
     ...storyAuthors.flatMap((a) => (a.avatarPath ? [a.avatarPath] : [])),
   ]);
-  // Odznak zámku – iba áno/nie pre ľudí na obrazovke (RPC users_with_albums).
-  const withAlbums = useUsersWithAlbums((nearby.data ?? []).map((person) => person.id));
+  // Sekcia „Ďalej od teba“ má vlastnú dávku URL – inak by sa po jej načítaní podpisovali znova
+  // aj fotky v mriežke okolia.
+  const farther = useFartherProfiles(location.ready, filters);
+  const fartherPeople = farther.data ?? [];
+  const fartherPhotoUrls = useSignedPhotoUrls(
+    fartherPeople.flatMap((p) => (p.primary_photo_path ? [p.primary_photo_path] : [])),
+  );
   const actions = useTileActions();
   const [quickFor, setQuickFor] = useState<{ id: string; displayName: string } | null>(null);
 
@@ -64,6 +68,7 @@ export function DiscoverView() {
   const people = nearby.data ?? [];
   const photoUrlOf = (path: string | null | undefined) =>
     path ? photoUrls.data?.get(path) : undefined;
+  const gridProps = { actions, onQuickActions: setQuickFor };
   const stripPeople = people.map((person) => ({
     id: person.id,
     displayName: person.display_name,
@@ -138,54 +143,60 @@ export function DiscoverView() {
           <p className="text-muted">{t('loading')}</p>
         ) : (
           <>
-            {people.length === 0 ? (
-              activeFilters > 0 ? (
-                <EmptyState
-                  illustration={<QuietStreetIllustration />}
-                  title={t('filters.emptyTitle')}
-                  body={t('filters.emptyBody')}
-                  action={
-                    <Button variant="secondary" onClick={() => setFilters(EMPTY_FILTERS)}>
-                      {t('filters.reset')}
-                    </Button>
-                  }
-                />
-              ) : (
-                <EmptyState
-                  illustration={<QuietStreetIllustration />}
-                  title={t('empty')}
-                  body={t('emptyBody')}
-                />
-              )
+            {people.length > 0 ? (
+              <PeopleGrid people={people} photoUrls={photoUrls.data} {...gridProps} />
+            ) : farther.isLoading ? (
+              <p className="text-muted">{t('loading')}</p>
+            ) : fartherPeople.length > 0 ? (
+              // Nikto do 100 km, ale máme koho ukázať ďalej – namiesto prázdnej obrazovky jedna veta.
+              <div className="flex flex-wrap items-center gap-x-3">
+                <p className="text-muted py-2">
+                  {activeFilters > 0 ? t('farther.emptyFiltered') : t('farther.emptyNearby')}
+                </p>
+                {activeFilters > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => setFilters(EMPTY_FILTERS)}
+                    className="text-accent min-h-11 text-sm font-semibold">
+                    {t('filters.reset')}
+                  </button>
+                ) : null}
+              </div>
+            ) : activeFilters > 0 ? (
+              <EmptyState
+                illustration={<QuietStreetIllustration />}
+                title={t('filters.emptyTitle')}
+                body={t('filters.emptyBody')}
+                action={
+                  <Button variant="secondary" onClick={() => setFilters(EMPTY_FILTERS)}>
+                    {t('filters.reset')}
+                  </Button>
+                }
+              />
             ) : (
-              <ul className="grid grid-cols-3 gap-2 md:gap-3 lg:grid-cols-4">
-                {people.map((person) => (
-                  <li key={person.id}>
-                    <ProfileTile
-                      userId={person.id}
-                      displayName={person.display_name}
-                      age={person.age}
-                      distanceBucketKm={person.distance_bucket_km}
-                      isOnline={person.is_online}
-                      role={person.role}
-                      status={statusLabel(person.status_preset, person.status_text)}
-                      isVerified={person.is_verified}
-                      hasAlbum={withAlbums.data?.has(person.id) === true}
-                      lookingFor={person.looking_for ?? []}
-                      bioPreview={person.bio_preview}
-                      isNew={person.is_new}
-                      photoUrl={photoUrlOf(person.primary_photo_path)}
-                      onQuickActions={() =>
-                        setQuickFor({ id: person.id, displayName: person.display_name })
-                      }
-                      onWave={() => void actions.sendTap(person.id, 'wave')}
-                      onMessage={() => void actions.message(person.id)}
-                      actionPending={actions.isPending(person.id)}
-                    />
-                  </li>
-                ))}
-              </ul>
+              <EmptyState
+                illustration={<QuietStreetIllustration />}
+                title={t('empty')}
+                body={t('emptyBody')}
+              />
             )}
+            {fartherPeople.length > 0 ? (
+              <section
+                aria-labelledby="farther-title"
+                className="border-foreground/10 mt-6 flex flex-col gap-3 border-t pt-5">
+                <div className="flex flex-col gap-1">
+                  <h2 id="farther-title" className="text-lg font-bold">
+                    {t('farther.title')}
+                  </h2>
+                  <p className="text-muted text-sm">{t('farther.body')}</p>
+                </div>
+                <PeopleGrid
+                  people={fartherPeople}
+                  photoUrls={fartherPhotoUrls.data}
+                  {...gridProps}
+                />
+              </section>
+            ) : null}
           </>
         )}
       </div>

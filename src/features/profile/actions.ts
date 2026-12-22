@@ -25,6 +25,7 @@ const ProfileUpdateSchema = ProfileDetailsSchema.extend({
   ...ProfileAttributesSchema.shape,
   hide_distance: z.boolean(),
   hide_online: z.boolean(),
+  email_notifications: z.boolean(),
   is_incognito: z.boolean(), // server overí prémium (trigger enforce_premium_features)
   locale: z.enum(['sk', 'cs']),
   prompts: PromptsSchema,
@@ -55,7 +56,7 @@ export async function createMyProfile(input: unknown): Promise<ActionResult> {
     .insert({ id: userId, display_name, birth_date, locale, preferred_language });
   // 23505 = profil už existuje (napr. dvojklik) – pokračuj ďalej.
   if (error && error.code !== '23505') return fail(fromDbError(error));
-  redirect('/profile');
+  redirect('/onboarding/kroky');
 }
 
 export async function updateMyProfile(input: unknown): Promise<ActionResult> {

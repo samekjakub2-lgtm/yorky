@@ -43,7 +43,7 @@ export function OnboardingView() {
     }
     setError(null);
     startTransition(async () => {
-      // Pri úspechu Server Action presmeruje na /profile.
+      // Pri úspechu Server Action presmeruje na /onboarding/kroky.
       const result = await createMyProfile({ ...parsed.data, consents });
       if (!result.ok) setError(result.error === 'invalid_input' ? 'tooYoung' : result.error);
     });
