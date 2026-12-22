@@ -3,7 +3,8 @@
 import { z } from '@/lib/zod';
 
 import { writePushPromptDismissal } from '@/features/push/push-hint-server';
-import { type ActionResult, fail, fromDbError, ok } from '@/lib/action-result';
+import { type ActionResult, fail, ok } from '@/lib/action-result';
+import { fromDbError } from '@/lib/db-error';
 import { createClient, getUserId } from '@/lib/supabase/server';
 
 const EndpointSchema = z.url().startsWith('https://').max(1000);
@@ -41,7 +42,7 @@ export async function savePushSubscription(input: unknown): Promise<ActionResult
     p_p256dh: parsed.data.keys.p256dh,
     p_auth: parsed.data.keys.auth,
   });
-  return error ? fail(fromDbError(error)) : ok(undefined);
+  return error ? fail(fromDbError(error, 'push.savePushSubscription')) : ok(undefined);
 }
 
 /** Zmaže odber tohto zariadenia – upozornenia sem prestanú chodiť. */
@@ -57,7 +58,7 @@ export async function deletePushSubscription(endpoint: unknown): Promise<ActionR
     .delete()
     .eq('endpoint', parsed.data)
     .eq('user_id', userId);
-  return error ? fail(fromDbError(error)) : ok(undefined);
+  return error ? fail(fromDbError(error, 'push.deletePushSubscription')) : ok(undefined);
 }
 
 /**
@@ -71,7 +72,7 @@ export async function releasePushEndpoint(endpoint: unknown): Promise<ActionResu
 
   const supabase = await createClient();
   const { error } = await supabase.rpc('release_push_endpoint', { p_endpoint: parsed.data });
-  return error ? fail(fromDbError(error)) : ok(undefined);
+  return error ? fail(fromDbError(error, 'push.releasePushEndpoint')) : ok(undefined);
 }
 
 /** „Teraz nie“ vo výzve na upozornenia – zapamätá sa iba v cookie tohto zariadenia. */

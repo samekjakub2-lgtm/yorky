@@ -1,6 +1,6 @@
 {
   "name": "yorky",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:app": "./scripts/e2e/run-app.sh",
     "test:db": "supabase test db",
     "test:db:local": "./scripts/db/test-local.sh",
     "db:types": "supabase gen types typescript --local > src/types/database.ts && prettier --write src/types/database.ts",

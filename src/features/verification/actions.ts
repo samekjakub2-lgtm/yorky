@@ -3,7 +3,8 @@
 import { VERIFICATION_CONSENT_VERSION } from '@/config/legal';
 import { isSelfiePathFor, parseGesture, SelfiePathSchema } from '@/features/verification/schemas';
 import type { Gesture } from '@/features/verification/schemas';
-import { type ActionError, fromDbError } from '@/lib/action-result';
+import { type ActionError } from '@/lib/action-result';
+import { fromDbError } from '@/lib/db-error';
 import { createClient, getUserId } from '@/lib/supabase/server';
 
 export type VerificationError = ActionError | 'photo_required' | 'already' | 'expired';
@@ -18,7 +19,7 @@ function fromVerificationDbError(error: { code?: string } | null): VerificationE
   if (error?.code === 'P0420') return 'photo_required';
   if (error?.code === 'P0409') return 'already';
   if (error?.code === 'P0408') return 'expired';
-  return fromDbError(error);
+  return fromDbError(error, 'verification.fromVerificationDbError');
 }
 
 /** Pridelí (alebo vráti platné) gesto – vyberá ho server, nie klient. */

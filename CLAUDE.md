@@ -47,6 +47,7 @@ src/
     (app)/                  # chránená časť: discover, swipe (Karty), likes, chat, profile (+ spodná navigácia)
     admin/                  # interná správa (404 pre ne-adminov, 2FA, bez odkazu z appky)
     api/stripe/webhook/     # Route Handler pre Stripe webhook (zatiaľ nie je)
+    api/health/             # ping pre externý monitor (token v hlavičke, 200/503)
     serwist/[path]/route.ts # zostaví a servuje /serwist/sw.js
     manifest.ts             # Web App Manifest (lokalizovaný)
     sw.ts                   # zdroj service workera (cache iba statiky, Web Push)
@@ -63,7 +64,9 @@ src/
       client.ts             # prehliadačový klient (publishable key)
       server.ts             # serverový klient s cookies používateľa
       admin.ts              # service_role – `import 'server-only'`, iba webhooky/admin úlohy
-    action-result.ts        # jednotný výsledok Server Actions + mapovanie DB chýb
+    action-result.ts        # jednotný výsledok Server Actions
+    db-error.ts             # chyba DB → kód pre UI + hlásenie pádu databázy
+    monitoring/             # anonymné hlásenie serverových chýb na webhook (docs/monitoring.md)
     env.ts                  # verejné NEXT_PUBLIC_* premenné (Zod)
     platform/               # geolokácia, obrázky (EXIF), push – rozhranie pre neskorší Capacitor
   i18n/                     # next-intl: config.ts (jazyky), request.ts (výber jazyka)
@@ -81,7 +84,8 @@ supabase/
   migrations/               # SQL migrácie – jediný zdroj pravdy pre schému
   functions/                # Edge Functions (Deno): delete-account, admin-delete-user, send-push, send-message-email, email-unsubscribe
   tests/                    # pgTAP testy (RLS politiky, RPC funkcie)
-e2e/                        # Playwright testy (mobilný viewport)
+e2e/                        # Playwright testy verejnej časti (mobilný viewport)
+e2e-app/                    # Playwright: dva účty proti lokálnemu Supabase (nikdy nie produkcia)
 scripts/db/                 # nástroje pre migrácie (db:new, db:check, db:bundle) a DB testy bez Dockeru
 docs/databaza-migracie.md   # postup tvorby a nasadzovania migrácií
 AGENTS.md                   # pokyny Next.js pre agentov (generuje `next dev`, needituj)
@@ -98,6 +102,7 @@ npm run dev              # vývojový server
 npm run check            # lint + typecheck + kontrola migrácií + Vitest – musí prejsť pred commitom
 npm run build            # produkčný build (potrebuje NEXT_PUBLIC_* premenné)
 npm run test:e2e         # Playwright (mobilný viewport, spúšťa `next start` nad buildom)
+npm run test:e2e:app     # E2E prihlásenej časti (Docker; Supabase spustí sám)
 npm run test:db          # pgTAP testy (potrebuje `npx supabase start`)
 npm run test:db:local    # pgTAP testy bez Dockeru
 npm run db:types         # po každej migrácii
@@ -168,7 +173,7 @@ s polohou – stráži to `supabase/tests/01_location_privacy.test.sql`.
 
 ### 4. Žiadne tajné kľúče v repe
 
-- Tajomstvá (`SUPABASE_SECRET_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `VAPID_PRIVATE_KEY`, `RESEND_API_KEY`) iba
+- Tajomstvá (`HEALTHCHECK_TOKEN`, `ERROR_WEBHOOK_URL`, `SUPABASE_SECRET_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `VAPID_PRIVATE_KEY`, `RESEND_API_KEY`) iba
   v nastaveniach prostredia Vercel / Supabase secrets a v lokálnom `.env.local` (v `.gitignore`).
 - Prefix `NEXT_PUBLIC_` majú **iba** verejné hodnoty (Supabase URL, publishable key, Stripe publishable key, VAPID public key).
 - Moduly s tajomstvami začínajú `import 'server-only'`.
@@ -213,6 +218,9 @@ s polohou – stráži to `supabase/tests/01_location_privacy.test.sql`.
   mená, e-mail, fotky či ich URL, údaje profilu, tokeny ani ID predplatiteľa v kombinácii s identitou.
 - Logujeme iba technické údaje (kód chyby, názov operácie, trvanie). Chyby pred odoslaním do monitoringu očisti.
 - Žiadne analytické ani reklamné skripty tretích strán bez schválenia.
+- Serverové chyby idú na súkromný webhook (`ERROR_WEBHOOK_URL`) iba ako `ErrorEvent` (`src/lib/monitoring/error-event.ts`: názov chyby,
+  vzor adresy, verzia, čas, digest) – nové pole iba po schválení. Nový serverový `catch`/chyba, ktorá vracia 500 alebo `generic`,
+  volá `reportHandledError('kod', 'oblast.operacia')`, chyby DB `fromDbError(error, 'oblast.operacia')`; oba texty pevné.
 
 ## Databáza
 
@@ -302,6 +310,17 @@ Pravidlá pre ďalšie kroky (celý postup v `docs/databaza-migracie.md`):
 - Po každej migrácii pregeneruj typy (`npm run db:types` lokálne s Dockerom; na vetve ich vygeneruje
   a commitne workflow `DB types`, CI na PR kontroluje, že sedia). `src/types/database.ts` needituj ručne.
 - DB testy: `npm run test:db` (Docker) alebo `npm run test:db:local`; CI ich spúšťa na každom PR.
+
+## Zálohy a prevádzka
+
+- Denná šifrovaná záloha DB do Cloudflare R2 (`db-backup.yml`, `scripts/db/backup.sh`), obnova `restore-backup.sh`, návod `docs/zalohy.md`.
+  Repozitár aj logy sú **verejné**: žiadny názov bucketu, adresa úložiska, ID účtu ani dump v artifacte; skripty nevypisujú údaje.
+- Retencia najviac 14 dní je sľub v zásadách súkromia (lifecycle pravidlo bucketu na 13 dní) – nepredlžuj ju bez zmeny zásad.
+- Nová tabuľka v `public`/`private` sa zálohuje sama; tabuľka v `auth` iba po pridaní do `backup.sh`.
+- Funkcia, ktorá volá Edge Function, má adresu v `private.<nieco>_function_url()` – `disable-outbound-urls.sql` ju v testoch
+  a po obnove vypne, aby testovacia databáza nevolala produkciu.
+- `/api/health` (`HEALTHCHECK_TOKEN`) pinguje externý monitor – výpadky aj keep-alive (`docs/monitoring.md`). Jediné použitie
+  service_role mimo webhookov a admina: číta iba kľúč z `profile_attribute_options`.
 
 ## Verejný SEO obsah (Sprievodca, mestá)
 

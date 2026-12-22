@@ -2,7 +2,7 @@
 
 import { z } from '@/lib/zod';
 
-import { fromDbError } from '@/lib/action-result';
+import { fromDbError } from '@/lib/db-error';
 import type { SwipeCard, SwipeErrorCode, SwipeResult } from '@/features/swipe/types';
 import { createClient } from '@/lib/supabase/server';
 
@@ -14,7 +14,7 @@ const SwipeSchema = z.object({
 function swipeError(error: { code?: string } | null): SwipeErrorCode {
   if (error?.code === 'P0402') return 'premium_required';
   if (error?.code === 'P0002') return 'nothing_to_rewind';
-  return fromDbError(error);
+  return fromDbError(error, 'swipe.swipeError');
 }
 
 /** Like alebo pass. Like ide cez rovnakú logiku ako bežný like (like_profile). */

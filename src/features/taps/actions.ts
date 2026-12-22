@@ -1,6 +1,7 @@
 'use server';
 
-import { type ActionResult, fail, fromDbError, ok } from '@/lib/action-result';
+import { type ActionResult, fail, ok } from '@/lib/action-result';
+import { fromDbError } from '@/lib/db-error';
 import { createClient } from '@/lib/supabase/server';
 import { SendTapSchema } from '@/features/taps/schemas';
 
@@ -17,5 +18,5 @@ export async function sendTap(input: unknown): Promise<ActionResult<'sent' | 'co
     p_type: parsed.data.type,
   });
   if (error?.code === 'P0409') return ok('cooldown');
-  return error ? fail(fromDbError(error)) : ok('sent');
+  return error ? fail(fromDbError(error, 'taps.sendTap')) : ok('sent');
 }

@@ -1,6 +1,7 @@
 'use server';
 
-import { type ActionResult, fail, fromDbError, ok, UuidSchema } from '@/lib/action-result';
+import { type ActionResult, fail, ok, UuidSchema } from '@/lib/action-result';
+import { fromDbError } from '@/lib/db-error';
 import { createClient, getUserId } from '@/lib/supabase/server';
 
 import {
@@ -47,7 +48,7 @@ export async function deleteMyStory(input: unknown): Promise<ActionResult> {
     .eq('user_id', userId)
     .select('photo_path')
     .maybeSingle();
-  if (error) return fail(fromDbError(error));
+  if (error) return fail(fromDbError(error, 'stories.deleteMyStory'));
   if (!data) return fail('not_allowed');
   // Súbor zmažeme hneď; keby to zlyhalo, zmaže ho fronta (trigger stories_purge_photo).
   await supabase.storage.from(STORIES_BUCKET).remove([data.photo_path]);

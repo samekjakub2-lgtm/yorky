@@ -4,7 +4,8 @@ import { redirect } from 'next/navigation';
 
 import { PRIVACY_VERSION, TERMS_VERSION } from '@/config/legal';
 import { ConsentInputSchema } from '@/features/legal/schemas';
-import { type ActionResult, fail, fromDbError, ok } from '@/lib/action-result';
+import { type ActionResult, fail, ok } from '@/lib/action-result';
+import { fromDbError } from '@/lib/db-error';
 import { createClient, getUserId } from '@/lib/supabase/server';
 
 /**
@@ -23,7 +24,7 @@ export async function recordMyConsents(input: unknown): Promise<ActionResult> {
     p_age_18: parsed.data.age_18,
     p_sensitive_data: parsed.data.sensitive_data,
   });
-  if (error) return fail(fromDbError(error));
+  if (error) return fail(fromDbError(error, 'legal.recordMyConsents'));
   return ok(undefined);
 }
 

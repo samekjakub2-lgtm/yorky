@@ -6,6 +6,7 @@ import {
   buildCatalog,
   EMPTY_CATALOG,
 } from '@/features/profile/attribute-catalog';
+import { reportDbCrash } from '@/lib/db-error';
 import { createClient } from '@/lib/supabase/server';
 
 /** Má prihlásený používateľ vytvorený profil? (RLS: vidí iba vlastný riadok.) */
@@ -27,6 +28,7 @@ export async function getAttributeCatalog(): Promise<AttributeCatalog> {
     .select(ATTRIBUTE_CATALOG_COLUMNS);
   if (error) {
     console.error('attribute_catalog_failed', error.code);
+    reportDbCrash(error, 'profile.getAttributeCatalog');
     return EMPTY_CATALOG;
   }
   return buildCatalog(data);

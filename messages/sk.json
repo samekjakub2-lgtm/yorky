@@ -972,6 +972,7 @@
     },
     "processors": {
       "supabase": "Databáza, prihlásenie, úložisko fotiek, upozornenia (hosting databázy)",
+      "cloudflare": "Úložisko šifrovaných záloh databázy (najviac 14 dní); obsah záloh nevie prečítať",
       "vercel": "Hosting webovej aplikácie a serverových funkcií",
       "stripe": "Platby za Prémium, faktúry; údaje o kartách spracúva iba Stripe",
       "resend": "Odosielanie e-mailov s overovacím kódom a upozornení na neprečítanú správu (iba e-mailová adresa, nikdy meno ani obsah správy)",
@@ -979,6 +980,7 @@
     },
     "locations": {
       "EU_IE": "EÚ (Írsko); materská spoločnosť v USA – štandardné zmluvné doložky / EU-US DPF",
+      "EU": "EÚ; materská spoločnosť v USA – štandardné zmluvné doložky / EU-US DPF",
       "US": "USA – EU-US Data Privacy Framework / štandardné zmluvné doložky",
       "GLOBAL": "Podľa výrobcu tvojho prehliadača"
     },
@@ -1043,7 +1045,7 @@
         "title": "6. Ako dlho údaje uchovávame",
         "items": {
           "li1": "Údaje účtu, profilu, správy a fotky uchovávame, kým máš účet. Keď si chat zmažeš, jeho staré správy a súbory už neuvidíš, druhej strane však ostávajú, kým si ho nezmaže aj ona – potom ich natrvalo vymažeme. Archivácia chatu nič nemaže.",
-          "li2": "<b>Zmazanie účtu</b> jedným tlačidlom v Profile okamžite a natrvalo zmaže účet, profil, polohu, fotky, lajky, preskočené profily, žmurknutia, návštevy profilov, status, príbehy, zhody, súhlasy, súkromné albumy, žiadosti o overenie vrátane selfie aj konverzácie (vrátane fotiek a hlasových správ oboch strán v nich) a zruší predplatné v Stripe. Zo záloh databázy zmiznú v rámci ich bežnej rotácie.",
+          "li2": "<b>Zmazanie účtu</b> jedným tlačidlom v Profile okamžite a natrvalo zmaže účet, profil, polohu, fotky, lajky, preskočené profily, žmurknutia, návštevy profilov, status, príbehy, zhody, súhlasy, súkromné albumy, žiadosti o overenie vrátane selfie aj konverzácie (vrátane fotiek a hlasových správ oboch strán v nich) a zruší predplatné v Stripe. Databázu denne zálohujeme, zálohy sú šifrované a uchovávame ich najviac 14 dní. Po zmazaní účtu z nich tvoje údaje zaniknú automaticky uplynutím tejto lehoty; jednotlivé údaje sa zo zálohy skôr vymazať nedajú. Fotky a hlasové správy v zálohách nie sú.",
           "li3": "Účtovné doklady o platbách uchovávame po dobu, ktorú vyžadujú účtovné a daňové predpisy (spravidla 10 rokov).",
           "li4": "Technické logy poskytovateľov sa mažú automaticky po krátkej dobe.",
           "li5": "<b>Zablokovaný účet:</b> aby si zablokovaný človek nemohol založiť nový účet, uchovávame iba odtlačok jeho e-mailu (HMAC-SHA-256 s tajným kľúčom, z ktorého sa e-mail nedá spätne zistiť) najviac 5 rokov; pri odblokovaní ho hneď zmažeme. Auditné záznamy moderácie uchovávame 3 roky; po zmazaní účtu v nich ostáva iba identifikátor, ktorý už nikam nevedie, a anonymné kategórie.",
