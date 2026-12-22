@@ -2,6 +2,7 @@
 
 import { z } from '@/lib/zod';
 
+import { writePushPromptDismissal } from '@/features/push/push-hint-server';
 import { type ActionResult, fail, fromDbError, ok } from '@/lib/action-result';
 import { createClient, getUserId } from '@/lib/supabase/server';
 
@@ -71,4 +72,9 @@ export async function releasePushEndpoint(endpoint: unknown): Promise<ActionResu
   const supabase = await createClient();
   const { error } = await supabase.rpc('release_push_endpoint', { p_endpoint: parsed.data });
   return error ? fail(fromDbError(error)) : ok(undefined);
+}
+
+/** „Teraz nie“ vo výzve na upozornenia – zapamätá sa iba v cookie tohto zariadenia. */
+export async function dismissPushPrompt(): Promise<void> {
+  await writePushPromptDismissal();
 }

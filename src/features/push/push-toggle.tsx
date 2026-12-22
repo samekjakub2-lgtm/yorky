@@ -5,12 +5,12 @@ import { useEffect, useState } from 'react';
 
 import { Switch } from '@/components/switch';
 import { deletePushSubscription, savePushSubscription } from '@/features/push/actions';
-import { VAPID_PUBLIC_KEY } from '@/features/push/vapid';
+import { enablePush } from '@/features/push/enable-push';
+import { IosInstallGuide } from '@/features/push/ios-install-guide';
 import {
   getPushSubscription,
   isPushSupported,
   needsInstallForPush,
-  subscribeToPush,
   unsubscribeFromPush,
 } from '@/lib/platform/push';
 
@@ -21,6 +21,7 @@ export function PushToggle() {
   const t = useTranslations('push');
   const [state, setState] = useState<State>('loading');
   const [error, setError] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -50,19 +51,9 @@ export function PushToggle() {
   const enable = async () => {
     setState('busy');
     setError(false);
-    try {
-      const subscription = await subscribeToPush(VAPID_PUBLIC_KEY);
-      const result = await savePushSubscription(subscription);
-      if (!result.ok) setError(true);
-      setState(result.ok ? 'on' : 'off');
-    } catch {
-      if (Notification.permission === 'denied') {
-        setState('denied');
-      } else {
-        setError(true);
-        setState('off');
-      }
-    }
+    const result = await enablePush();
+    setError(result === 'failed');
+    setState(result === 'failed' ? 'off' : result);
   };
 
   const disable = async () => {
@@ -79,7 +70,23 @@ export function PushToggle() {
   };
 
   if (state === 'loading' || state === 'unsupported') return null;
-  if (state === 'needs-install') return <p className="text-muted py-3 text-sm">{t('iosHint')}</p>;
+  if (state === 'needs-install') {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
+        <span className="flex min-w-0 flex-1 basis-48 flex-col gap-0.5">
+          <span className="font-medium">{t('switchLabel')}</span>
+          <span className="text-muted text-xs">{t('iosHint')}</span>
+        </span>
+        <button
+          type="button"
+          onClick={() => setGuideOpen(true)}
+          className="text-accent min-h-11 text-sm font-semibold">
+          {t('guide.open')}
+        </button>
+        <IosInstallGuide open={guideOpen} onClose={() => setGuideOpen(false)} />
+      </div>
+    );
+  }
   if (state === 'denied') return <p className="text-muted py-3 text-sm">{t('denied')}</p>;
 
   return (

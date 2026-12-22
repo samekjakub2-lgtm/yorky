@@ -21,6 +21,9 @@ const LOCATION_FRESH_MS = 3 * 60_000;
 
 export const discoveryKeys = {
   nearby: ['discovery', 'nearby'] as const,
+  /** Pod `nearby`, aby ich obnovila tá istá invalidácia (poloha, zmena profilu). */
+  farther: (filters: DiscoveryFilters) => ['discovery', 'nearby', 'farther', filters] as const,
+  hasLocation: ['discovery', 'has-location'] as const,
   nearbyFiltered: (filters: DiscoveryFilters) => ['discovery', 'nearby', filters] as const,
 };
 
@@ -42,6 +45,39 @@ export function useNearbyProfiles(enabled: boolean, filters: DiscoveryFilters) {
   });
 }
 
+/**
+ * Ľudia ďalej ako 100 km (SK/CZ) s rovnakými filtrami. O tom, či ich je v okolí tak málo, že sa
+ * majú ukázať, rozhoduje server (RPC discover_farther) – inak vráti prázdny zoznam.
+ */
+export function useFartherProfiles(enabled: boolean, filters: DiscoveryFilters) {
+  return useQuery({
+    queryKey: discoveryKeys.farther(filters),
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await withTimeout(
+        createClient().rpc('discover_farther', toDiscoverArgs(filters)),
+        REQUEST_TIMEOUT_MS,
+      );
+      if (error) throw error;
+      return data;
+    },
+    staleTime: 60_000,
+    retry: 1,
+  });
+}
+
+/** Je moja poloha uložená? (Iba áno/nie, nikdy súradnice.) */
+export function useHasMyLocation() {
+  return useQuery({
+    queryKey: discoveryKeys.hasLocation,
+    queryFn: async () => {
+      const { data, error } = await createClient().rpc('has_my_location');
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
 export function useSyncLocation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -53,6 +89,10 @@ export function useSyncLocation() {
       if (!result.ok && result.error !== 'rate_limited') throw new Error(result.error);
       lastLocationSyncAt = Date.now();
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: discoveryKeys.nearby }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: discoveryKeys.nearby }),
+        queryClient.invalidateQueries({ queryKey: discoveryKeys.hasLocation }),
+      ]),
   });
 }

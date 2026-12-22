@@ -39,6 +39,7 @@ import {
   chatVoicePath,
   VOICE_MAX_BYTES,
 } from '@/features/chat/voice-path';
+import { signalSent } from '@/features/push/prompt-signal';
 import type { Recording } from '@/lib/platform/audio-recorder';
 import { createClient } from '@/lib/supabase/client';
 
@@ -200,7 +201,10 @@ export function useSendMessage(conversationId: string) {
       if (!result.ok) throw new Error(result.error);
       return result.data;
     },
-    onSuccess: append,
+    onSuccess: (message) => {
+      append(message);
+      signalSent();
+    },
   });
 }
 
@@ -243,7 +247,10 @@ export function useSendPhoto(conversationId: string, userId: string) {
       }
       return result.data;
     },
-    onSuccess: append,
+    onSuccess: (message) => {
+      append(message);
+      signalSent();
+    },
   });
 }
 
@@ -272,7 +279,10 @@ export function useSendVoice(conversationId: string, userId: string) {
       }
       return result.data;
     },
-    onSuccess: append,
+    onSuccess: (message) => {
+      append(message);
+      signalSent();
+    },
   });
 }
 

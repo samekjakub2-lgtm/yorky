@@ -505,6 +505,10 @@
   "functions": {
     "delete-account": { "verify_jwt": true },
     // Volá ju databáza (pg_net) bez tokenu; nič neprijíma, frontu si berie sama cez service_role.
-    "send-push": { "verify_jwt": false }
+    "send-push": { "verify_jwt": false },
+    // Volá ju databáza (pg_net) z cronu bez tokenu; dávku si berie sama cez service_role.
+    "send-message-email": { "verify_jwt": false },
+    // Odhlásenie z e-mailu bez prihlásenia: Gmail / Apple Mail posiela POST s kľúčom z e-mailu.
+    "email-unsubscribe": { "verify_jwt": false }
   }
 }

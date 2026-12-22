@@ -9,12 +9,16 @@ export function isPushSupported(): boolean {
   );
 }
 
+/** iPhone alebo iPad. iPadOS sa hlási ako Mac – rozpozná sa podľa dotykovej obrazovky (Mac ju nemá). */
+export function isIosDevice(userAgent: string, maxTouchPoints: number): boolean {
+  return /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1);
+}
+
 /** iOS/iPadOS v prehliadači (nie v nainštalovanej PWA) – treba vysvetliť „Pridať na plochu“. */
 export function needsInstallForPush(): boolean {
   if (typeof window === 'undefined') return false;
-  const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent);
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
-  return isIos && !isStandalone;
+  return isIosDevice(navigator.userAgent, navigator.maxTouchPoints) && !isStandalone;
 }
 
 function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {

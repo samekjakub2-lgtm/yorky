@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 // Prísna CSP s nonce (src/lib/security/csp.ts) + ostatné bezpečnostné hlavičky (next.config.ts).
-const PAGES = ['/', '/cs', '/sign-in', '/sprievodca', '/podmienky'];
+const PAGES = ['/', '/cs', '/sign-in', '/sprievodca', '/podmienky', '/odhlasit-emaily'];
 
 function nonceOf(csp: string): string | undefined {
   return /'nonce-([^']+)'/.exec(csp)?.[1];

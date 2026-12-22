@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 
 import { useUserId } from '@/features/auth/user-context';
 import { likeProfile, unlikeProfile } from '@/features/likes/actions';
+import { signalSent } from '@/features/push/prompt-signal';
 import { createClient } from '@/lib/supabase/client';
 
 export const likesKeys = {
@@ -78,10 +79,10 @@ export function useToggleLike() {
 
   const mutation = useMutation({
     mutationFn: async (userId: string) => {
-      const result = liked.data?.has(userId)
-        ? await unlikeProfile(userId)
-        : await likeProfile(userId);
+      const unliking = liked.data?.has(userId) ?? false;
+      const result = unliking ? await unlikeProfile(userId) : await likeProfile(userId);
       if (!result.ok) throw new Error(result.error);
+      if (!unliking) signalSent();
       return result.data ?? null;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: likesKeys.all }),

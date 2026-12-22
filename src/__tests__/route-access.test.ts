@@ -10,6 +10,7 @@ describe('requiresSignIn', () => {
     '/chat/abc',
     '/profile/sukromie',
     '/onboarding',
+    '/onboarding/kroky',
     '/suhlas',
     '/api/me/export',
   ])('presmeruje neprihláseného z %s', (path) => expect(requiresSignIn(path)).toBe(true));
@@ -42,9 +43,10 @@ describe('isIndexable', () => {
     '/sign-in',
     '/api/me/export',
     '/csx',
+    '/odhlasit-emaily',
   ])('%s sa neindexuje', (path) => expect(isIndexable(path)).toBe(false));
 
-  it.each(['/sprievodca', '/mesta/brno', '/cs', '/cs/pruvodce'])(
+  it.each(['/sprievodca', '/mesta/brno', '/cs', '/cs/pruvodce', '/odhlasit-emaily'])(
     'verejný obsah %s nevyžaduje prihlásenie',
     (path) => expect(requiresSignIn(path)).toBe(false),
   );

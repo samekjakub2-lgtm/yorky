@@ -10,12 +10,21 @@ import { useMyProfile } from '@/features/profile/api';
 import { PhotoManager } from '@/features/profile/photo-manager';
 import { AttributesFields } from '@/features/profile/profile-attributes-form';
 import { AboutFields, BodyFields } from '@/features/profile/profile-details-form';
+import { ProfileCompletionCard } from '@/features/profile/profile-completion-card';
 import { ProfileHeader } from '@/features/profile/profile-header';
 import { PromptsFields } from '@/features/profile/profile-prompts-form';
 import { ProfileSettingsTab } from '@/features/profile/profile-settings-tab';
 import { SaveBar } from '@/features/profile/save-bar';
 import { PROFILE_TABS, type ProfileTab } from '@/features/profile/tabs';
 import { useProfileDraft } from '@/features/profile/use-profile-draft';
+
+/** Kam v úpravách skočí ďalší krok z ukazovateľa dokončenia. */
+const COMPLETION_TARGETS = {
+  photo: 'photos-title',
+  looking_for: 'attributes-title',
+  bio: 'about-title',
+  prompt: 'prompts-title',
+} as const;
 
 type MyProfile = NonNullable<ReturnType<typeof useMyProfile>['data']>;
 
@@ -95,6 +104,16 @@ function ProfileTabs({ profile, initialTab }: { profile: MyProfile; initialTab: 
   return (
     <>
       <ProfileHeader profile={profile} hasUnsavedChanges={form.isDirty} />
+      <ProfileCompletionCard
+        profile={profile}
+        onEdit={(step) => {
+          selectTab('upravit');
+          // Až po prekreslení – skrytá záložka sa nedá posunúť.
+          requestAnimationFrame(() =>
+            document.getElementById(COMPLETION_TARGETS[step])?.scrollIntoView({ block: 'start' }),
+          );
+        }}
+      />
       <div
         role="tablist"
         aria-label={tTabs('label')}
@@ -181,6 +200,7 @@ function ProfileTabs({ profile, initialTab }: { profile: MyProfile; initialTab: 
             hide_distance: profile.hide_distance,
             hide_online: profile.hide_online,
             is_incognito: profile.is_incognito,
+            email_notifications: profile.email_notifications,
           }}
         />
       </div>
