@@ -40,6 +40,9 @@ export function SaveBar({
       <div
         role="status"
         aria-live="polite"
+        // Ťuknutie nesmie vziať fokus rozpísanému poľu: vrátila by sa spodná lišta, tlačidlo by
+        // uskočilo spod prsta a prvé „Uložiť zmeny“ by sa stratilo.
+        onMouseDown={(event) => event.preventDefault()}
         className="pointer-events-auto mx-auto flex max-w-md items-center gap-2 rounded-2xl bg-[var(--night)] p-2 pl-4 text-white shadow-2xl ring-1 ring-white/10 md:max-w-none">
         {status === 'saved' && !isDirty ? (
           <p className="flex min-h-11 flex-1 items-center gap-2 text-sm font-semibold text-emerald-300">
