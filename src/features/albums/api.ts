@@ -27,6 +27,7 @@ import { chatKeys } from '@/features/chat/api';
 import { profileKeys } from '@/features/profile/api';
 import { type ChatMessage, type MessagesData, upsertMessage } from '@/features/chat/messages-cache';
 import { stripMetadataAndResize } from '@/lib/platform/images';
+import { retryUnlessRateLimited } from '@/lib/query-errors';
 import { createClient } from '@/lib/supabase/client';
 
 export const albumKeys = {
@@ -288,6 +289,7 @@ export function useProfileAlbums(userId: string, enabled = true) {
     queryKey: albumKeys.profile(userId),
     enabled,
     staleTime: ALBUM_URL_STALE_MS,
+    retry: retryUnlessRateLimited,
     queryFn: async (): Promise<ProfileAlbums> => {
       const { data, error } = await createClient().rpc('get_profile_albums', {
         p_user_id: userId,

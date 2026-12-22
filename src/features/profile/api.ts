@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { addMyPhoto, deleteMyPhoto, reorderMyPhotos } from '@/features/profile/actions';
 import { stripMetadataAndResize } from '@/lib/platform/images';
+import { retryUnlessRateLimited } from '@/lib/query-errors';
 import { createClient, PROFILE_PHOTOS_BUCKET } from '@/lib/supabase/client';
 import type { Database } from '@/types/database';
 
@@ -33,6 +34,7 @@ export function useMyProfile() {
 export function useProfile(userId: string) {
   return useQuery({
     queryKey: profileKeys.detail(userId),
+    retry: retryUnlessRateLimited,
     queryFn: async () => {
       const { data, error } = await createClient().rpc('get_profile', { p_user_id: userId });
       if (error) throw error;

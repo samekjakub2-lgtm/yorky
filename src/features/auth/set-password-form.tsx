@@ -42,6 +42,8 @@ export function SetPasswordForm({ canSkip }: { canSkip: boolean }) {
     switch (code) {
       case 'weak_password':
         return t('errors.weak');
+      case 'leaked_password':
+        return t('errors.leaked');
       case 'same_password':
         return t('errors.samePassword');
       case 'reauthentication_needed':

@@ -41,6 +41,7 @@
       "tooShort": "Heslo musí mít alespoň 8 znaků (nejvýše 72).",
       "mismatch": "Hesla se neshodují.",
       "weak": "Heslo je příliš slabé. Zvol delší nebo méně běžné heslo.",
+      "leaked": "Toto heslo se už objevilo v úniku dat z jiných stránek, proto není bezpečné. Zvol si jiné.",
       "samePassword": "Nové heslo musí být jiné než současné.",
       "signInAgain": "Z bezpečnostních důvodů se odhlas a přihlas znovu kódem z e-mailu.",
       "failed": "Heslo se nepodařilo uložit. Zkus to znovu."
@@ -270,6 +271,7 @@
     "profile": {
       "back": "Zpět na okolí",
       "notFound": "Tento profil už není dostupný.",
+      "tooManyOpened": "Otevřel jsi hodně profilů za krátkou dobu. Zkus to později.",
       "about": "O mně",
       "height": "{cm} cm",
       "weight": "{kg} kg",

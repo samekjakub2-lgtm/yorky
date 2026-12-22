@@ -3,7 +3,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useLocale } from 'next-intl';
 
-import { PASSWORD_SET_KEY, PasswordSchema } from '@/features/auth/password';
+import { setPassword } from '@/features/auth/actions';
 import { syncLanguageAfterSignIn } from '@/features/locale/actions';
 import { createClient } from '@/lib/supabase/client';
 import { z } from '@/lib/zod';
@@ -78,19 +78,12 @@ export function useVerifyOtp() {
   });
 }
 
-/** Nastaví (alebo zmení) heslo prihláseného používateľa a obnoví JWT s príznakom. */
+/** Nastaví (alebo zmení) heslo prihláseného používateľa. Ukladá ho server – kontroluje úniky. */
 export function useSetPassword() {
   return useMutation({
     mutationFn: async (password: string) => {
-      const supabase = createClient();
-      const { error } = await supabase.auth.updateUser({
-        password: PasswordSchema.parse(password),
-        data: { [PASSWORD_SET_KEY]: true },
-      });
-      if (error) throw error;
-      // Server číta príznak z JWT (getClaims) – bez obnovy by ho ešte nevidel.
-      const { error: refreshError } = await supabase.auth.refreshSession();
-      if (refreshError) throw refreshError;
+      const result = await setPassword(password);
+      if (!result.ok) throw Object.assign(new Error('set_password_failed'), { code: result.code });
     },
   });
 }
