@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { BottomSheet } from '@/components/bottom-sheet';
 import { Button } from '@/components/button';
 import { useStartConversation } from '@/features/chat/api';
+import { useStartChatError } from '@/features/chat/start-chat-error';
 import { useSendTap } from '@/features/taps/api';
 import { TapButtons } from '@/features/taps/tap-buttons';
 import type { TapType } from '@/features/taps/schemas';
@@ -24,6 +25,7 @@ export function useTileActions() {
   const router = useRouter();
   const tap = useSendTap();
   const startChat = useStartConversation();
+  const startChatError = useStartChatError();
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
@@ -49,8 +51,8 @@ export function useTileActions() {
     try {
       const conversationId = await startChat.mutateAsync(userId);
       router.push(`/chat/${conversationId}`);
-    } catch {
-      setNotice(tCommon('errors.generic'));
+    } catch (e) {
+      setNotice(startChatError(e, tCommon('errors.generic')));
     }
   };
 

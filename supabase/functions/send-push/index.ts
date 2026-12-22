@@ -32,6 +32,7 @@ const TTL_SECONDS: Record<string, number> = {
   like: 6 * 60 * 60,
   match: 24 * 60 * 60,
   premium: 24 * 60 * 60,
+  report: 24 * 60 * 60,
 };
 
 Deno.serve(async (req) => {

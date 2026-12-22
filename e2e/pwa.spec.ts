@@ -35,9 +35,25 @@ test.describe('bez prihlásenia', () => {
     await expect(page).toHaveURL(/\/sign-in$/);
   });
 
+  test('neexistujúca adresa ukáže 404 v slovenčine a češtine s cestou domov', async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await page.goto('/neexistuje-123');
+    await expect(page.getByRole('heading', { name: 'Túto stránku sme nenašli' })).toBeAttached();
+    await expect(page.getByRole('link', { name: 'Domov' })).toHaveAttribute('href', '/');
+    await context.addCookies([{ name: 'NEXT_LOCALE', value: 'cs', url: baseURL ?? '' }]);
+    await page.reload();
+    await expect(page.getByRole('link', { name: 'Domů' })).toBeVisible();
+  });
+
   test('admin panel sa nedá odlíšiť od neexistujúcej adresy', async ({ request }) => {
     const unknown = await request.get('/neexistuje-123', { maxRedirects: 0 });
     expect(unknown.status()).toBe(404);
+    const title = /<title>[^<]*<\/title>/;
+    const unknownTitle = title.exec(await unknown.text())?.[0];
+    expect(unknownTitle).toContain('Túto stránku sme nenašli');
     for (const path of [
       '/admin',
       '/admin/reports',
@@ -47,6 +63,7 @@ test.describe('bez prihlásenia', () => {
       expect(response.status(), path).toBe(404);
       expect(response.headers()['x-robots-tag'], path).toBe('noindex, nofollow');
       expect(response.headers()['location'], path).toBeUndefined();
+      expect(title.exec(await response.text())?.[0], path).toBe(unknownTitle);
     }
   });
 

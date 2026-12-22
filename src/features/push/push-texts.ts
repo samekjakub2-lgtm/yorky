@@ -8,7 +8,7 @@ import sk from '../../../messages/sk.json';
  */
 
 export type PushType =
-  'message' | 'like' | 'match' | 'tap' | 'verification' | 'premium' | 'album_request';
+  'message' | 'like' | 'match' | 'tap' | 'verification' | 'premium' | 'album_request' | 'report';
 
 type PushLang = 'sk' | 'cs';
 
@@ -33,7 +33,8 @@ export function parsePush(
       type === 'tap' ||
       type === 'verification' ||
       type === 'premium' ||
-      type === 'album_request'
+      type === 'album_request' ||
+      type === 'report'
         ? type
         : 'message',
     // Jazyk z účtu (ručná voľba); staršie upozornenia bez neho → jazyk zariadenia.
@@ -64,6 +65,9 @@ export function pushTexts(type: PushType, lang: PushLang) {
     // Bez mena žiadateľa – kto žiada, uvidí vlastník až v chate po prihlásení.
     case 'album_request':
       return { title: push.albumRequestTitle, body: push.albumRequestBody };
+    // Nové nahlásenie pre moderátora – text neprezradí rolu ani čoho sa týka.
+    case 'report':
+      return { title: push.reportTitle, body: push.reportBody };
     default:
       return { title: push.newMessageTitle, body: push.newMessageBody };
   }

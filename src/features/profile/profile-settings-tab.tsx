@@ -1,7 +1,7 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { ChevronRight, LogOut, ShieldCheck } from 'lucide-react';
+import { Ban, ChevronRight, LogOut, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useState, useTransition } from 'react';
@@ -68,6 +68,7 @@ export function ProfileSettingsTab({ flags }: { flags: PrivacyFlags }) {
   const t = useTranslations('profile');
   const tGroups = useTranslations('profile.groups');
   const tPrivacy = useTranslations('legal.privacySection');
+  const tBlocked = useTranslations('safety.blocked');
   const tLanguage = useTranslations('language');
   const tTheme = useTranslations('theme');
   const queryClient = useQueryClient();
@@ -155,6 +156,16 @@ export function ProfileSettingsTab({ flags }: { flags: PrivacyFlags }) {
           <span className="flex flex-1 flex-col">
             <span className="font-medium">{tPrivacy('title')}</span>
             <span className="text-muted text-xs">{tPrivacy('linkHint')}</span>
+          </span>
+          <ChevronRight aria-hidden className="text-muted size-5 shrink-0" />
+        </Link>
+        <Link
+          href="/profile/zablokovani"
+          className="-mx-2 flex min-h-14 items-center gap-3 rounded-2xl px-2 py-2">
+          <Ban aria-hidden className="text-muted size-6 shrink-0" />
+          <span className="flex flex-1 flex-col">
+            <span className="font-medium">{tBlocked('title')}</span>
+            <span className="text-muted text-xs">{tBlocked('linkHint')}</span>
           </span>
           <ChevronRight aria-hidden className="text-muted size-5 shrink-0" />
         </Link>

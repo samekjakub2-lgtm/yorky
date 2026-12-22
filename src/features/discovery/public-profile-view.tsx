@@ -48,7 +48,7 @@ export function PublicProfileView({
   const myProfile = useMyProfile();
   const like = useToggleLike();
   const [notice, setNotice] = useState<string>();
-  const chat = useProfileChat(userId, () => setNotice(tCommon('errors.generic')));
+  const chat = useProfileChat(userId, setNotice);
   const albumsId = `albums-${useId().replace(/:/g, '')}`;
   // Návštevu zapíše server až po úspešnom načítaní cudzieho profilu (inkognito = nič).
   useRecordProfileView(userId, profile.isSuccess && !!profile.data && userId !== myId);

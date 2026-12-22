@@ -1386,6 +1386,14 @@ export type Database = {
           user_id: string;
         }[];
       };
+      list_blocked_users: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          blocked_at: string;
+          display_name: string;
+          user_id: string;
+        }[];
+      };
       list_conversations: {
         Args: { p_conversation_id?: string };
         Returns: {

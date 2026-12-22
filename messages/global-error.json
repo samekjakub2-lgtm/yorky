@@ -1,0 +1,12 @@
+{
+  "sk": {
+    "errorTitle": "Niečo sa pokazilo",
+    "errorBody": "Skús to znova. Ak to nepomôže, vráť sa na úvod.",
+    "retry": "Skúsiť znova"
+  },
+  "cs": {
+    "errorTitle": "Něco se pokazilo",
+    "errorBody": "Zkus to znovu. Pokud to nepomůže, vrať se na úvod.",
+    "retry": "Zkusit znovu"
+  }
+}

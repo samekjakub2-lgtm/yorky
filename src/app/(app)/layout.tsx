@@ -9,6 +9,7 @@ import { PremiumNotice } from '@/features/premium/premium-notice';
 import { ActivityHeartbeat } from '@/features/presence/use-activity-heartbeat';
 import { AttributeCatalogProvider } from '@/features/profile/attribute-catalog-context';
 import { getAttributeCatalog, hasMyProfile } from '@/features/profile/queries';
+import { PushSync } from '@/features/push/push-sync';
 import { isMyAccountBanned } from '@/features/safety/queries';
 import { SUSPENDED_PATH } from '@/lib/route-access';
 import { getAuthUser } from '@/lib/supabase/server';
@@ -32,6 +33,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     <UserIdProvider userId={user.userId}>
       <AttributeCatalogProvider catalog={catalog}>
         <ActivityHeartbeat />
+        <PushSync />
         <DiscoveryFiltersProvider>
           {/* Mobil: úzky stĺpec nad spodnou lištou. Od `md` bočná navigácia vľavo a širší obsah;
             obrazovky s formulármi si šírku zúžia samy (`max-w-2xl`). */}
